@@ -9,7 +9,8 @@
     "tx": "tsx src/tx.ts",
     "verify-registry": "tsx src/verify-registry.ts",
     "e2e": "tsx src/e2e.ts",
-    "rehearse": "tsx src/rehearse.ts"
+    "rehearse": "tsx src/rehearse.ts",
+    "rehearse-subregistry": "tsx src/rehearse-subregistry.ts"
   },
   "dependencies": {
     "viem": "2.58.10",

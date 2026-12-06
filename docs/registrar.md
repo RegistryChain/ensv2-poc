@@ -82,7 +82,9 @@ index, collisions resolved agents first. The signing endpoint itself is a separa
 | ERC-8004 Identity Registry | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
 | RC Safe (owner, beneficiary) | `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7` |
 | Default resolver | `EntityResolver` `0x2909C90C5B734AD9E0b71a321B6C1912172850a8` |
-| universe.eth subregistry | not set yet (`getSubregistry("universe")` is zero on 2026-12-06) |
+| ENS `VerifiableFactory` | `0x77510ba162dfeA3d8989E3f0928a691B345730D2` |
+| ENS `UserRegistry` implementation | `0xC927bCaA77cd7bE283518760896Be0CF3Cfbe08d` (Sourcify exact match) |
+| universe.eth subregistry | not set yet (`getSubregistry("universe")` is zero on 2026-12-06). Planned: `0x4182bF644630131B6142f370427330ea943fe09d`, the factory address when the `universe.eth` owner sends step 1 |
 | UniverseRegistrar | not deployed yet |
 
 `universe.eth` itself expires on 2027-07-04 in the `.eth` registry. Names under it stop resolving when it lapses,
@@ -90,8 +92,21 @@ so it must be renewed past the longest term sold (up to 10 years) before claims 
 
 ## Deploy
 
-1. The `universe.eth` owner deploys or creates a `PermissionedRegistry` for it and sets it as the subregistry
-   (`setSubregistry` on the `.eth` registry), with the admin roles on its root held by the RC Safe.
+1. Create the subregistry the way ENSv2 mainnet does for every migrated name: a `UserRegistry` proxy from the ENS
+   `VerifiableFactory`, initialised with every root role and its admin granted to the RC Safe. The mainnet
+   implementation takes `initialize((address account, uint256 roleBitmap)[] grants)`, not the
+   `initialize(address, uint256)` of contracts-v2@48b3e2d vendored here. Wire it to `universe.eth` with three calls:
+
+   | # | From | To | Call | Gas |
+   |---|---|---|---|---|
+   | 1a | `universe.eth` owner | `VerifiableFactory` | `deployProxy(UserRegistryImpl, keccak256("universe.eth subregistry"), initialize([(RC Safe, 0x1111…1111)]))` | 202k |
+   | 1b | `universe.eth` owner | `.eth` registry | `setSubregistry(labelhash("universe"), <proxy>)` (it holds `ROLE_SET_SUBREGISTRY` on the name) | 40k |
+   | 1c | RC Safe | `<proxy>` | `setParent(<.eth registry>, "universe")`, can be batched with step 3 | 81k |
+
+   The proxy address is `predictProxyAddress(<sender of 1a>, salt)`. The resolver on `universe.eth` does not change,
+   so unclaimed `<slug>.universe.eth` keeps resolving through `EntityResolver`. Rehearse all of it, plus the
+   registrar deploy, the role grant and one claim, on a mainnet fork with
+   `pnpm --filter @ensv2-poc/scripts rehearse-subregistry` (`MAINNET_RPC` or `INFURA_KEY` in the environment).
 2. Deploy the registrar (simulate first, then add `--broadcast` with `DEPLOYER_PRIVATE_KEY` in the environment):
 
    ```sh
