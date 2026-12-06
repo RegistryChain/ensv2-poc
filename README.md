@@ -16,7 +16,7 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
 | `gateway/` | CCIP-Read gateway: resolves `<agent>.universe.eth`, and lists agents at `/agents` |
 | `site/` | Agent directory with search, wallet login (browser wallets, Coinbase Smart Wallet, WalletConnect), "your agents" and create an agent |
 | `scripts/` | Deploy helpers and end-to-end checks through the Universal Resolver |
-| `docs/` | `architecture.md`: flow, contract-gateway agreement, deployments. `registrar.md`: claiming a name |
+| `docs/` | `architecture.md`: flow, contract-gateway agreement, deployments. `registrar.md`: claiming a name. `agent-sync.md`: how the agent index stays current |
 
 ## Live
 
