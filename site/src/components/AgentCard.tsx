@@ -5,6 +5,7 @@ import type { Agent } from '@/lib/agents'
 import { Avatar } from './Avatar'
 import { KycBadge } from './KycBadge'
 import { ScorePill } from './ScorePill'
+import { HpPill, HumanCheck } from './HumanMarks'
 
 export function AgentCard({ agent }: { agent: Agent }) {
   return (
@@ -12,7 +13,11 @@ export function AgentCard({ agent }: { agent: Agent }) {
       <div className="card-head">
         <Avatar image={agent.image} name={agent.name} />
         <div className="card-title">
-          <strong>{agent.name}</strong>
+          <span className="name-row">
+            <strong>{agent.name}</strong>
+            <HumanCheck ownerKyc={agent.ownerKyc} />
+            <HpPill score={agent.ownerReputationGitcoin} />
+          </span>
           <code>{agent.universeName}</code>
         </div>
       </div>
