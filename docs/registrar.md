@@ -58,16 +58,23 @@ ownership, so after an agent is sold the old holder cannot renew and the name re
 - `test_claimDigest_matchesEip712` pins the layout. The signer is the universe.eth gateway signer, a key held by the gateway and
   set with `setSigner`; it is not the CCIP-Read gateway key.
 
-**Endpoint.** `POST /claim/attest` on the universe.eth gateway, body `{ label, agentId, claimer }`, answers
+**Endpoint.** `POST /claim/attest` on the universe.eth gateway answers
 `{ label, attestation: { agentId, agentChainId, claimer, nonce, deadline, signature } }` (`gateway/src/claim.ts`). It
 is off (503) until both `ATTESTATION_SIGNER_PRIVATE_KEY` and `UNIVERSE_REGISTRAR` are set; the key must not be the
-CCIP-Read key, and its address is the registrar's `ATTESTATION_SIGNER`. Nonce: 32 random bytes; deadline: now + 15
-minutes (`ATTESTATION_TTL_SECONDS`).
+CCIP-Read key, and its address is what the RC Safe adds with `setSigner`. Nonce: 32 random bytes; deadline: now + 15
+minutes (`ATTESTATION_TTL_SECONDS`). Two bodies:
 
-**Label rule** (Kutaibah, EID-809, 2026-12-06). The owner picks any label the registrar accepts, except one that is
-already another agent's name in the index (`<slug>.universe.eth` of a different agent, on any chain, is 409: agents
-first). An agent's own index name stays rentable by that agent. Ownership is not checked by the endpoint: only agents
-on the registrar's chain are attested, and the registrar checks `ownerOf(agentId) == claimer` on chain itself.
+- **Claim** (EID-811), body `{ label, claimer }`: the directory's Claim button. The gateway looks up the agent the
+  index serves as `<label>.universe.eth` (the same lookup as `GET /agents/<label>.universe.eth`, agents first) and
+  signs its `agentId` only when `claimer` is the agent's owner in the index. 404 when no agent has that name, 403
+  when `claimer` is not its owner, 409 when the agent is on another chain than the registrar.
+- **Rent a clean name** (Kutaibah, EID-809, 2026-12-06), body `{ label, agentId, claimer }`: the owner picks any
+  label the registrar accepts, except one that is already another agent's name in the index (`<slug>.universe.eth`
+  of a different agent, on any chain, is 409: agents first). An agent's own index name stays rentable by that agent.
+  The endpoint does not check ownership here, because a just-created agent may not be in the index yet.
+
+Either way only agents on the registrar's chain are attested, and the registrar checks `ownerOf(agentId) == claimer`
+on chain itself, so a stale index can refuse a claim but never let the wrong wallet through.
 
 `test/vectors/claim.json` (`pnpm --filter @ensv2-poc/gateway vector:claim`) is an endpoint answer that
 `test_sharedVector_gatewayAttestationClaims` claims with on a registrar deployed at the vector's address.

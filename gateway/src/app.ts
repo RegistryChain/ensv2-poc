@@ -100,17 +100,17 @@ export function makeApp(deps: AppDeps) {
     }
   });
 
-  /** Attestation for `UniverseRegistrar.claim` / `renew`: body `{ label, agentId, claimer }`. */
+  /** Attestation for `UniverseRegistrar.claim` / `renew`: body `{ label, claimer }` (Claim) or `{ label, agentId, claimer }` (rent). */
   app.post("/claim/attest", async (c) => {
     if (!deps.claim) return c.json({ message: "claims are not open yet" }, 503);
     let body: Record<string, unknown>;
     try {
       body = await c.req.json();
     } catch {
-      return c.json({ message: "body must be JSON { label, agentId, claimer }" }, 400);
+      return c.json({ message: "body must be JSON { label, claimer } or { label, agentId, claimer }" }, 400);
     }
     try {
-      const out = await attest(body as { label: unknown; agentId: unknown; claimer: unknown }, { signer: deps.claim, store: deps.store, map: deps.map, now: now() });
+      const out = await attest(body as { label: unknown; agentId?: unknown; claimer: unknown }, { signer: deps.claim, store: deps.store, map: deps.map, now: now() });
       log({ msg: "attest", label: out.label, agentId: out.attestation.agentId, claimer: out.attestation.claimer });
       c.header("Cache-Control", "no-store");
       return c.json(out);
