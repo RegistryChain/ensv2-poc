@@ -732,3 +732,40 @@ h1 {
   height: 24px;
   flex: none;
 }
+
+.agent-card {
+  position: relative;
+}
+
+.agent-card:has(.card-cover:focus-visible) {
+  border-color: var(--accent);
+}
+
+.card-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.agent-card .ens-link-icon {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 3px;
+}
+
+.agent-card .card-head {
+  padding-right: 34px;
+}
+
+.totals {
+  margin: -4px 0 14px;
+  color: var(--muted);
+}
+
+.totals strong {
+  color: var(--ink, #fff8ec);
+  font-family: var(--font-mono), ui-monospace, monospace;
+}

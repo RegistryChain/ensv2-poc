@@ -6,9 +6,16 @@ const MARK = [
   'M98.687 52.437c-.704-.492-1.571.348-1.099 1.064 7.876 11.978 34.054 51.834 37.67 57.816 3.567 5.901 10.583 15.708 11.168 24.099.059.837 1.216 1.007 1.508.22.469-1.271.97-2.786 1.437-4.519 5.885-21.865-2.663-45.067-21.228-58.062L98.687 52.437Z',
 ]
 
-export function EnsLink({ name }: { name: string }) {
+export function EnsLink({ name, compact = false }: { name: string; compact?: boolean }) {
   return (
-    <a className="ens-link" href={`https://app.ens.domains/${name}`} rel="noopener" target="_blank" title="Open in the ENS app">
+    <a
+      aria-label={compact ? `Open ${name} in the ENS app` : undefined}
+      className={compact ? 'ens-link ens-link-icon' : 'ens-link'}
+      href={`https://app.ens.domains/${name}`}
+      rel="noopener"
+      target="_blank"
+      title="Open in the ENS app"
+    >
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="12" fill="#0080BC" />
         <g fill="#fff" transform="translate(4.6 3.6) scale(0.12)">
@@ -17,7 +24,7 @@ export function EnsLink({ name }: { name: string }) {
           ))}
         </g>
       </svg>
-      Open in ENS
+      {!compact && 'Open in ENS'}
     </a>
   )
 }

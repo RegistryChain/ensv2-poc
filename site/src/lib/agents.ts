@@ -93,6 +93,40 @@ export function listAgents(q = '', page = 0): Promise<AgentPage> {
   return fetchPage(listUrl({ q, page, rich: !q }), page)
 }
 
+/**
+ * How many agents the list holds (`rich`: only those with a picture). The gateway has no count, so this finds the last
+ * page by doubling then halving: about 14 page reads, each cached an hour.
+ * shortcut: page-probing instead of a count; switch to a gateway `total` once the gateway returns one.
+ */
+export async function countAgents(rich = false): Promise<number | null> {
+  const size = async (page: number): Promise<number> => {
+    const res = await fetch(listUrl({ page, rich }), { next: { revalidate: 3600 }, signal: AbortSignal.timeout(20_000) })
+    if (!res.ok) throw new Error(`The agents API answered ${res.status}`)
+    const body = (await res.json()) as { agents?: unknown[] }
+    return Array.isArray(body.agents) ? body.agents.length : 0
+  }
+  try {
+    if ((await size(0)) === 0) return 0
+    let lo = 0
+    let hi = 64
+    while ((await size(hi)) === PAGE_SIZE) {
+      lo = hi
+      hi *= 2
+      if (hi > 1 << 16) return null
+    }
+    // lo is full; find the last page that has any agent in (lo, hi]
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1
+      if ((await size(mid)) > 0) lo = mid
+      else hi = mid
+    }
+    const tail = await size(hi)
+    return tail > 0 ? hi * PAGE_SIZE + tail : lo * PAGE_SIZE + (await size(lo))
+  } catch {
+    return null
+  }
+}
+
 /** Agents the wallet owns (first page of 24). */
 export function agentsOwnedBy(wallet: string, page = 0): Promise<AgentPage> {
   if (!isAddress(wallet, { strict: false })) {
