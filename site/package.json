@@ -1,0 +1,27 @@
+{
+  "name": "@ensv2-poc/site",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Agents on universe.eth: directory, wallet login, your agents. Data from the Entity.ID API (EID-805)",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vitest": "4.0.14"
+  }
+}
