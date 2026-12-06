@@ -115,6 +115,11 @@ for (const kind of ["memory", "mongo"] as const) {
       expect((await app.request("/agents?owner=nope")).status).toBe(400);
     });
 
+    it("?rich=1 keeps only agents with an https image", async () => {
+      expect(await list("?rich=1")).toEqual(["minara-6888.universe.eth"]);
+      expect(await list("?rich=1&q=registrar")).toEqual([]);
+    });
+
     it("/agents/<name> by ENS name only; store ids and other chains are 404", async () => {
       const one = async (n: string) => app.request(`/agents/${n}`);
       expect(((await (await one("minara-6888.universe.eth")).json()) as { agentId: string }).agentId).toBe("6888");

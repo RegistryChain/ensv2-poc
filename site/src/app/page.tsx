@@ -32,6 +32,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         <p className="notice">No agent matches “{q}”.</p>
       ) : (
         <>
+          {!q && <p className="hint">Showing agents with a profile picture. Search to find any agent by name or ID.</p>}
           <AgentGrid agents={result.agents} />
           <div className="pager">
             {page > 0 ? <Link href={href(page - 1)}>← Previous</Link> : <span />}

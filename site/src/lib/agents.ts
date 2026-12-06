@@ -53,7 +53,7 @@ export function toAgent(record: Record<string, unknown>): Agent | null {
   }
 }
 
-export function listUrl(opts: { q?: string; page?: number; owner?: string }): string {
+export function listUrl(opts: { q?: string; page?: number; owner?: string; rich?: boolean }): string {
   const url = new URL(`${API}/agents`)
   url.searchParams.set('page', String(opts.page ?? 0))
   if (opts.q) {
@@ -61,6 +61,9 @@ export function listUrl(opts: { q?: string; page?: number; owner?: string }): st
   }
   if (opts.owner) {
     url.searchParams.set('owner', opts.owner)
+  }
+  if (opts.rich) {
+    url.searchParams.set('rich', '1')
   }
   return url.toString()
 }
@@ -84,8 +87,9 @@ async function fetchPage(url: string, page: number): Promise<AgentPage> {
   return { agents: rows.map(toAgent).filter((a): a is Agent => a !== null), page }
 }
 
+/** Without a search the list keeps to agents with an image, so it leads with real profiles, not "ERC-8004 Agent 9999". */
 export function listAgents(q = '', page = 0): Promise<AgentPage> {
-  return fetchPage(listUrl({ q, page }), page)
+  return fetchPage(listUrl({ q, page, rich: !q }), page)
 }
 
 /** Agents the wallet owns (first page of 24). */

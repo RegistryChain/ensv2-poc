@@ -1,10 +1,15 @@
 import type { Metadata } from 'next'
+import { JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import Link from 'next/link'
 import React from 'react'
 
+import { Logo } from '@/components/Logo'
 import { WalletButton, WalletProvider } from '@/wallet'
 
 import './globals.css'
+
+const heading = Space_Grotesk({ subsets: ['latin'], variable: '--font-heading' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
 export const metadata: Metadata = {
   title: 'Agents on universe.eth',
@@ -13,12 +18,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html className={`${heading.variable} ${mono.variable}`} lang="en">
       <body>
         <WalletProvider>
           <header>
-            <Link className="logo" href="/">
-              <span>universe</span>.eth
+            <Link aria-label="universe.eth home" className="logo" href="/">
+              <Logo />
+              <span>
+                universe<em>.eth</em>
+              </span>
             </Link>
             <nav>
               <Link href="/">Agents</Link>

@@ -9,6 +9,8 @@ export interface AgentQuery {
   q?: string;
   /** Owner wallets, in every case the store may hold them. */
   owners?: readonly string[];
+  /** Only agents with an https image (these nearly always carry a real name and description too). */
+  rich?: boolean;
   page: number;
   limit: number;
 }
@@ -60,6 +62,7 @@ export class MongoEntityStore implements EntityStore {
     // The `_agentKey` range uses the `agent_key` index (partial on $exists), the sort walks it too.
     const filter: Filter<EntityDocument> = { _agentKey: { $exists: true, $in: agentKeyPrefixes(query.chainIds) } };
     if (query.owners) filter.owner = { $in: [...query.owners] };
+    if (query.rich) filter.avatar = { $regex: "^https://" };
     if (query.q) {
       const q = escapeRegex(query.q);
       filter.$or = [{ name: { $regex: q, $options: "i" } }, { _id: { $regex: `^${q}` } }];
@@ -99,6 +102,7 @@ export class MemoryEntityStore implements EntityStore {
     return [...this.docs.values()]
       .filter((d) => d._agentKey && onChains(d, query.chainIds))
       .filter((d) => !query.owners || query.owners.includes(String(d.owner)))
+      .filter((d) => !query.rich || String(d.avatar ?? "").startsWith("https://"))
       .filter((d) => !q || String(d.name ?? "").toLowerCase().includes(q) || d._id.startsWith(q))
       .sort((a, b) => (String(a._agentKey) < String(b._agentKey) ? 1 : -1))
       .slice(query.page * query.limit, (query.page + 1) * query.limit);

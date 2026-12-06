@@ -59,6 +59,8 @@ describe('listUrl', () => {
     expect(url.searchParams.get('page')).toBe('2')
     expect(url.searchParams.get('q')).toBe('minara')
     expect(url.searchParams.get('owner')).toBe('0x52908400098527886e0f7030069857d2e4169ee7')
+    expect(url.searchParams.has('rich')).toBe(false)
+    expect(new URL(listUrl({ rich: true })).searchParams.get('rich')).toBe('1')
   })
 })
 
