@@ -4,7 +4,9 @@ import { Suspense } from 'react'
 
 import { Avatar } from '@/components/Avatar'
 import { KycBadge } from '@/components/KycBadge'
+import { HpPill, HumanCheck } from '@/components/HumanMarks'
 import { ScorePill } from '@/components/ScorePill'
+import { teamImage } from '@/lib/team'
 import { chainLabel } from '@/lib/chains'
 import { ensRecords, getAgent, getKycSettings, gitcoinScoreOn } from '@/lib/agents'
 import { universeName } from '@/lib/names'
@@ -36,8 +38,10 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
         <Link href="/">← All agents</Link>
       </p>
       <div className="profile-head">
-        <Avatar image={agent.image} name={agent.name} size={88} />
+        <Avatar image={teamImage(agent.universeName, agent.image)} name={agent.name} size={88} />
         <h1>{agent.name}</h1>
+        <HumanCheck ownerKyc={agent.ownerKyc} />
+        <HpPill score={agent.ownerReputationGitcoin} />
         <a aria-label="Open in ENS app" href={`https://app.ens.domains/${agent.universeName}`} rel="noopener" target="_blank" title="Open in ENS app">
           <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20">
             <path d="M14 3h7v7M10 14 21 3M18 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
