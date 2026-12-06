@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { KycBadge } from '@/components/KycBadge'
 import type { KycSettings } from '@/lib/agents'
+import { zkPassportRequest } from '@/lib/kyc'
 import { useWallet } from '@/wallet'
 
 /**
@@ -25,7 +26,7 @@ export function VerifyOwner({ owner, settings }: { owner: string; settings: KycS
   return (
     <div className="verify-owner">
       <VerifyWithZKPassport
-        bind={{ account }}
+        {...zkPassportRequest(account, settings)}
         onError={(err) => setError(err.cancelled ? null : err.message)}
         onSuccess={async ({ proofs, result }) => {
           setError(null)
@@ -42,8 +43,6 @@ export function VerifyOwner({ owner, settings }: { owner: string; settings: KycS
           setVerified(true)
           return true
         }}
-        purpose="Show that the owner of this agent is a verified person. Nothing about you is shared."
-        service={{ ...settings, uniqueIdentifierType: 'non-salted' }}
       />
       {error && <small className="verify-error">{error}</small>}
     </div>
