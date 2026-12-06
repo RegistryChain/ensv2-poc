@@ -707,3 +707,28 @@ h1 {
     gap: 20px;
   }
 }
+
+.ens-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid rgb(0 128 188 / 60%);
+  border-radius: 999px;
+  background: rgb(0 128 188 / 14%);
+  color: #7fd0f5;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ens-link:hover {
+  background: rgb(0 128 188 / 26%);
+}
+
+.ens-link svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
