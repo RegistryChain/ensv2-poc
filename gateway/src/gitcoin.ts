@@ -50,7 +50,7 @@ export async function fetchHumanPassportScore(
 /**
  * `POST /reputation/gitcoin` `{ wallet }`: fetch the wallet's Human Passport score and store it in its
  * `agent-reputation` row. Only for a wallet that owns a served agent, and at most once a day per wallet (a score
- * fetched today is answered from the store), so the route cannot spend the API quota on arbitrary wallets.
+ * above 0 fetched today is answered from the store), so the route cannot spend the API quota on arbitrary wallets.
  */
 export async function refreshGitcoin(
   body: unknown,
@@ -62,7 +62,8 @@ export async function refreshGitcoin(
   const owned = await deps.store.listAgents({ chainIds: deps.chainIds, owners: [...new Set([lower, getAddress(lower)])], page: 0, limit: 1 });
   if (!owned.length) throw new GitcoinRefused("this wallet owns no agent on universe.eth", 403);
   const stored = (await deps.reputation.gitcoinScores([lower])).get(lower);
-  if (stored && formatScore(stored.score) && ageInDays(stored.fetchedAt, deps.now) === 0) return { wallet: lower, score: stored, cached: true };
+  // A 0 is fetched again: the owner may have just added stamps on Human Passport.
+  if (stored && stored.score > 0 && formatScore(stored.score) && ageInDays(stored.fetchedAt, deps.now) === 0) return { wallet: lower, score: stored, cached: true };
   const score: GitcoinScore = {
     score: Math.round((await fetchHumanPassportScore(lower, deps.settings, deps.fetchFn)) * 100) / 100,
     fetchedAt: new Date(deps.now * 1000).toISOString().slice(0, 10),
