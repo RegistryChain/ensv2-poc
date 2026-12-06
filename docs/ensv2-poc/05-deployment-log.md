@@ -79,11 +79,27 @@ RESOLVER_ADDRESS=0x… EXPECT_FILE=expect.json pnpm --filter @ensv2-poc/scripts 
 `pnpm --filter @ensv2-poc/scripts tx rollback`: the Safe calls `setResolver(labelhash, 0x1cFD5DB82D10B7aF307D04F45543D8F60503b57c)`.
 The previous records come back at once (rehearsed: `addr` = `0x848c…F5fE` again).
 
+## Deployed resolver
+
+| Field | Value |
+|---|---|
+| EntityResolver | [`0xE035728dFe816922826030E3D56868977A0A45Ef`](https://sepolia.etherscan.io/address/0xE035728dFe816922826030E3D56868977A0A45Ef) |
+| Source | `main` @ `88148e5`, `contracts/src/EntityResolver.sol`; on-chain runtime and creation code equal the local build |
+| Verified | [Sourcify `exact_match`](https://repo.sourcify.dev/11155111/0xE035728dFe816922826030E3D56868977A0A45Ef) (2026-12-06); Etherscan not submitted (no API key) |
+| `owner()` | `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7` (RC Safe) |
+| `urls()` | `["https://ensv2-poc-gateway-gmttb.ondigitalocean.app/{sender}/{data}.json"]` |
+| `signers(0xD76663b2A189893f077E7e4A544a6fa51810d504)` | `true` |
+| `supportsInterface` | `true` for `0x01ffc9a7 0x9061b923 0x3b3b57de 0xf1cb7e06 0x59d1d43c 0xbc1c58d1`, `false` for `0xffffffff` |
+| CCIP-Read check (direct, before setResolver) | `text(uni.eth, name)` = `Uniswap`; `addr(uni.eth)` = `0x1a9C…35BC`; `addr(948-kutaibah.uni.eth)` = `0x6aC5…8D52` |
+| Previous resolver of `uni.eth` (rollback target) | `0x1cFD5DB82D10B7aF307D04F45543D8F60503b57c` |
+
+Gas: the deploy used 9,262,249 gas (`eth_estimateGas` before the send: 9,336,926).
+
 ## Log
 
 | Step | Tx hash | Block | Explorer | By | Approved on EID-799 |
 |---|---|---|---|---|---|
-| 1 deploy | | | | | |
+| 1 deploy | `0xe09bc02ba8ea64de9e69742bba9b6d773d4fe580a354a285e2346ef77f948d7d` | 12,280,916 (2026-12-06 07:24 UTC) | [tx](https://sepolia.etherscan.io/tx/0xe09bc02ba8ea64de9e69742bba9b6d773d4fe580a354a285e2346ef77f948d7d) | Kutaibah, `0x848c…F5fE` (nonce 106), `forge script --broadcast --browser` | request: EID-799 comment `01a24a01`; sent by Kutaibah after a dry run, on EID-802 |
 | 2a grantRoles | | | | | |
 | 2b setResolver | | | | | |
 | 3 verify | n/a | | | | n/a |
