@@ -25,4 +25,5 @@ services:
       - { key: POC_LABEL, scope: RUN_TIME, value: universe }
       - { key: POC_ROOT_ADDR, scope: RUN_TIME, value: "0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96" }
       - { key: ENTITY_NAME_SUFFIXES, scope: RUN_TIME, value: ai.entity.id }
+      - { key: ENTITY_CHAIN_IDS, scope: RUN_TIME, value: "1" }
       - { key: SIGNATURE_TTL_SECONDS, scope: RUN_TIME, value: "3600" }

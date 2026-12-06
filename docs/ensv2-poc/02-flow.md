@@ -43,6 +43,11 @@ Short names (Kutaibah, EID-799 and EID-804, 2026-12-06): `<slug>.uni.eth`, looke
 the list is `ai.entity.id` (the Sepolia store holds the 54,145 Ethereum-mainnet agents, EID-470). Serving
 companies or DAOs later is a config change, e.g. `ai.entity.id,public.entity.id,dao.entity.id`.
 
+**Mainnet only for now** (Kutaibah, EID-805, 2026-12-06): a short name answers only when the record is an ERC-8004
+agent whose `_agentKey` (`eip155:<chainId>:<agentId>`) is on a chain in `ENTITY_CHAIN_IDS` (default `1`). Any other
+record resolves empty. `GET /agents?q=&owner=&page=` and `GET /agents/<name>` list the same agents, public fields
+only, for the site in `site/`; the list walks the `agent_key` index.
+
 | Direction | Function | `POC_ROOT_RECORD` | `<slug>.<suffix>` | Anything else |
 |---|---|---|---|---|
 | Resolve: ENS name -> record `_id` | `recordIdsFor` + `store.getFirst` (one `$in` query) | `uni.eth` -> `uniswap.dao.entity.id` | `<slug>.uni.eth` -> `<slug>.ai.entity.id` (wildcard, ENSIP-10; with more suffixes listed, the first that exists) | not served: empty values |
@@ -103,5 +108,5 @@ The gateway never reads `entityresolverrecords` and never writes.
 
 `GATEWAY_V2_PRIVATE_KEY`, `ENTITY_STORE_URL` (read-only user), `ENTITY_STORE_DB` (`EntityId`),
 `ENTITY_STORE_COLLECTION` (`entities`), `POC_LABEL` (`uni`), `POC_ROOT_RECORD`, `ENTITY_NAME_SUFFIXES`
-(`ai.entity.id`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080). See `gateway/.env.example` and
+(`ai.entity.id`), `ENTITY_CHAIN_IDS` (`1`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080). See `gateway/.env.example` and
 `gateway/.do/app.yaml`.

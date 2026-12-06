@@ -14,6 +14,8 @@ export interface Config {
   rootAddr?: string;
   /** `<slug>.<label>.eth` is served from the first record `<slug>.<suffix>` that exists, suffixes in this order. */
   nameSuffixes: string[];
+  /** Short names and `/agents` cover ERC-8004 agents on these chains only. */
+  chainIds: number[];
   ttlSeconds: number;
   port: number;
 }
@@ -27,6 +29,9 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
 /** Short names over ERC-8004 agents only for now (Kutaibah, EID-804, 2026-12-06); add suffixes to the list to serve more. */
 export const DEFAULT_NAME_SUFFIXES = "ai.entity.id";
 
+/** Ethereum mainnet agents only for now (Kutaibah, EID-805, 2026-12-06). */
+export const DEFAULT_CHAIN_IDS = "1";
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const privateKey = required(env, "GATEWAY_V2_PRIVATE_KEY");
   if (!/^0x[0-9a-fA-F]{64}$/.test(privateKey)) throw new Error("GATEWAY_V2_PRIVATE_KEY must be a 0x-prefixed 32-byte hex key");
@@ -35,6 +40,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const rootAddr = env.POC_ROOT_ADDR?.trim() || undefined;
   if (rootAddr && !/^0x[0-9a-fA-F]{40}$/.test(rootAddr)) throw new Error("POC_ROOT_ADDR must be a 0x-prefixed 20-byte address");
   if (!rootRecord && !rootAddr) throw new Error("POC_ROOT_RECORD or POC_ROOT_ADDR must be set");
+  const chainIds = (env.ENTITY_CHAIN_IDS?.trim() || DEFAULT_CHAIN_IDS).split(",").map((s) => s.trim()).filter(Boolean).map(Number);
+  if (!chainIds.every((id) => Number.isSafeInteger(id) && id > 0)) throw new Error("ENTITY_CHAIN_IDS must be a comma list of chain ids");
   const ttlSeconds = Number(env.SIGNATURE_TTL_SECONDS ?? 3600);
   if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) throw new Error("SIGNATURE_TTL_SECONDS must be a positive integer");
   return {
@@ -49,6 +56,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(",")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
+    chainIds,
     ttlSeconds,
     port: Number(env.PORT ?? 8080),
   };

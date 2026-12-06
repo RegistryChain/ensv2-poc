@@ -9,6 +9,7 @@ import {
   zeroAddress,
   type Hex,
 } from "viem";
+import { onChains } from "./agents.js";
 import { text } from "./record/codec.js";
 import { parseKey } from "./record/keys.js";
 import { dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
@@ -126,6 +127,8 @@ export async function answer(request: Hex, store: EntityStore, map: NameMap): Pr
     else {
       const ids = recordIdsFor(name, map);
       doc = ids.length ? await store.getFirst(ids) : null;
+      // Agents on another chain resolve empty, as if they were not in the store (mainnet only for now, EID-805).
+      if (doc && !onChains(doc, map.chainIds)) doc = null;
     }
     return { name, result: answerProfile(inner, doc, map) };
   }

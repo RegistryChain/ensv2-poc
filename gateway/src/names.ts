@@ -26,6 +26,8 @@ export interface NameMap {
   rootAddr?: string;
   /** Store suffixes a short name `<slug>.<label>.eth` is looked up under, first match wins (agents first). */
   nameSuffixes: readonly string[];
+  /** `<slug>.<label>.eth` is served only for ERC-8004 agents on these chains (`ENTITY_CHAIN_IDS`); unset = any record. */
+  chainIds?: readonly number[];
 }
 
 /**

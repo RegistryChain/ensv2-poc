@@ -1,10 +1,12 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { isAddress, isHex, type Address, type Hex } from "viem";
+import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
+import { agentSummary, onChains, type AgentSummary } from "./agents.js";
+import { recordIdsFor } from "./names.js";
 import { answer, BadRequest } from "./resolve.js";
 import { signResponse, signerAddress } from "./signer.js";
 import type { NameMap } from "./names.js";
-import type { EntityStore } from "./store.js";
+import type { EntityDocument, EntityStore } from "./store.js";
 
 export interface AppDeps {
   store: EntityStore;
@@ -29,6 +31,46 @@ export function makeApp(deps: AppDeps) {
   app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["Content-Type"] }));
 
   app.get("/health", (c) => c.json({ ok: true, signer, name: `${deps.map.label}.eth` }));
+
+  // Agents list for the universe.eth site (EID-805): the agents the gateway resolves, public fields only.
+  const chainIds = deps.map.chainIds?.length ? deps.map.chainIds : [1];
+  const PAGE_SIZE = 24;
+  const summaries = (docs: EntityDocument[]) =>
+    docs.map((d) => agentSummary(d, deps.map)).filter((a): a is AgentSummary => a !== null);
+
+  app.get("/agents", async (c) => {
+    const q = (c.req.query("q") ?? "").trim().toLowerCase().slice(0, 100);
+    const owner = (c.req.query("owner") ?? "").trim();
+    const page = Math.min(Math.max(Number.parseInt(c.req.query("page") ?? "0", 10) || 0, 0), 400);
+    if (owner && !isAddress(owner, { strict: false })) return c.json({ message: "owner is not an address" }, 400);
+    const owners = owner ? [...new Set([owner.toLowerCase(), getAddress(owner)])] : undefined;
+    try {
+      const docs = await deps.store.listAgents({ chainIds, q: q || undefined, owners, page, limit: PAGE_SIZE });
+      c.header("Cache-Control", "public, max-age=60");
+      return c.json({ agents: summaries(docs), page, pageSize: PAGE_SIZE, chainIds });
+    } catch (e) {
+      return fail(c, e);
+    }
+  });
+
+  /** One agent by its ENS name (`<slug>.<label>.eth`) or its store `_id` (`<slug>.ai.entity.id`). */
+  app.get("/agents/:name", async (c) => {
+    const name = c.req.param("name").trim().toLowerCase();
+    const ids = name.endsWith(`.${deps.map.label}.eth`)
+      ? recordIdsFor(name, deps.map)
+      : deps.map.nameSuffixes.some((s) => name.endsWith(`.${s}`))
+        ? [name]
+        : [];
+    try {
+      const doc = ids.length ? await deps.store.getFirst(ids) : null;
+      const agent = doc && onChains(doc, chainIds) ? agentSummary(doc, deps.map) : null;
+      if (!agent) return c.json({ message: "no such agent" }, 404);
+      c.header("Cache-Control", "public, max-age=60");
+      return c.json(agent);
+    } catch (e) {
+      return fail(c, e);
+    }
+  });
 
   async function handle(sender: string, data: string) {
     if (!isAddress(sender, { strict: false })) throw new BadRequest("sender is not an address");
