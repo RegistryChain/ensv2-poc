@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { AgentGrid } from '@/components/AgentCard'
 import { countAgents, listAgents, PAGE_SIZE } from '@/lib/agents'
+import { registeredOnEthereum } from '@/lib/registered'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +11,14 @@ type Search = Promise<{ q?: string; page?: string }>
 export default async function AgentsPage({ searchParams }: { searchParams: Search }) {
   const { q = '', page: rawPage } = await searchParams
   const page = Math.max(0, Math.min(Number.parseInt(rawPage ?? '0', 10) || 0, 400))
-  const [result, total, withPicture] = await Promise.all([listAgents(q.trim(), page).catch(() => null), countAgents(), countAgents(true)])
+  const [result, served, withPicture, registered] = await Promise.all([
+    listAgents(q.trim(), page).catch(() => null),
+    countAgents(),
+    countAgents(true),
+    registeredOnEthereum().catch(() => null),
+  ])
+  // the gateway's own total when it gives one, else the registry's count on chain
+  const total = served ?? registered
   const href = (p: number) => `/agents?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`
 
   return (
@@ -24,7 +32,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         <p className="totals">
           {total !== null && (
             <>
-              <strong>{total.toLocaleString('en-US')}</strong> agents on universe.eth
+              <strong>{total.toLocaleString('en-US')}</strong> agents
             </>
           )}
           {total !== null && withPicture !== null && ' · '}
@@ -33,6 +41,8 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
               <strong>{withPicture.toLocaleString('en-US')}</strong> with a profile picture
             </>
           )}
+          {' · '}
+          <span className="chain-tag">Ethereum mainnet</span>
         </p>
       )}
       <form action="/agents" className="search">
