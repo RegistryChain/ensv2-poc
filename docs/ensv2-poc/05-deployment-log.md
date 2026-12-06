@@ -188,5 +188,14 @@ The Sepolia `EntityId.entities` was a one-off backfill of 2026-12-03 (54,145 Eth
 - Mainnet check at block 26,570,244 through both Universal Resolvers: `silverback-13026.universe.eth` → wallet
   `0xD344…1794` (owner `0x3273…80f7`); `agent-9999.universe.eth` (no wallet) → owner `0xdDf9…DE26`;
   `normie-5295-dope-56859.universe.eth` (newest agent) → `0xde15…D336`; `agent-6888.universe.eth` → empty.
-- It is a snapshot: new mainnet agents reach Sepolia only when the script runs again.
+- Kept current since 2026-12-06 09:39 UTC (Kutaibah: option 1; "for this project consider the Sepolia.entities as
+  production"): cron `/etc/cron.d/8004-sepolia-agents` on the 8004-sync droplet runs
+  `/opt/8004/eid-802/sync-sepolia-agents.sh` (files: `scripts/ops/`):
+  - `incremental` every 10 min (`9-59/10`): the agents named in mainnet `entity_changes` after the checkpoint
+    (`/opt/8004/eid-802/state/checkpoint.json`); a run takes about 6 s.
+  - `full` daily at 05:50 UTC: compares all ~57k Ethereum agents and fixes any drift (about 1 min when in sync).
+  - Log `/var/log/8004-sepolia-agents.log` (one JSON line per run); backups of replaced documents in
+    `/opt/8004/backups/eid-802`, kept 14 days. Same rules as the one-off copy; Sepolia-only and non-agent records untouched.
+  - First runs: 09:32 incremental (2 new), 09:33 full dry run (56,864 identical), 09:39 first cron run (2 new, 2 changed).
+  - Stop: `rm /etc/cron.d/8004-sepolia-agents`. Dry run: `APPLY=false /opt/8004/eid-802/sync-sepolia-agents.sh full`.
 
