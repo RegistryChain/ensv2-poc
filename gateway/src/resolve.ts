@@ -91,6 +91,17 @@ export function answerProfile(call: Hex, doc: EntityDocument | null, map: NameMa
 }
 
 /**
+ * The record served for `<label>.eth`: the root record, with `addr` (coin 60) replaced by `rootAddr` when set.
+ * With only `rootAddr`, a record holding just that address (every text empty).
+ */
+export async function rootDoc(store: EntityStore, map: NameMap): Promise<EntityDocument | null> {
+  const doc = map.rootRecord ? await store.get(map.rootRecord) : null;
+  if (!map.rootAddr) return doc;
+  const addr = { ...((doc?.addr as Record<string, unknown> | undefined) ?? {}), "60": map.rootAddr.toLowerCase() };
+  return { ...(doc ?? { _id: "" }), addr };
+}
+
+/**
  * Answer the exact calldata from an OffchainLookup: `resolve(name, data)` (ENSIP-10) or a bare legacy
  * getter (`addr`, `text`, `contenthash`) for clients without ENSIP-10. A bare getter only carries a node,
  * so it is answered for `<label>.eth` itself and empty for anything else.
@@ -110,14 +121,18 @@ export async function answer(request: Hex, store: EntityStore, map: NameMap): Pr
     } catch (e) {
       throw new BadRequest(`bad DNS-encoded name: ${(e as Error).message}`);
     }
-    const ids = recordIdsFor(name, map);
-    const doc = ids.length ? await store.getFirst(ids) : null;
+    let doc: EntityDocument | null;
+    if (name === `${map.label}.eth`) doc = await rootDoc(store, map);
+    else {
+      const ids = recordIdsFor(name, map);
+      doc = ids.length ? await store.getFirst(ids) : null;
+    }
     return { name, result: answerProfile(inner, doc, map) };
   }
   if (decoded.functionName === "multicall") throw new BadRequest("multicall must be wrapped in resolve(name, data)");
   const node = decoded.args[0];
   const root = `${map.label}.eth`;
-  const doc = node === namehash(root) ? await store.getFirst([map.rootRecord]) : null;
+  const doc = node === namehash(root) ? await rootDoc(store, map) : null;
   return { name: doc ? root : null, result: answerProfile(request, doc, map) };
 }
 

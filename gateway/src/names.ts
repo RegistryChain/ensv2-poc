@@ -20,7 +20,10 @@ export function dnsDecode(name: Hex): string {
 
 export interface NameMap {
   label: string;
+  /** Record `_id` served for `<label>.eth` itself; empty when only `rootAddr` is served. */
   rootRecord: string;
+  /** ETH address served as `addr` of `<label>.eth`, over the root record's own `addr` (EID-802, universe.eth). */
+  rootAddr?: string;
   /** Store suffixes a short name `<slug>.<label>.eth` is looked up under, first match wins (agents first). */
   nameSuffixes: readonly string[];
 }
@@ -32,7 +35,7 @@ export interface NameMap {
 export function recordIdsFor(name: string, map: NameMap): string[] {
   const parent = `${map.label}.eth`;
   const n = name.toLowerCase();
-  if (n === parent) return [map.rootRecord];
+  if (n === parent) return map.rootRecord ? [map.rootRecord] : [];
   if (n.endsWith(`.${parent}`)) {
     const slug = n.slice(0, -(parent.length + 1));
     return slug ? map.nameSuffixes.map((s) => `${slug}.${s}`) : [];
@@ -51,7 +54,7 @@ const SLUG = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/
  */
 export function presentName(value: string, map: NameMap): string {
   const v = value.toLowerCase();
-  if (v === map.rootRecord) return `${map.label}.eth`;
+  if (map.rootRecord && v === map.rootRecord) return `${map.label}.eth`;
   for (const suffix of map.nameSuffixes) {
     if (!v.endsWith(`.${suffix}`)) continue;
     const slug = v.slice(0, -(suffix.length + 1));

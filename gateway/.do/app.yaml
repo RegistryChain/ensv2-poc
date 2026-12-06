@@ -21,7 +21,8 @@ services:
       - { key: ENTITY_STORE_URL, scope: RUN_TIME, type: SECRET }
       - { key: ENTITY_STORE_DB, scope: RUN_TIME, value: EntityId }
       - { key: ENTITY_STORE_COLLECTION, scope: RUN_TIME, value: entities }
-      - { key: POC_LABEL, scope: RUN_TIME, value: uni }
-      - { key: POC_ROOT_RECORD, scope: RUN_TIME, value: uniswap.dao.entity.id }
+      # universe.eth on mainnet (EID-802): root = an address, agents as <slug>.universe.eth
+      - { key: POC_LABEL, scope: RUN_TIME, value: universe }
+      - { key: POC_ROOT_ADDR, scope: RUN_TIME, value: "0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96" }
       - { key: ENTITY_NAME_SUFFIXES, scope: RUN_TIME, value: ai.entity.id }
       - { key: SIGNATURE_TTL_SECONDS, scope: RUN_TIME, value: "3600" }
