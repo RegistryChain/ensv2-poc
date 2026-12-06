@@ -1,6 +1,7 @@
 'use client'
 
 import { VerifyWithZKPassport } from '@zkpassport/ui/react-button'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { KycBadge } from '@/components/KycBadge'
@@ -14,6 +15,7 @@ import { useWallet } from '@/wallet'
  */
 export function VerifyOwner({ owner, settings }: { owner: string; settings: KycSettings }) {
   const { address } = useWallet()
+  const router = useRouter()
   const [verified, setVerified] = useState(false)
   const [error, setError] = useState<null | string>(null)
   if (verified) {
@@ -41,6 +43,7 @@ export function VerifyOwner({ owner, settings }: { owner: string; settings: KycS
             return false
           }
           setVerified(true)
+          router.refresh()
           return true
         }}
       />

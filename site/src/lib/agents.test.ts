@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { listUrl, toAgent } from './agents'
+import { getAgent, listAgents, listUrl, toAgent } from './agents'
 
 describe('toAgent', () => {
   it('keeps public fields and names the agent <slug>.universe.eth', () => {
@@ -59,5 +59,23 @@ describe('listUrl', () => {
     expect(url.searchParams.get('page')).toBe('2')
     expect(url.searchParams.get('q')).toBe('minara')
     expect(url.searchParams.get('owner')).toBe('0x52908400098527886e0f7030069857d2e4169ee7')
+  })
+})
+
+describe('gateway caching', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('reads one agent uncached, so a score or badge the owner just added shows; lists stay cached a minute', async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+      Response.json(url.includes('/agents/') ? { ensName: 'a.universe.eth', ownerReputationGitcoin: '22.1' } : { agents: [] }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    expect((await getAgent('a.universe.eth'))?.ownerReputationGitcoin).toBe('22.1')
+    expect(fetchMock.mock.calls[0]![1]).toMatchObject({ cache: 'no-store' })
+    expect(fetchMock.mock.calls[0]![1]).not.toHaveProperty('next')
+    await listAgents()
+    expect(fetchMock.mock.calls[1]![1]).toMatchObject({ next: { revalidate: 60 } })
   })
 })

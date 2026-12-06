@@ -98,6 +98,9 @@ describe("/agents with the owner's score", () => {
     expect(await one()).toBe("");
     await reputation.setGitcoin(OWNER, { score: 31.2, fetchedAt: "2026-12-06" });
     expect(await one()).toBe("31.2");
+    // The agent page must show a score the owner just fetched: one agent is never cached, the list for a minute.
+    expect((await app.request("/agents/acme-ops.uni.eth")).headers.get("cache-control")).toBe("no-store");
+    expect((await app.request("/agents")).headers.get("cache-control")).toBe("public, max-age=60");
     expect((await list()).find((a) => a.ensName === "acme-ops.uni.eth")?.ownerReputationGitcoin).toBe("31.2");
     await reputation.setGitcoin(OWNER, { score: 31.2, fetchedAt: "2026-10-01" });
     expect(await one()).toBe("");
