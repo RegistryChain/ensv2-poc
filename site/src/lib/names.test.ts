@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { entityIdOf, universeName } from './names'
 
 describe('universeName', () => {
-  it('swaps entity.id for universe.eth', () => {
-    expect(universeName('agent-base-46256.ai.entity.id')).toBe('agent-base-46256.ai.universe.eth')
-    expect(universeName(' Luna.AI.entity.id ')).toBe('luna.ai.universe.eth')
+  it('puts the slug under universe.eth', () => {
+    expect(universeName('agent-6888.ai.entity.id')).toBe('agent-6888.universe.eth')
+    expect(universeName(' Luna.AI.entity.id ')).toBe('luna.universe.eth')
   })
 
   it('refuses names that are not agents', () => {
@@ -17,13 +17,14 @@ describe('universeName', () => {
 
 describe('entityIdOf', () => {
   it('reads a universe name, an entity.id name or a bare label', () => {
-    expect(entityIdOf('luna.ai.universe.eth')).toBe('luna.ai.entity.id')
+    expect(entityIdOf('luna.universe.eth')).toBe('luna.ai.entity.id')
     expect(entityIdOf('luna.ai.entity.id')).toBe('luna.ai.entity.id')
     expect(entityIdOf('luna')).toBe('luna.ai.entity.id')
   })
 
-  it('rejects anything else', () => {
+  it('rejects anything else, the old .ai.universe.eth form included', () => {
     expect(entityIdOf('../etc')).toBeNull()
     expect(entityIdOf('a.b.universe.eth')).toBeNull()
+    expect(entityIdOf('luna.ai.universe.eth')).toBeNull()
   })
 })

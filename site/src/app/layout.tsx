@@ -8,7 +8,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Agents on universe.eth',
-  description: 'Every ERC-8004 agent has a name under ai.universe.eth. Log in with your wallet and see yours.',
+  description: 'Every ERC-8004 agent on Ethereum has a name under universe.eth. Log in with your wallet and see yours.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WalletProvider>
           <header>
             <Link className="logo" href="/">
-              ai.<span>universe</span>.eth
+              <span>universe</span>.eth
             </Link>
             <nav>
               <Link href="/">Agents</Link>

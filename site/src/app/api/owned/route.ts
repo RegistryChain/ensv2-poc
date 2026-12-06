@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { isAddress } from 'viem'
 
-import { agentsOwnedBy } from '@/lib/entityid'
+import { agentsOwnedBy } from '@/lib/agents'
 
-/** GET /api/owned?owner=0x…: the agents a wallet owns, read from the Entity.ID API. */
+/** GET /api/owned?owner=0x…: the agents a wallet owns, read from the universe.eth gateway. */
 export async function GET(req: NextRequest) {
   const owner = req.nextUrl.searchParams.get('owner') ?? ''
   if (!isAddress(owner, { strict: false })) {
@@ -12,6 +12,6 @@ export async function GET(req: NextRequest) {
   try {
     return NextResponse.json(await agentsOwnedBy(owner))
   } catch {
-    return NextResponse.json({ error: 'The Entity.ID API is not answering' }, { status: 502 })
+    return NextResponse.json({ error: 'The agent list is not answering' }, { status: 502 })
   }
 }
