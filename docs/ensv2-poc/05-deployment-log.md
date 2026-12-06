@@ -1,0 +1,89 @@
+# ENSv2 PoC: deployment runbook and log (EID-802)
+
+Sepolia only (chain id 11155111). Every transaction is approved on EID-799 before it is sent. Facts verified on
+chain on 2026-12-06 (block ~12,279,000) against `ensdomains/contracts-v2@48b3e2d` (`PermissionedRegistry.sol`).
+
+| Fact | Value |
+|---|---|
+| ETHRegistry (`.eth` PermissionedRegistry) | `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4` |
+| Universal Resolver V2 | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` |
+| Name | `uni.eth`, labelhash `0xde2d1a51640f78257713031680d1f306297d957426e912ab21317b9cc9495a41`, expiry 1985905140 (2032-12) |
+| Owner / role holder | `0x848cE069f1f4F1A8f2A422eb2c849B5DE29Ef5fE` (EIP-7702 delegated EOA, code `0xef0100…`): `ROLE_SET_RESOLVER` + admin |
+| RC Safe | `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7`: no roles on `uni` today; owns EntityResolver |
+| **Previous resolver (rollback target)** | `0x1cFD5DB82D10B7aF307D04F45543D8F60503b57c` (PermissionedResolver proxy; `addr` = `0x848c…F5fE`) |
+
+## Before you start
+
+- Gateway URL and signer address from EID-801 (DigitalOcean app). The URL goes in as `https://<app>/{sender}/{data}.json`.
+- A Sepolia-funded deployer EOA (~0.01 ETH is plenty). It only pays gas; it gets no role and does not own the contract.
+- `pnpm install`, `forge` on `PATH`, `SEPOLIA_RPC` set (default: publicnode).
+
+## Rehearsal (no transactions)
+
+```sh
+pnpm --filter @ensv2-poc/contracts build
+pnpm --filter @ensv2-poc/scripts rehearse
+```
+
+This forks Sepolia locally with Anvil. It runs every step below by impersonation, then e2e A–F through the real UR V2, then the rollback.
+Result of 2026-12-06: **REHEARSAL PASS** (`evidence/fork-rehearsal-2026-12-06.txt`).
+
+## Step 1: deploy EntityResolver
+
+```sh
+cd contracts
+export RESOLVER_OWNER=0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7
+export GATEWAY_URL='https://<app>.ondigitalocean.app/{sender}/{data}.json'
+export GATEWAY_SIGNER=0x<signer from EID-801>
+# simulate
+forge script script/DeployEntityResolver.s.sol --rpc-url "$SEPOLIA_RPC" --sender <deployer address>
+# send (after approval): key in the environment only
+export DEPLOYER_PRIVATE_KEY=…   # never on the command line, never committed
+forge script script/DeployEntityResolver.s.sol --rpc-url "$SEPOLIA_RPC" --broadcast
+# optional: --verify with ETHERSCAN_API_KEY in the environment
+```
+
+## Step 2a: `0x848c…` grants ROLE_SET_RESOLVER on `uni` to the Safe
+
+`pnpm --filter @ensv2-poc/scripts tx grant` prints the transaction and simulates it (2026-12-06: **eth_call OK**):
+
+| Field | Value |
+|---|---|
+| from | `0x848cE069f1f4F1A8f2A422eb2c849B5DE29Ef5fE` |
+| to | `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4` |
+| function | `grantRoles(uint256 anyId, uint256 roleBitmap, address account)` |
+| args | `0xde2d1a51…9495a41`, `16777216` (`1<<24`), `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7` |
+| value | 0 |
+| data | `0x7c300586de2d1a51640f78257713031680d1f306297d957426e912ab21317b9cc9495a410000000000000000000000000000000000000000000000000000000001000000000000000000000000000000834163c217ff4daee028f27ceeb6a7fab51b02b7` |
+
+Send it from any wallet that accepts raw calldata. Check: `hasRoles(labelhash, 1<<24, Safe)` = true (`verify-registry` prints it).
+
+## Step 2b: Safe sets the resolver
+
+`RESOLVER_ADDRESS=0x… pnpm --filter @ensv2-poc/scripts tx set` prints and simulates it. It reverts until 2a is mined.
+In Safe{Wallet} → Transaction Builder: to `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4`,
+`setResolver(uint256 anyId, address resolver)`, anyId `100493142143098454984252949605610911841689741843035684210355749191874670844481`
+(the labelhash as a number), resolver `<EntityResolver>`. Threshold 1: any one owner signs and executes. Expect `ResolverUpdated(tokenId, resolver, Safe)`.
+
+## Step 3: verify
+
+```sh
+RESOLVER_ADDRESS=0x… pnpm --filter @ensv2-poc/scripts verify-registry   # A: registry + UR.findResolver
+RESOLVER_ADDRESS=0x… EXPECT_FILE=expect.json pnpm --filter @ensv2-poc/scripts e2e   # A–F
+```
+
+`expect.json` follows `scripts/expect.example.json`, with values read from the `EntityId.entities` documents.
+
+## Rollback
+
+`pnpm --filter @ensv2-poc/scripts tx rollback`: the Safe calls `setResolver(labelhash, 0x1cFD5DB82D10B7aF307D04F45543D8F60503b57c)`.
+The previous records come back at once (rehearsed: `addr` = `0x848c…F5fE` again).
+
+## Log
+
+| Step | Tx hash | Block | Explorer | By | Approved on EID-799 |
+|---|---|---|---|---|---|
+| 1 deploy | | | | | |
+| 2a grantRoles | | | | | |
+| 2b setResolver | | | | | |
+| 3 verify | n/a | | | | n/a |
