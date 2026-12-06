@@ -1,8 +1,8 @@
 /**
- * Dress rehearsal of EID-802 + EID-803 on a local Anvil fork of Sepolia. Nothing is sent to Sepolia.
+ * Dress rehearsal of the testnet deploy on a local Anvil fork of Sepolia. Nothing is sent to Sepolia.
  * 1. fork Sepolia, 2. run the V2 gateway locally (in-memory fixture records, throwaway signer key),
  * 3. deploy EntityResolver (owner = RC Safe), 4. impersonate the uni.eth owner: grantRoles(SET_RESOLVER -> Safe),
- * 5. impersonate the Safe: setResolver, 6. run e2e A-F through the real Universal Resolver V2 code,
+ * 5. impersonate the Safe: setResolver, 6. run e2e A-E through the real Universal Resolver V2 code,
  * 7. roll back to the previous resolver and check the old answer is back.
  *   pnpm --filter @ensv2-poc/contracts build && pnpm --filter @ensv2-poc/scripts rehearse
  */
@@ -47,7 +47,7 @@ const ANVIL_PORT = 8547;
 const GATEWAY_PORT = 8788;
 const FORK = `http://127.0.0.1:${ANVIL_PORT}`;
 const LABEL = "uni";
-const map = { label: LABEL, rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id"] };
+const map = { label: LABEL, rootRecord: "uniswap.dao.registry.test", nameSuffixes: ["ai.registry.test"] };
 const ANVIL_KEY_0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80" as Hex; // Anvil default, local only
 
 const anvil = spawn("anvil", ["--fork-url", rpcUrl(), "--port", String(ANVIL_PORT), "--silent"], { stdio: "inherit" });

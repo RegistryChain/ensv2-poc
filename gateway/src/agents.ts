@@ -26,7 +26,7 @@ export function agentKeyPrefixes(chainIds: readonly number[]): RegExp[] {
 /** One agent as `/agents` serves it: public fields only, named the way the gateway resolves it. */
 export interface AgentSummary {
   name: string;
-  /** `<slug>.<label>.eth`; the store `_id` is never served (EID-805: the project shows only universe.eth names). */
+  /** `<slug>.<label>.eth`; the store `_id` is never served. */
   ensName: string;
   owner: string;
   chainId: number;

@@ -1,5 +1,5 @@
 /**
- * EID-802 steps 2a, 2b and rollback: prints the exact transaction (chain, from, to, function, args, calldata)
+ * Testnet deploy steps (grant, set) and rollback: prints the exact transaction (chain, from, to, function, args, calldata)
  * and simulates it with eth_call from the sending account. Sends nothing.
  *   RESOLVER_ADDRESS=0x… pnpm --filter @ensv2-poc/scripts tx grant|set|rollback
  * `set` simulates successfully only after `grant` has been mined (the Safe needs ROLE_SET_RESOLVER first).

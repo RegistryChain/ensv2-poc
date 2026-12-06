@@ -26,16 +26,12 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
-/** Short names over ERC-8004 agents only for now (Kutaibah, EID-804, 2026-12-06); add suffixes to the list to serve more. */
-export const DEFAULT_NAME_SUFFIXES = "ai.entity.id";
-
-/** Ethereum mainnet agents only for now (Kutaibah, EID-805, 2026-12-06). */
+/** Ethereum mainnet agents only for now. */
 export const DEFAULT_CHAIN_IDS = "1";
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const privateKey = required(env, "GATEWAY_V2_PRIVATE_KEY");
   if (!/^0x[0-9a-fA-F]{64}$/.test(privateKey)) throw new Error("GATEWAY_V2_PRIVATE_KEY must be a 0x-prefixed 32-byte hex key");
-  if (env.ENTITY_NAME_SUFFIX) console.warn("ENTITY_NAME_SUFFIX is no longer read; use ENTITY_NAME_SUFFIXES (comma list)");
   const rootRecord = env.POC_ROOT_RECORD?.trim().toLowerCase() || "";
   const rootAddr = env.POC_ROOT_ADDR?.trim() || undefined;
   if (rootAddr && !/^0x[0-9a-fA-F]{40}$/.test(rootAddr)) throw new Error("POC_ROOT_ADDR must be a 0x-prefixed 20-byte address");
@@ -47,12 +43,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     privateKey: privateKey as Hex,
     storeUrl: required(env, "ENTITY_STORE_URL"),
-    storeDb: env.ENTITY_STORE_DB?.trim() || "EntityId",
+    storeDb: required(env, "ENTITY_STORE_DB"),
     storeCollection: env.ENTITY_STORE_COLLECTION?.trim() || "entities",
     label: required(env, "POC_LABEL").toLowerCase(),
     rootRecord,
     rootAddr,
-    nameSuffixes: (env.ENTITY_NAME_SUFFIXES?.trim() || DEFAULT_NAME_SUFFIXES)
+    // Store `_id` suffixes that short names map to, first match wins; set in the deployment, not in the repo.
+    nameSuffixes: required(env, "ENTITY_NAME_SUFFIXES")
       .split(",")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),

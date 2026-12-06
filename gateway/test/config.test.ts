@@ -4,22 +4,28 @@ import { loadConfig } from "../src/config.js";
 const ENV = {
   GATEWAY_V2_PRIVATE_KEY: `0x${"11".repeat(32)}`,
   ENTITY_STORE_URL: "mongodb://localhost/test",
+  ENTITY_STORE_DB: "agents",
+  ENTITY_NAME_SUFFIXES: "ai.registry.test",
   POC_LABEL: "uni",
-  POC_ROOT_RECORD: "uniswap.dao.entity.id",
+  POC_ROOT_RECORD: "uniswap.dao.registry.test",
 };
 
 describe("loadConfig name suffixes", () => {
-  it("defaults to agents only: <slug>.uni.eth -> <slug>.ai.entity.id", () => {
-    expect(loadConfig(ENV).nameSuffixes).toEqual(["ai.entity.id"]);
-    expect(loadConfig({ ...ENV, ENTITY_NAME_SUFFIX: "public.entity.id" }).nameSuffixes).toEqual(["ai.entity.id"]);
+  it("store database and name suffixes come from the environment, never from the repo", () => {
+    expect(loadConfig(ENV).nameSuffixes).toEqual(["ai.registry.test"]);
+    expect(loadConfig(ENV).storeDb).toBe("agents");
+    const { ENTITY_NAME_SUFFIXES: _s, ...noSuffixes } = ENV;
+    expect(() => loadConfig(noSuffixes)).toThrow(/ENTITY_NAME_SUFFIXES/);
+    const { ENTITY_STORE_DB: _d, ...noDb } = ENV;
+    expect(() => loadConfig(noDb)).toThrow(/ENTITY_STORE_DB/);
   });
 
   it("ENTITY_NAME_SUFFIXES is an ordered comma list", () => {
-    expect(loadConfig({ ...ENV, ENTITY_NAME_SUFFIXES: " AI.entity.id, public.entity.id ,," }).nameSuffixes).toEqual(["ai.entity.id", "public.entity.id"]);
+    expect(loadConfig({ ...ENV, ENTITY_NAME_SUFFIXES: " AI.registry.test, public.registry.test ,," }).nameSuffixes).toEqual(["ai.registry.test", "public.registry.test"]);
   });
 });
 
-describe("loadConfig root of <label>.eth (EID-802, universe.eth)", () => {
+describe("loadConfig root of <label>.eth", () => {
   const { POC_ROOT_RECORD: _, ...NO_ROOT } = ENV;
 
   it("POC_ROOT_ADDR alone is enough; POC_ROOT_RECORD becomes optional", () => {

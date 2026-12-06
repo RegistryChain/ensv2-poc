@@ -21,7 +21,7 @@ console.log(
   JSON.stringify(
     {
       description:
-        'Shared contract <-> gateway signing vector (EID-799). digest = keccak256(abi.encodePacked(hex"1900", sender, uint64 expires, keccak256(request), keccak256(result))); signature over the raw digest, no EIP-191 wrap. Test-only key.',
+        'Shared contract <-> gateway signing vector. digest = keccak256(abi.encodePacked(hex"1900", sender, uint64 expires, keccak256(request), keccak256(result))); signature over the raw digest, no EIP-191 wrap. Test-only key.',
       privateKey,
       signer: signerAddress(privateKey),
       sender,

@@ -29,9 +29,9 @@ let app: ReturnType<typeof makeApp>;
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
   const client = new MongoClient(mongod.getUri());
-  await client.db("EntityId").collection("entities").insertMany(fixtureDocs() as never[]);
+  await client.db("agents").collection("entities").insertMany(fixtureDocs() as never[]);
   await client.close();
-  store = MongoEntityStore.connect(mongod.getUri(), "EntityId", "entities");
+  store = MongoEntityStore.connect(mongod.getUri(), "agents", "entities");
   app = makeApp({ store, map: MAP, privateKey: KEY, ttlSeconds: TTL, now: () => NOW, log: () => {} });
 }, 120_000);
 
@@ -70,7 +70,7 @@ async function query(request: Hex): Promise<Hex> {
 const asString = (r: Hex) => decodeAbiParameters([{ type: "string" }], r)[0];
 const asBytes = (r: Hex) => decodeAbiParameters([{ type: "bytes" }], r)[0];
 
-describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
+describe("V2 gateway on the record store (mongodb-memory-server)", () => {
   it("text() on the root name reads POC_ROOT_RECORD", async () => {
     expect(asString(await query(resolveCall("uni.eth", textCall("uni.eth", "name"))))).toBe("Uniswap");
     expect(asString(await query(resolveCall("uni.eth", textCall("uni.eth", "url"))))).toBe("https://uniswapfoundation.org");
@@ -90,7 +90,7 @@ describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
   it("short names: agents (ai) first, then companies (public)", async () => {
     // acme-ops exists as an agent and as a company: the agent wins.
     expect(asString(await query(resolveCall("acme-ops.uni.eth", textCall("acme-ops.uni.eth", "name"))))).toBe("Acme Ops");
-    // acme-robotics exists only as a company: found under public.entity.id.
+    // acme-robotics exists only as a company: found under public.registry.test.
     const name = "acme-robotics.uni.eth";
     expect(asString(await query(resolveCall(name, textCall(name, "name"))))).toBe("Acme Robotics");
     expect(asString(await query(resolveCall(name, textCall(name, "id.entity"))))).toBe("acme-robotics.uni.eth");
@@ -103,14 +103,14 @@ describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
     expect(asString(await query(textCall("uni.eth", "id.entity")))).toBe("uni.eth"); // legacy bare getter
   });
 
-  it("Entity.ID name references are presented under the served name; other values are unchanged", async () => {
+  it("Record name references are presented under the served name; other values are unchanged", async () => {
     const name = "linked-ops.uni.eth";
     const t = async (key: string) => asString(await query(resolveCall(name, textCall(name, key))));
     expect(await t("member-entity-id[0]")).toBe("acme-ops.uni.eth");
-    expect(await t("member-entity-id[1]")).toBe("acme-robotics.uni.eth"); // public.entity.id is in the suffix list
+    expect(await t("member-entity-id[1]")).toBe("acme-robotics.uni.eth"); // public.registry.test is in the suffix list
     expect(await t("relationship-end-node-id[0]")).toBe("uni.eth"); // POC_ROOT_RECORD
-    expect(await t("relationship-end-node-id[1]")).toBe("acme-robotics.us-de.entity.id"); // suffix not served
-    expect(await t("url")).toBe("https://linked-ops.ai.entity.id"); // a website, not a name
+    expect(await t("relationship-end-node-id[1]")).toBe("acme-robotics.us-de.registry.test"); // suffix not served
+    expect(await t("url")).toBe("https://linked-ops.ai.registry.test"); // a website, not a name
     expect(await t("member-entity-id[2]")).toBe("");
   });
 
@@ -136,7 +136,7 @@ describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
   });
 
   it("unknown names answer empty values, never an error", async () => {
-    for (const name of ["nobody.uni.eth", "vitalik.eth", "uniswap.dao.entity.id"]) {
+    for (const name of ["nobody.uni.eth", "vitalik.eth", "uniswap.dao.registry.test"]) {
       expect(asString(await query(resolveCall(name, textCall(name, "name"))))).toBe("");
       const a = await query(resolveCall(name, addrCall(name)));
       expect(decodeAbiParameters([{ type: "address" }], a)[0]).toBe("0x0000000000000000000000000000000000000000");
@@ -158,7 +158,7 @@ describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
     const calls = [textCall(name, "id.entity"), textCall(name, "member-entity-id[0]"), textCall(name, "relationship-end-node-id[0]"), textCall(name, "url")];
     const inner = encodeFunctionData({ abi: resolverAbi, functionName: "multicall", args: [calls] });
     const [results] = decodeAbiParameters([{ type: "bytes[]" }], await query(resolveCall(name, inner)));
-    expect(results.map((r) => asString(r))).toEqual(["linked-ops.uni.eth", "acme-ops.uni.eth", "uni.eth", "https://linked-ops.ai.entity.id"]);
+    expect(results.map((r) => asString(r))).toEqual(["linked-ops.uni.eth", "acme-ops.uni.eth", "uni.eth", "https://linked-ops.ai.registry.test"]);
   });
 
   it("legacy bare getters answer for <label>.eth only", async () => {

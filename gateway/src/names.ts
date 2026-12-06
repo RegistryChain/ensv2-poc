@@ -22,7 +22,7 @@ export interface NameMap {
   label: string;
   /** Record `_id` served for `<label>.eth` itself; empty when only `rootAddr` is served. */
   rootRecord: string;
-  /** ETH address served as `addr` of `<label>.eth`, over the root record's own `addr` (EID-802, universe.eth). */
+  /** ETH address served as `addr` of `<label>.eth`, over the root record's own `addr`. */
   rootAddr?: string;
   /** Store suffixes a short name `<slug>.<label>.eth` is looked up under, first match wins (agents first). */
   nameSuffixes: readonly string[];
@@ -45,7 +45,7 @@ export function recordIdsFor(name: string, map: NameMap): string[] {
   return [];
 }
 
-/** One or more dotted name labels (Entity.ID name rule), so a URL or free text ending in the suffix is not a name. */
+/** One or more dotted hostname labels, so a URL or free text ending in the suffix is not a name. */
 const SLUG = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
 
 /**

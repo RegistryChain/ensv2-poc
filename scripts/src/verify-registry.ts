@@ -1,5 +1,5 @@
 /**
- * EID-802 step 3 / EID-803 test A, read-only: the ENSv2 registry and the Universal Resolver V2 both point
+ * e2e test A, read-only: the ENSv2 registry and the Universal Resolver V2 both point
  * <POC_LABEL>.eth at RESOLVER_ADDRESS.   RESOLVER_ADDRESS=0x… pnpm --filter @ensv2-poc/scripts verify-registry
  */
 import { getAddress, type Address } from "viem";

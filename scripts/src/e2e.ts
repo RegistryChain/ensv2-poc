@@ -1,11 +1,11 @@
 /**
- * EID-803 end-to-end tests A-F. Read-only; no keys needed.
+ * End-to-end tests A-E. Read-only; no keys needed.
  *   SEPOLIA_RPC=… RESOLVER_ADDRESS=0x… EXPECT_FILE=expect.json pnpm --filter @ensv2-poc/scripts e2e
  * EXPECT_FILE: { "name": "uni.eth", "subname"?: "x.uni.eth", "records": { "<name>": { "text": {k: v}, "addr"?: "0x…", "contenthash"?: "0x…" } } }
- * built from the EntityId.entities documents the gateway serves (test C compares the gateway answer to it).
+ * built from the stored documents the gateway serves (test C compares the gateway answer to it).
  * Name keys (`id.entity`, `member-entity-id[i]`, `relationship-end-node-id[i]`) are served through the gateway's
- * `presentName` (EID-804): write the expected value as the document's value after that map, e.g. `id.entity` of
- * `uni.eth` is `uni.eth`, not `uniswap.dao.entity.id`; of `<slug>.uni.eth` it is `<slug>.uni.eth`.
+ * `presentName`: write the expected value as the document's value after that map, e.g. `id.entity` of
+ * `uni.eth` is `uni.eth`, not `uniswap.dao.registry.test`; of `<slug>.uni.eth` it is `<slug>.uni.eth`.
  */
 import { readFileSync } from "node:fs";
 import {
@@ -46,7 +46,7 @@ function revertData(e: unknown): Hex | undefined {
 
 const fill = (url: string, sender: Address, data: Hex) => url.replace("{sender}", sender.toLowerCase()).replace("{data}", data);
 
-export async function runE2E(opts: { rpc: string; resolver: Address; expect: Expect; v1?: boolean }): Promise<Result[]> {
+export async function runE2E(opts: { rpc: string; resolver: Address; expect: Expect }): Promise<Result[]> {
   const { rpc, resolver, expect: ex } = opts;
   const out: Result[] = [];
   const raw = client(rpc, { ccip: false }); // ccipRead off: we want to see the OffchainLookup
@@ -141,20 +141,6 @@ export async function runE2E(opts: { rpc: string; resolver: Address; expect: Exp
   }
   out.push({ test: "E Universal Resolver V2", ok: eOk, detail: eDetail });
 
-  // F. V1 regression
-  if (opts.v1 !== false) {
-    const v1 = "new-test-venture.testnet.entity.id";
-    const n = namehash(v1);
-    const [t] = await ur(v1, encodeFunctionData({ abi: profileAbi, functionName: "text", args: [n, "name"] }));
-    const [ad] = await ur(v1, encodeFunctionData({ abi: profileAbi, functionName: "addr", args: [n] }));
-    const text = decodeFunctionResult({ abi: profileAbi, functionName: "text", data: t });
-    const addr = decodeFunctionResult({ abi: profileAbi, functionName: "addr", args: [n], data: ad });
-    out.push({
-      test: "F V1 regression",
-      ok: text === "new-test Venture" && getAddress(addr) === "0x848cE069f1f4F1A8f2A422eb2c849B5DE29Ef5fE",
-      detail: { name: v1, text, addr },
-    });
-  }
   return out;
 }
 

@@ -3,7 +3,7 @@ import { packetToBytes } from "viem/ens";
 import { sepolia } from "viem/chains";
 
 /**
- * ENSv2 on Sepolia, verified on chain 2026-12-06 (EID-799 GATE 2 and EID-802), source
+ * ENSv2 on Sepolia, verified on chain 2026-12-06, source
  * docs.ens.domains/learn/deployments and ensdomains/contracts-v2@48b3e2d.
  */
 export const CHAIN_ID = 11155111;

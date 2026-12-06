@@ -18,7 +18,7 @@ const AGENT_FIELDS = { _agentKey: 1, name: 1, owner: 1, avatar: 1, description: 
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Read-only view of the refactored entity store (database `EntityId`, collection `entities`). */
+/** Read-only view of the agent record store (MongoDB; database and collection from the environment). */
 export interface EntityStore {
   get(id: string): Promise<EntityDocument | null>;
   /** The first of `ids` (in that order) that exists, in one round trip. */
