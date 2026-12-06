@@ -6,6 +6,7 @@ ENSv2 offchain resolver proof of concept for Entity.ID (EID-799): an ENSIP-10 + 
 |---|---|
 | `contracts/` | `EntityResolver.sol` and Foundry tests |
 | `gateway/` | V2 CCIP-Read gateway |
+| `site/` | Agents directory with wallet login and "your agents"; reads the Entity.ID API (EID-805) |
 | `scripts/` | deploy and e2e scripts |
 | `docs/ensv2-poc/` | investigation, flow, results |
 
