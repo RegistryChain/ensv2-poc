@@ -124,3 +124,37 @@ Gas: the deploy used 9,262,249 gas (`eth_estimateGas` before the send: 9,336,926
   `948-kutaibah.uni.eth` addr `0x6aC53321FC7a8f08248ada8ff7C63F4412648D52`, `text(name)` `948 kutaibah Venture`;
   V1 `new-test-venture.testnet.entity.id` unchanged (addr `0x848c…F5fE`, `text(name)` `new-test Venture`).
 - Rollback, if ever needed: `pnpm --filter @ensv2-poc/scripts tx rollback` (Safe `setResolver(labelhash("uni"), 0x1cFD5DB82D10B7aF307D04F45543D8F60503b57c)`).
+
+## Mainnet: `universe.eth` (Kutaibah, 2026-12-06)
+
+Scope extension asked by Kutaibah on EID-802 after the Sepolia run: same contract on Ethereum mainnet for `universe.eth`,
+pointed at the **existing** DO gateway, which keeps reading the Sepolia `EntityId.entities` store; the gateway's `POC_LABEL`
+switches from `uni` to `universe` once the name points at the resolver. No second gateway, no new signer key.
+
+| Fact (mainnet, chain id 1) | Value |
+|---|---|
+| ETHRegistry (ENSv2, [docs](https://docs.ens.domains/learn/deployments)) | `0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2` (RootRegistry `0x2553c09bE6447BeFfdB86FA622ad41fB8f77A91e`) |
+| Universal Resolver | proxy `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe`; docs list UniversalResolverV2 `0x06fdd07f007adac667177b46ab2eb9a75132cfd5` |
+| Name | `universe.eth`, labelhash `0x62e8085dc65e4391951b180361573ff45f4355815c056727aa4846eb1fad216e`, expiry 1814722056 (2027-07-04) |
+| Owner / role holder | `0x9244B806744709D9C607a5E98E8F553d2467418A` (EOA, Kutaibah's partner): `ROLE_SET_RESOLVER` + admin |
+| RC Safe on mainnet | `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7`, Safe 1.4.1, **4 owners, threshold 2**; no roles on `universe` |
+| **Previous resolver (rollback target)** | `0x3d41D9CE30C2D18fc34D26D0314537E4303325f8` (PermissionedResolver proxy; `addr` = `0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96`) |
+
+| Field | Value |
+|---|---|
+| EntityResolver | [`0x2909C90C5B734AD9E0b71a321B6C1912172850a8`](https://etherscan.io/address/0x2909C90C5B734AD9E0b71a321B6C1912172850a8) |
+| Source | creation calldata byte-identical to the Sepolia deploy (keccak `0xd67d0eca…65bae0cc`); runtime code equals Sepolia `0xE035…45Ef` |
+| Verified | [Sourcify `exact_match`](https://repo.sourcify.dev/1/0x2909C90C5B734AD9E0b71a321B6C1912172850a8) (2026-12-06) |
+| `owner()` / `urls()` / signer | mainnet RC Safe / same DO gateway URL / `0xD76663b2A189893f077E7e4A544a6fa51810d504` = true |
+| `supportsInterface` | `true` for the six ids |
+| CCIP-Read check (direct, gateway still on `uni`) | `text(uni.eth, name)` = `Uniswap` (signature accepted on mainnet); `text(universe.eth, name)` = `""` until the `POC_LABEL` switch |
+
+| Step | Tx hash | Block | Explorer | By | Approved |
+|---|---|---|---|---|---|
+| M1 deploy | `0x13e23740d68ac3f0a55c40abe6c34ccbb9a88379b78325b265873ccdccd57fbc` | 26,569,745 (2026-12-06 07:44 UTC) | [tx](https://etherscan.io/tx/0x13e23740d68ac3f0a55c40abe6c34ccbb9a88379b78325b265873ccdccd57fbc) | Kutaibah, `0x848c…F5fE` (nonce 130), `cast send --create --browser`; gas 1,400,577 | Kutaibah on EID-802 ("go ahead and deploy") |
+| M2 setResolver | | | | `0x9244…418A` (partner): `setResolver(0x62e8…216e, 0x2909…50a8)` | |
+| M3 `POC_LABEL` uni → universe (DO app) | n/a | | | Ops | |
+| M4 verify | n/a | | | | n/a |
+
+M2 calldata: `0xbc7b6d6262e8085dc65e4391951b180361573ff45f4355815c056727aa4846eb1fad216e0000000000000000000000002909c90c5b734ad9e0b71a321b6c1912172850a8`
+(to `0xf60aba43…85E2`, value 0; `eth_call` from `0x9244…` OK at block 26,569,751). Rollback: same call with `0x3d41D9CE30C2D18fc34D26D0314537E4303325f8`.
