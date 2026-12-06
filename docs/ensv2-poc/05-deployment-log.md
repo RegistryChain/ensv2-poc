@@ -100,6 +100,17 @@ Gas: the deploy used 9,262,249 gas (`eth_estimateGas` before the send: 9,336,926
 | Step | Tx hash | Block | Explorer | By | Approved on EID-799 |
 |---|---|---|---|---|---|
 | 1 deploy | `0xe09bc02ba8ea64de9e69742bba9b6d773d4fe580a354a285e2346ef77f948d7d` | 12,280,916 (2026-12-06 07:24 UTC) | [tx](https://sepolia.etherscan.io/tx/0xe09bc02ba8ea64de9e69742bba9b6d773d4fe580a354a285e2346ef77f948d7d) | Kutaibah, `0x848c…F5fE` (nonce 106), `forge script --broadcast --browser` | request: EID-799 comment `01a24a01`; sent by Kutaibah after a dry run, on EID-802 |
-| 2a grantRoles | | | | | |
+| 2a grantRoles | `0x4254f1364bc8139f0209964e0182b8201abf1beb52c7362bba044e5718a69329` | 12,280,939 (2026-12-06 07:28 UTC) | [tx](https://sepolia.etherscan.io/tx/0x4254f1364bc8139f0209964e0182b8201abf1beb52c7362bba044e5718a69329) | Kutaibah, `0x848c…F5fE`, `cast send --browser` | request: EID-799 comment (2a); sent by Kutaibah, on EID-802 |
 | 2b setResolver | | | | | |
 | 3 verify | n/a | | | | n/a |
+
+### Step 2a effects (read on chain after block 12,280,939)
+
+- `EACRolesChanged(resource 0xde2d…9c00000000, Safe, old 0, new 1<<24)`: the Safe gained `ROLE_SET_RESOLVER` only.
+  `hasRoles(uni, 1<<24, Safe)` = true; `hasRoles(uni, 1<<152 /*SET_RESOLVER admin*/, Safe)` = false.
+- `0x848c…F5fE` keeps ownership (`getOwner(uni)`), `ROLE_SET_RESOLVER` and its admin role.
+- **Token regenerated** (expected ENSv2 behaviour on a role change): `TokenRegenerated(old …9c00000000, new …9c00000001)`,
+  i.e. ERC-1155 burn of the old token id and mint of the new one to `0x848c…`. The resource id is unchanged
+  (`getResource(uni)` = `…816832`), so roles and records stay. The current token id is
+  `100493142143098454984252949605610911841689741843035684210355749191871293816833` (`0xde2d…9c00000001`). Calls that take `anyId` (setResolver, rollback) keep using the labelhash and are unaffected;
+  `ResolverUpdated` in step 2b will carry the new token id.
