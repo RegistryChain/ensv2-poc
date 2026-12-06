@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { AgentGrid } from '@/components/AgentCard'
-import type { AgentPage } from '@/lib/entityid'
+import type { AgentPage } from '@/lib/agents'
 import { short, useWallet } from '@/wallet'
 
 export default function YourAgentsPage() {

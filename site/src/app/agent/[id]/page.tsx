@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { chainLabel } from '@/lib/chains'
-import { getAgent } from '@/lib/entityid'
+import { getAgent } from '@/lib/agents'
 import { entityIdOf } from '@/lib/names'
 import { OwnerBadge } from './OwnerBadge'
 

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { chainLabel } from '@/lib/chains'
-import type { Agent } from '@/lib/entityid'
+import type { Agent } from '@/lib/agents'
 
 const initials = (name: string) =>
   name

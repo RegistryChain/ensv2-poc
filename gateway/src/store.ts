@@ -1,12 +1,29 @@
-import { MongoClient, type Collection } from "mongodb";
+import { MongoClient, type Collection, type Filter } from "mongodb";
+import { agentKeyPrefixes, onChains } from "./agents.js";
 
 export type EntityDocument = Record<string, unknown> & { _id: string };
+
+/** A page of ERC-8004 agents on `chainIds`, by `_agentKey` descending; `q` matches the name or the start of the `_id`. */
+export interface AgentQuery {
+  chainIds: readonly number[];
+  q?: string;
+  /** Owner wallets, in every case the store may hold them. */
+  owners?: readonly string[];
+  page: number;
+  limit: number;
+}
+
+/** Fields `/agents` reads; everything else stays in the store. */
+const AGENT_FIELDS = { _agentKey: 1, name: 1, owner: 1, avatar: 1, description: 1 } as const;
+
+const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Read-only view of the refactored entity store (database `EntityId`, collection `entities`). */
 export interface EntityStore {
   get(id: string): Promise<EntityDocument | null>;
   /** The first of `ids` (in that order) that exists, in one round trip. */
   getFirst(ids: readonly string[]): Promise<EntityDocument | null>;
+  listAgents(query: AgentQuery): Promise<EntityDocument[]>;
 }
 
 export class MongoEntityStore implements EntityStore {
@@ -39,6 +56,22 @@ export class MongoEntityStore implements EntityStore {
     return null;
   }
 
+  listAgents(query: AgentQuery): Promise<EntityDocument[]> {
+    // The `_agentKey` range uses the `agent_key` index (partial on $exists), the sort walks it too.
+    const filter: Filter<EntityDocument> = { _agentKey: { $exists: true, $in: agentKeyPrefixes(query.chainIds) } };
+    if (query.owners) filter.owner = { $in: [...query.owners] };
+    if (query.q) {
+      const q = escapeRegex(query.q);
+      filter.$or = [{ name: { $regex: q, $options: "i" } }, { _id: { $regex: `^${q}` } }];
+    }
+    return this.collection
+      .find(filter, { projection: AGENT_FIELDS, maxTimeMS: 8000 })
+      .sort({ _agentKey: -1 })
+      .skip(query.page * query.limit)
+      .limit(query.limit)
+      .toArray();
+  }
+
   close(): Promise<void> {
     return this.client.close();
   }
@@ -59,5 +92,15 @@ export class MemoryEntityStore implements EntityStore {
   async getFirst(ids: readonly string[]): Promise<EntityDocument | null> {
     for (const id of ids) if (this.docs.has(id)) return this.docs.get(id)!;
     return null;
+  }
+
+  async listAgents(query: AgentQuery): Promise<EntityDocument[]> {
+    const q = query.q?.toLowerCase();
+    return [...this.docs.values()]
+      .filter((d) => d._agentKey && onChains(d, query.chainIds))
+      .filter((d) => !query.owners || query.owners.includes(String(d.owner)))
+      .filter((d) => !q || String(d.name ?? "").toLowerCase().includes(q) || d._id.startsWith(q))
+      .sort((a, b) => (String(a._agentKey) < String(b._agentKey) ? 1 : -1))
+      .slice(query.page * query.limit, (query.page + 1) * query.limit);
   }
 }

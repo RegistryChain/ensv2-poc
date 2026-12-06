@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { AgentGrid } from '@/components/AgentCard'
-import { listAgents, PAGE_SIZE } from '@/lib/entityid'
+import { listAgents, PAGE_SIZE } from '@/lib/agents'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,8 +17,8 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
     <>
       <h1>Every agent already has a name.</h1>
       <p className="lede">
-        ERC-8004 agents from every chain, each with <code>&lt;agent&gt;.ai.universe.eth</code>. Log in with the
-        wallet that owns an agent to see yours.
+        ERC-8004 agents on Ethereum, each with <code>&lt;agent&gt;.universe.eth</code>. Log in with the wallet that
+        owns an agent to see yours.
       </p>
       <form action="/" className="search">
         <input defaultValue={q} name="q" placeholder="Search agents by name or ID" type="search" />
@@ -34,10 +34,9 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         <>
           <AgentGrid agents={result.agents} />
           <div className="pager">
-            {page > 0 ? <Link href={href(page - 1)}>← Newer</Link> : <span />}
-            {/* The API's total is capped or estimated for big sets, so only the page shows. */}
+            {page > 0 ? <Link href={href(page - 1)}>← Previous</Link> : <span />}
             <span>Page {page + 1}</span>
-            {result.agents.length === PAGE_SIZE ? <Link href={href(page + 1)}>Older →</Link> : <span />}
+            {result.agents.length === PAGE_SIZE ? <Link href={href(page + 1)}>Next →</Link> : <span />}
           </div>
         </>
       )}

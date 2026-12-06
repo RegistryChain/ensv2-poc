@@ -1,0 +1,125 @@
+import { MongoClient } from "mongodb";
+import { MongoMemoryServer } from "mongodb-memory-server";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { decodeAbiParameters, encodeFunctionData, namehash, toHex, type Hex } from "viem";
+import { packetToBytes } from "viem/ens";
+import { makeApp } from "../src/app.js";
+import { loadConfig } from "../src/config.js";
+import { answer, resolverAbi } from "../src/resolve.js";
+import { MemoryEntityStore, MongoEntityStore, type EntityDocument } from "../src/store.js";
+
+const KEY = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d" as Hex; // test-only (Anvil #1)
+const OWNER = "0x52908400098527886E0F7030069857D2E4169EE7";
+
+// Mainnet only (EID-805): agents on other chains, and records that are not agents, are not served.
+const U = { label: "universe", rootRecord: "", rootAddr: OWNER, nameSuffixes: ["ai.entity.id"], chainIds: [1] };
+const DOCS: EntityDocument[] = [
+  { _id: "minara-6888.ai.entity.id", _agentKey: "eip155:1:6888", name: "Minara AI", owner: OWNER.toLowerCase(), avatar: "https://x.example/m.png", addr: { "60": OWNER.toLowerCase() } },
+  { _id: "entityid-31853.ai.entity.id", _agentKey: "eip155:1:31853", name: "EntityID", owner: OWNER, avatar: "ipfs://x", description: "Registers agents" },
+  { _id: "looper-base-94084.ai.entity.id", _agentKey: "eip155:8453:94084", name: "Looper", owner: OWNER.toLowerCase() },
+  { _id: "form-only.ai.entity.id", name: "Form only (no ERC-8004 key)" },
+  { _id: "acme.public.entity.id", name: "Acme" },
+];
+
+const dns = (name: string) => toHex(packetToBytes(name));
+const textCall = (key: string) => encodeFunctionData({ abi: resolverAbi, functionName: "text", args: [namehash("x"), key] });
+const resolve = (name: string, key: string) =>
+  encodeFunctionData({ abi: resolverAbi, functionName: "resolve", args: [dns(name), textCall(key)] });
+const asString = (r: Hex) => decodeAbiParameters([{ type: "string" }], r)[0];
+
+describe("name resolution, mainnet only", () => {
+  const store = new MemoryEntityStore(DOCS);
+  const name = async (n: string) => asString((await answer(resolve(n, "name"), store, U)).result);
+
+  it("<slug>.universe.eth answers a mainnet agent", async () => {
+    expect(await name("minara-6888.universe.eth")).toBe("Minara AI");
+  });
+
+  it("an agent on another chain, or a record without an ERC-8004 key, resolves empty", async () => {
+    expect(await name("looper-base-94084.universe.eth")).toBe("");
+    expect(await name("form-only.universe.eth")).toBe("");
+  });
+
+  it("without chainIds every record is served, as before", async () => {
+    const all = { ...U, chainIds: undefined };
+    expect(asString((await answer(resolve("looper-base-94084.universe.eth", "name"), store, all)).result)).toBe("Looper");
+  });
+});
+
+describe("config ENTITY_CHAIN_IDS", () => {
+  const ENV = { GATEWAY_V2_PRIVATE_KEY: `0x${"11".repeat(32)}`, ENTITY_STORE_URL: "mongodb://x/y", POC_LABEL: "universe", POC_ROOT_ADDR: OWNER };
+
+  it("defaults to mainnet, takes a comma list, rejects junk", () => {
+    expect(loadConfig(ENV).chainIds).toEqual([1]);
+    expect(loadConfig({ ...ENV, ENTITY_CHAIN_IDS: "1, 8453" }).chainIds).toEqual([1, 8453]);
+    expect(() => loadConfig({ ...ENV, ENTITY_CHAIN_IDS: "1,base" })).toThrow(/ENTITY_CHAIN_IDS/);
+  });
+});
+
+for (const kind of ["memory", "mongo"] as const) {
+  describe(`/agents (${kind} store)`, () => {
+    let mongod: MongoMemoryServer | undefined;
+    let mongo: MongoEntityStore | undefined;
+    let app: ReturnType<typeof makeApp>;
+
+    beforeAll(async () => {
+      let store: MemoryEntityStore | MongoEntityStore = new MemoryEntityStore(DOCS);
+      if (kind === "mongo") {
+        mongod = await MongoMemoryServer.create();
+        const client = new MongoClient(mongod.getUri());
+        const entities = client.db("EntityId").collection<EntityDocument>("entities");
+        await entities.insertMany(DOCS);
+        await entities.createIndex({ _agentKey: 1 }, { name: "agent_key", unique: true, partialFilterExpression: { _agentKey: { $exists: true } } });
+        await client.close();
+        store = mongo = MongoEntityStore.connect(mongod.getUri(), "EntityId", "entities");
+      }
+      app = makeApp({ store, map: U, privateKey: KEY, ttlSeconds: 3600, log: () => {} });
+    }, 120_000);
+
+    afterAll(async () => {
+      await mongo?.close();
+      await mongod?.stop();
+    });
+
+    const list = async (query = "") => {
+      const res = await app.request(`/agents${query}`);
+      expect(res.status).toBe(200);
+      return ((await res.json()) as { agents: { entityId: string }[] }).agents.map((a) => a.entityId);
+    };
+
+    it("lists mainnet agents only, public fields, named <slug>.universe.eth", async () => {
+      expect(await list()).toEqual(["minara-6888.ai.entity.id", "entityid-31853.ai.entity.id"]);
+      const body = (await (await app.request("/agents")).json()) as { agents: Record<string, unknown>[] };
+      expect(body.agents[0]).toEqual({
+        name: "Minara AI",
+        entityId: "minara-6888.ai.entity.id",
+        ensName: "minara-6888.universe.eth",
+        owner: OWNER.toLowerCase(),
+        chainId: 1,
+        agentId: "6888",
+        image: "https://x.example/m.png",
+        description: "",
+      });
+      expect(body.agents[1]!.image).toBe("");
+    });
+
+    it("searches by name or id start, filters by owner in either case", async () => {
+      expect(await list("?q=minara")).toEqual(["minara-6888.ai.entity.id"]);
+      expect(await list("?q=ENTITYID-3")).toEqual(["entityid-31853.ai.entity.id"]);
+      expect(await list("?q=looper")).toEqual([]);
+      expect(await list("?q=.*")).toEqual([]);
+      expect(await list(`?owner=${OWNER.toLowerCase()}`)).toEqual(["minara-6888.ai.entity.id", "entityid-31853.ai.entity.id"]);
+      expect(await list("?owner=0x1111111111111111111111111111111111111111")).toEqual([]);
+      expect((await app.request("/agents?owner=nope")).status).toBe(400);
+    });
+
+    it("/agents/<name> by ENS name or Entity.ID name; other chains are 404", async () => {
+      const one = async (n: string) => app.request(`/agents/${n}`);
+      expect(((await (await one("minara-6888.universe.eth")).json()) as { agentId: string }).agentId).toBe("6888");
+      expect((await one("entityid-31853.ai.entity.id")).status).toBe(200);
+      expect((await one("looper-base-94084.universe.eth")).status).toBe(404);
+      expect((await one("acme.public.entity.id")).status).toBe(404);
+      expect((await one("nobody.universe.eth")).status).toBe(404);
+    });
+  });
+}
