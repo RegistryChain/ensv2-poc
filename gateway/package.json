@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@hono/node-server": "1.19.6",
+    "@zkpassport/sdk": "0.22.1",
     "hono": "4.10.7",
     "mongodb": "7.0.0",
     "viem": "2.58.10"

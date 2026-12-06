@@ -1,5 +1,6 @@
 import { getAddress, type Hex } from "viem";
 import type { ClaimSigner } from "./claim.js";
+import type { ZkPassportSettings } from "./kyc.js";
 
 /** Gateway settings; values come from the environment only (DigitalOcean app env), never from the repo. */
 export interface Config {
@@ -21,6 +22,10 @@ export interface Config {
   port: number;
   /** Claim attestations for UniverseRegistrar; unset until the registrar is deployed. */
   claim?: ClaimSigner;
+  /** Owner reputation (`agent-reputation`, in `storeDb`): `REPUTATION_STORE_URL`, else read through `storeUrl`. */
+  reputation: { url: string; collection: string };
+  /** zkPassport verification (`POST /kyc/zkpassport`); unset without `ZKPASSPORT_DOMAIN`. */
+  zkpassport?: ZkPassportSettings;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -60,7 +65,24 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ttlSeconds,
     port: Number(env.PORT ?? 8080),
     claim: loadClaimSigner(env),
+    reputation: {
+      // A user with readWrite on the reputation collection only; the agent-index user stays read-only.
+      url: env.REPUTATION_STORE_URL?.trim() || required(env, "ENTITY_STORE_URL"),
+      collection: env.REPUTATION_COLLECTION?.trim() || "agent-reputation",
+    },
+    zkpassport: loadZkPassport(env),
   };
+}
+
+/** `POST /kyc/zkpassport` is on only with `ZKPASSPORT_DOMAIN`, and then writes need `REPUTATION_STORE_URL`. */
+function loadZkPassport(env: NodeJS.ProcessEnv): ZkPassportSettings | undefined {
+  const domain = env.ZKPASSPORT_DOMAIN?.trim().toLowerCase();
+  if (!domain) return undefined;
+  if (!/^[a-z0-9.-]+(:\d+)?$/.test(domain)) throw new Error("ZKPASSPORT_DOMAIN must be a bare domain such as universe-eth.vercel.app");
+  if (!env.REPUTATION_STORE_URL?.trim()) throw new Error("REPUTATION_STORE_URL must be set when ZKPASSPORT_DOMAIN is set");
+  const devMode = env.ZKPASSPORT_DEV_MODE?.trim().toLowerCase();
+  if (devMode && devMode !== "true" && devMode !== "false") throw new Error("ZKPASSPORT_DEV_MODE must be true or false");
+  return { domain, scope: env.ZKPASSPORT_SCOPE?.trim() || "universe.eth", devMode: devMode === "true" };
 }
 
 /** `POST /claim/attest` is on only with both `ATTESTATION_SIGNER_PRIVATE_KEY` and `UNIVERSE_REGISTRAR`. */

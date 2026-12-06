@@ -13,6 +13,7 @@ export function fixtureDocs(): EntityDocument[] {
   dao._node = "0x0000000000000000000000000000000000000000000000000000000000000000";
   const agent = decode(fixture("03-agent-entity.json")) as EntityDocument;
   agent.addr = { "60": "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe", "2147492101": "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" };
+  agent._agentKey = "eip155:1:167"; // agent-id[1] on mainnet, so /agents serves it
   // Links to other records by record name, under the served suffix, the root record and another suffix.
   const linked = decode({
     "id.entity": "linked-ops.ai.registry.test",

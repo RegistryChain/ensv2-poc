@@ -205,6 +205,28 @@ h1 {
   font-size: 13px;
 }
 
+.pill-verified {
+  border-color: #3fb68b;
+  color: #6fe0b0;
+}
+
+.card-body .pill-verified {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.verify-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.verify-error {
+  color: #ff8a8a;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

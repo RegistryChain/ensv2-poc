@@ -45,8 +45,10 @@ ERC-7996 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The 
 | Route | Answer |
 |---|---|
 | `GET /{sender}/{data}.json`, `POST /` | EIP-3668: `{ "data": abi.encode(result, expires, sig) }` |
-| `GET /agents?q=&owner=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`. `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet. The list uses the `agent_key` index. |
+| `GET /agents?q=&owner=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`, `ownerKyc` (`zkpassport` or `""`, one reputation lookup per page). `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet. The list uses the `agent_key` index. |
 | `GET /agents/<slug>.universe.eth` | One agent, or 404 when the name doesn't resolve |
+| `GET /kyc/zkpassport` | The zkPassport settings the site's verify button uses: `{ domain, scope, devMode, uniqueIdentifierType }`; 503 when verification is off |
+| `POST /kyc/zkpassport` | Body `{ wallet, proofs, queryResult }` from the zkPassport button. 403 unless the proof's bound `user_address` is `wallet`, `verify()` passes against the query rebuilt here, and a unique identifier came back; then the wallet's row is upserted. 503 when verification is off |
 | `GET /health` | `{ ok, signer, name }` |
 
 ## Contract-gateway agreement
@@ -76,12 +78,39 @@ ERC-7996 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The 
 | `addr(node)` | `addr["60"]` | the agent's wallet, else its owner; zero address when absent |
 | `addr(node, coinType)` | `addr["<coinType>"]` (hex) | `0x` when absent |
 | `contenthash(node)` | `contenthash` (hex) | `0x` when absent |
+| `text(node, "owner-kyc")` | not in the agent record: the `agent-reputation` row of the record's `owner` | `zkpassport` when `zkpassport.verified` is true, else `""`. Overlaid on a copy of the record when asked for; a value stored in the agent index is ignored, and the index is never written. A reputation store that fails answers `""` |
+
+## Owner KYC label (zkPassport)
+
+The owner of an agent proves with [zkPassport](https://zkpassport.id) that they hold a real passport or ID, and the
+agent shows "Owner verified · zkPassport" (site) and `owner-kyc = zkpassport` (ENS text record).
+
+- **Query:** nothing disclosed (no `.disclose()`, which would also disclose `document_type`). It binds the owner's
+  wallet (`user_address`) and asks for the non-salted unique identifier, scoped to `ZKPASSPORT_SCOPE`.
+- **Verification:** off chain, in the gateway (`gateway/src/kyc.ts`), with `@zkpassport/sdk` `verify()`. The query is
+  rebuilt server-side, never taken from the client.
+- **Storage:** one collection, `agent-reputation` (`REPUTATION_COLLECTION`) in `ENTITY_STORE_DB`, one row per wallet:
+
+  ```json
+  { "_id": "0x<lowercase wallet>", "zkpassport": { "verified": true, "verifiedAt": "YYYY-MM-DD", "idHash": "0x<sha256 of the unique identifier>" } }
+  ```
+
+  **Privacy rule:** never a name, birthdate, nationality, document number, MRZ or image; the proof carries none of
+  them. `idHash` lets the same passport be recognised later without keeping the identifier. Written through its
+  own connection (`REPUTATION_STORE_URL`, readWrite on this collection only); the agent-index user stays read-only.
+- **Dev mode:** `ZKPASSPORT_DEV_MODE=true` accepts mock passports. Hackathon only: with it on, the label is not a
+  real KYC.
+- **Follow-up:** on-chain verification (zkPassport's Solidity verifier, `mode: "compressed-evm"` proofs) would make
+  the label an on-chain attestation instead of the gateway's word.
 
 ## Environment (names only; values live in the DigitalOcean app)
 
 `GATEWAY_V2_PRIVATE_KEY`, `ENTITY_STORE_URL` (read-only user), `ENTITY_STORE_DB`, `ENTITY_STORE_COLLECTION`
 (`entities`), `POC_LABEL` (`universe`), `POC_ROOT_ADDR`, `POC_ROOT_RECORD` (optional), `ENTITY_NAME_SUFFIXES`,
-`ENTITY_CHAIN_IDS` (`1`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080). See `gateway/.env.example`.
+`ENTITY_CHAIN_IDS` (`1`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080), `REPUTATION_STORE_URL` (readWrite on the
+reputation collection only; unset = read through `ENTITY_STORE_URL`), `REPUTATION_COLLECTION` (`agent-reputation`),
+`ZKPASSPORT_DOMAIN` (the site's domain; unset = verification off), `ZKPASSPORT_SCOPE` (`universe.eth`),
+`ZKPASSPORT_DEV_MODE` (`false`). See `gateway/.env.example`.
 
 ## Deployments
 

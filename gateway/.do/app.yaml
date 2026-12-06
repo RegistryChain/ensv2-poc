@@ -29,3 +29,9 @@ services:
       # Claim attestations: set both once UniverseRegistrar is deployed (docs/registrar.md)
       - { key: ATTESTATION_SIGNER_PRIVATE_KEY, scope: RUN_TIME, type: SECRET }
       - { key: UNIVERSE_REGISTRAR, scope: RUN_TIME, value: "" }
+      # Owner KYC label: agent-reputation in ENTITY_STORE_DB, written through its own readWrite user (docs/architecture.md)
+      - { key: REPUTATION_STORE_URL, scope: RUN_TIME, type: SECRET }
+      - { key: REPUTATION_COLLECTION, scope: RUN_TIME, value: agent-reputation }
+      - { key: ZKPASSPORT_DOMAIN, scope: RUN_TIME, value: "" }
+      - { key: ZKPASSPORT_SCOPE, scope: RUN_TIME, value: universe.eth }
+      - { key: ZKPASSPORT_DEV_MODE, scope: RUN_TIME, value: "true" }

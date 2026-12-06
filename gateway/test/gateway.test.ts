@@ -13,6 +13,7 @@ import {
 import { packetToBytes } from "viem/ens";
 import { makeApp } from "../src/app.js";
 import { resolverAbi } from "../src/resolve.js";
+import { MemoryReputationStore } from "../src/reputation.js";
 import { makeSignatureHash, signerAddress } from "../src/signer.js";
 import { MongoEntityStore } from "../src/store.js";
 import { fixtureDocs, MAP } from "./helpers.js";
@@ -25,6 +26,7 @@ const TTL = 3600;
 let mongod: MongoMemoryServer;
 let store: MongoEntityStore;
 let app: ReturnType<typeof makeApp>;
+const reputation = new MemoryReputationStore();
 
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
@@ -32,7 +34,7 @@ beforeAll(async () => {
   await client.db("agents").collection("entities").insertMany(fixtureDocs() as never[]);
   await client.close();
   store = MongoEntityStore.connect(mongod.getUri(), "agents", "entities");
-  app = makeApp({ store, map: MAP, privateKey: KEY, ttlSeconds: TTL, now: () => NOW, log: () => {} });
+  app = makeApp({ store, map: MAP, privateKey: KEY, ttlSeconds: TTL, reputation, now: () => NOW, log: () => {} });
 }, 120_000);
 
 afterAll(async () => {
@@ -185,6 +187,18 @@ describe("V2 gateway on the record store (mongodb-memory-server)", () => {
     expect((await get(resolveCall("uni.eth", "0x12345678"))).status).toBe(400);
     expect((await get(resolveCall("uni.eth", textCall("uni.eth", "name")), "not-an-address")).status).toBe(400);
     expect((await app.request("/", { method: "POST", body: "nope" })).status).toBe(400);
+  });
+
+  it("owner-kyc and ownerKyc follow the owner's zkPassport row", async () => {
+    const name = "acme-ops.uni.eth";
+    const kyc = async () => asString(await query(resolveCall(name, textCall(name, "owner-kyc"))));
+    const ownerKyc = async () => ((await (await app.request(`/agents/${name}`)).json()) as { ownerKyc: string }).ownerKyc;
+    expect(await kyc()).toBe("");
+    expect(await ownerKyc()).toBe("");
+    await reputation.setZkPassport("0x1111111111111111111111111111111111111111", { verified: true, verifiedAt: "2026-12-06", idHash: `0x${"ab".repeat(32)}` });
+    expect(await kyc()).toBe("zkpassport");
+    expect(await ownerKyc()).toBe("zkpassport");
+    expect(asString(await query(resolveCall("linked-ops.uni.eth", textCall("linked-ops.uni.eth", "owner-kyc"))))).toBe(""); // no owner
   });
 
   it("health shows the signer address, not the key", async () => {

@@ -1,9 +1,12 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
 import { agentSummary, onChains, type AgentSummary } from "./agents.js";
 import { attest, ClaimRefused, type ClaimSigner } from "./claim.js";
+import { KycRefused, verifyZkPassport, type ZkPassportSettings } from "./kyc.js";
 import { recordIdsFor } from "./names.js";
+import { verifiedOwners, type ReputationStore } from "./reputation.js";
 import { answer, BadRequest } from "./resolve.js";
 import { signResponse, signerAddress } from "./signer.js";
 import type { NameMap } from "./names.js";
@@ -16,6 +19,10 @@ export interface AppDeps {
   ttlSeconds: number;
   /** Claim attestations for UniverseRegistrar; `POST /claim/attest` answers 503 without it. */
   claim?: ClaimSigner;
+  /** Owner reputation (`agent-reputation`): the `owner-kyc` label is empty without it. */
+  reputation?: ReputationStore;
+  /** zkPassport verification; `POST /kyc/zkpassport` answers 503 without it (or without `reputation`). */
+  zkpassport?: ZkPassportSettings;
   /** Seconds since epoch; injectable for tests. */
   now?: () => number;
   log?: (line: Record<string, unknown>) => void;
@@ -38,8 +45,12 @@ export function makeApp(deps: AppDeps) {
   // Agents list for the universe.eth site: the agents the gateway resolves, public fields only.
   const chainIds = deps.map.chainIds?.length ? deps.map.chainIds : [1];
   const PAGE_SIZE = 24;
-  const summaries = (docs: EntityDocument[]) =>
-    docs.map((d) => agentSummary(d, deps.map)).filter((a): a is AgentSummary => a !== null);
+  /** Public summaries, with the owner's KYC label from one reputation lookup for the page. */
+  const summaries = async (docs: EntityDocument[]) => {
+    const agents = docs.map((d) => agentSummary(d, deps.map)).filter((a): a is AgentSummary => a !== null);
+    const verified = await verifiedOwners(deps.reputation, agents.map((a) => a.owner), log);
+    return agents.map((a): AgentSummary => ({ ...a, ownerKyc: verified.has(a.owner.toLowerCase()) ? "zkpassport" : "" }));
+  };
 
   app.get("/agents", async (c) => {
     // A search for `<slug>.<label>.eth` looks up the slug.
@@ -51,7 +62,7 @@ export function makeApp(deps: AppDeps) {
     try {
       const docs = await deps.store.listAgents({ chainIds, q: q || undefined, owners, page, limit: PAGE_SIZE });
       c.header("Cache-Control", "public, max-age=60");
-      return c.json({ agents: summaries(docs), page, pageSize: PAGE_SIZE, chainIds });
+      return c.json({ agents: await summaries(docs), page, pageSize: PAGE_SIZE, chainIds });
     } catch (e) {
       return fail(c, e);
     }
@@ -63,7 +74,7 @@ export function makeApp(deps: AppDeps) {
     const ids = name.endsWith(`.${deps.map.label}.eth`) ? recordIdsFor(name, deps.map) : [];
     try {
       const doc = ids.length ? await deps.store.getFirst(ids) : null;
-      const agent = doc && onChains(doc, chainIds) ? agentSummary(doc, deps.map) : null;
+      const [agent] = doc && onChains(doc, chainIds) ? await summaries([doc]) : [];
       if (!agent) return c.json({ message: "no such agent" }, 404);
       c.header("Cache-Control", "public, max-age=60");
       return c.json(agent);
@@ -92,11 +103,42 @@ export function makeApp(deps: AppDeps) {
     }
   });
 
+  /** The zkPassport settings the site's verify button must use, so its proofs match `POST /kyc/zkpassport`. */
+  app.get("/kyc/zkpassport", (c) => {
+    if (!deps.zkpassport || !deps.reputation) return c.json({ message: "zkPassport verification is off" }, 503);
+    const { domain, scope, devMode } = deps.zkpassport;
+    return c.json({ domain, scope, devMode, uniqueIdentifierType: "non-salted" });
+  });
+
+  /** Verify an owner's zkPassport proof and record the wallet as verified: body `{ wallet, proofs, queryResult }`. */
+  app.post(
+    "/kyc/zkpassport",
+    bodyLimit({ maxSize: 4 * 1024 * 1024, onError: (c) => c.json({ message: "body too large" }, 413) }),
+    async (c) => {
+      if (!deps.zkpassport || !deps.reputation) return c.json({ message: "zkPassport verification is off" }, 503);
+      let body: unknown;
+      try {
+        body = await c.req.json();
+      } catch {
+        return c.json({ message: "body must be JSON { wallet, proofs, queryResult }" }, 400);
+      }
+      try {
+        const out = await verifyZkPassport(body, { settings: deps.zkpassport, store: deps.reputation, now: now() });
+        log({ msg: "kyc", source: "zkpassport", wallet: out.wallet });
+        c.header("Cache-Control", "no-store");
+        return c.json({ wallet: out.wallet, ownerKyc: "zkpassport", verifiedAt: out.status.verifiedAt });
+      } catch (e) {
+        if (e instanceof KycRefused) return c.json({ message: e.message }, e.status);
+        return fail(c, e);
+      }
+    },
+  );
+
   async function handle(sender: string, data: string) {
     if (!isAddress(sender, { strict: false })) throw new BadRequest("sender is not an address");
     if (!isHex(data) || data.length < 10) throw new BadRequest("data is not hex calldata");
     const request = data.toLowerCase() as Hex;
-    const { name, result } = await answer(request, deps.store, deps.map);
+    const { name, result } = await answer(request, deps.store, deps.map, { reputation: deps.reputation, log });
     const expires = BigInt(now() + deps.ttlSeconds);
     const signed = await signResponse({ privateKey: deps.privateKey, sender: sender as Address, request, result, expires });
     log({ msg: "answer", sender, selector: request.slice(0, 10), name });
