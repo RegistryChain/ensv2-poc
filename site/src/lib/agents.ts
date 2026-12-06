@@ -93,6 +93,47 @@ export function listAgents(q = '', page = 0): Promise<AgentPage> {
   return fetchPage(listUrl({ q, page, rich: !q }), page)
 }
 
+/**
+ * How many agents the list holds (`rich`: only those with a picture). Uses the gateway's `?count=1` total; a gateway
+ * without it is probed page by page (doubling, then halving; each read cached an hour), which only works below its
+ * 400-page cap, so past the cap the answer is null.
+ */
+export async function countAgents(rich = false): Promise<number | null> {
+  const read = async (page: number, count = false) => {
+    const res = await fetch(listUrl({ page, rich }) + (count ? '&count=1' : ''), { next: { revalidate: 3600 }, signal: AbortSignal.timeout(20_000) })
+    if (!res.ok) throw new Error(`The agents API answered ${res.status}`)
+    return (await res.json()) as { agents?: unknown[]; page?: number; total?: unknown }
+  }
+  const size = async (page: number) => {
+    const body = await read(page)
+    if (typeof body.page === 'number' && body.page !== page) throw new Error('past the page cap')
+    return Array.isArray(body.agents) ? body.agents.length : 0
+  }
+  try {
+    const first = await read(0, true)
+    if (typeof first.total === 'number') return first.total
+    if (!Array.isArray(first.agents) || first.agents.length === 0) return 0
+    const CAP = 400
+    let lo = 0
+    let hi = 64
+    while ((await size(hi)) === PAGE_SIZE) {
+      if (hi === CAP) return null // every reachable page is full: the real total is past the cap
+      lo = hi
+      hi = Math.min(hi * 2, CAP)
+    }
+    // page lo is full, page hi is not: find the last page with any agent in [lo, hi]
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1
+      if ((await size(mid)) > 0) lo = mid
+      else hi = mid
+    }
+    const tail = await size(hi)
+    return tail > 0 ? hi * PAGE_SIZE + tail : lo * PAGE_SIZE + (await size(lo))
+  } catch {
+    return null
+  }
+}
+
 /** Agents the wallet owns (first page of 24). */
 export function agentsOwnedBy(wallet: string, page = 0): Promise<AgentPage> {
   if (!isAddress(wallet, { strict: false })) {

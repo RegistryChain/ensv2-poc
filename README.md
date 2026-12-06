@@ -25,7 +25,7 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
 | Name | `universe.eth` (ENSv2, Ethereum mainnet) |
 | Resolver | [`0x2909C90C5B734AD9E0b71a321B6C1912172850a8`](https://etherscan.io/address/0x2909C90C5B734AD9E0b71a321B6C1912172850a8), verified on [Sourcify](https://repo.sourcify.dev/1/0x2909C90C5B734AD9E0b71a321B6C1912172850a8) |
 | Gateway | https://ensv2-poc-gateway-gmttb.ondigitalocean.app (`/health`, `/agents`) |
-| Site | https://ensv2-poc.vercel.app |
+| Site | https://universe-eth.vercel.app (also https://ensv2-poc.vercel.app) |
 
 Try it:
 

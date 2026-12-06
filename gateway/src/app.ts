@@ -87,9 +87,11 @@ export function makeApp(deps: AppDeps) {
     const owners = owner ? [...new Set([owner.toLowerCase(), getAddress(owner)])] : undefined;
     try {
       const rich = c.req.query("rich") === "1";
-      const docs = await deps.store.listAgents({ chainIds, q: q || undefined, owners, rich, page, limit: PAGE_SIZE });
+      const query = { chainIds, q: q || undefined, owners, rich, page, limit: PAGE_SIZE };
+      // `?count=1` adds the total for the same filter (a count, so only on request); the list itself stops at page 400.
+      const [docs, total] = await Promise.all([deps.store.listAgents(query), c.req.query("count") === "1" ? deps.store.countAgents(query) : undefined]);
       c.header("Cache-Control", "public, max-age=60");
-      return c.json({ agents: await summaries(docs), page, pageSize: PAGE_SIZE, chainIds });
+      return c.json({ agents: await summaries(docs), page, pageSize: PAGE_SIZE, chainIds, ...(total === undefined ? {} : { total }) });
     } catch (e) {
       return fail(c, e);
     }

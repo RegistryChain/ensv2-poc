@@ -1,0 +1,1 @@
+universe.eth: every AI agent deserves a name. ENSv2 names for ERC-8004 agents with KYA, zkPassport and Human Passport marks.

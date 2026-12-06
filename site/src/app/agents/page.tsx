@@ -1,7 +1,8 @@
 import Link from 'next/link'
 
 import { AgentGrid } from '@/components/AgentCard'
-import { listAgents, PAGE_SIZE } from '@/lib/agents'
+import { countAgents, listAgents, PAGE_SIZE } from '@/lib/agents'
+import { registeredOnEthereum } from '@/lib/registered'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +11,13 @@ type Search = Promise<{ q?: string; page?: string }>
 export default async function AgentsPage({ searchParams }: { searchParams: Search }) {
   const { q = '', page: rawPage } = await searchParams
   const page = Math.max(0, Math.min(Number.parseInt(rawPage ?? '0', 10) || 0, 400))
-  const result = await listAgents(q.trim(), page).catch(() => null)
+  const [result, served, registered] = await Promise.all([
+    listAgents(q.trim(), page).catch(() => null),
+    countAgents(),
+    registeredOnEthereum().catch(() => null),
+  ])
+  // the gateway's own total when it gives one, else the registry's count on chain
+  const total = served ?? registered
   const href = (p: number) => `/agents?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`
 
   return (
@@ -20,6 +27,12 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         ERC-8004 agents on Ethereum, each with <code>&lt;agent&gt;.universe.eth</code>. Log in with the wallet that
         owns an agent to see yours.
       </p>
+      {total !== null && (
+        <p className="totals">
+          <strong>{total >= 1000 ? `${(Math.floor(total / 1000) * 1000).toLocaleString('en-US')}+` : total}</strong> agents on
+          universe.eth · <span className="chain-tag">Ethereum mainnet</span>
+        </p>
+      )}
       <form action="/agents" className="search">
         <input defaultValue={q} name="q" placeholder="Search agents by name or ID" type="search" />
         <button className="btn" type="submit">
