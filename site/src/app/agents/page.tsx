@@ -11,10 +11,9 @@ type Search = Promise<{ q?: string; page?: string }>
 export default async function AgentsPage({ searchParams }: { searchParams: Search }) {
   const { q = '', page: rawPage } = await searchParams
   const page = Math.max(0, Math.min(Number.parseInt(rawPage ?? '0', 10) || 0, 400))
-  const [result, served, withPicture, registered] = await Promise.all([
+  const [result, served, registered] = await Promise.all([
     listAgents(q.trim(), page).catch(() => null),
     countAgents(),
-    countAgents(true),
     registeredOnEthereum().catch(() => null),
   ])
   // the gateway's own total when it gives one, else the registry's count on chain
@@ -28,21 +27,10 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         ERC-8004 agents on Ethereum, each with <code>&lt;agent&gt;.universe.eth</code>. Log in with the wallet that
         owns an agent to see yours.
       </p>
-      {(total !== null || withPicture !== null) && (
+      {total !== null && (
         <p className="totals">
-          {total !== null && (
-            <>
-              <strong>{total >= 1000 ? `${(Math.floor(total / 1000) * 1000).toLocaleString('en-US')}+` : total}</strong> agents on universe.eth
-            </>
-          )}
-          {total !== null && withPicture !== null && ' · '}
-          {withPicture !== null && (
-            <>
-              <strong>{withPicture.toLocaleString('en-US')}</strong> with a profile picture
-            </>
-          )}
-          {' · '}
-          <span className="chain-tag">Ethereum mainnet</span>
+          <strong>{total >= 1000 ? `${(Math.floor(total / 1000) * 1000).toLocaleString('en-US')}+` : total}</strong> agents on
+          universe.eth · <span className="chain-tag">Ethereum mainnet</span>
         </p>
       )}
       <form action="/agents" className="search">
