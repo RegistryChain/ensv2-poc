@@ -1,0 +1,128 @@
+# UniverseRegistrar: claim `<slug>.universe.eth`
+
+`contracts/src/UniverseRegistrar.sol` rents `<slug>.universe.eth` as a real ENSv2 name to the owner of the matching
+ERC-8004 agent. Rent is the ENS default price, 8 USDC a year pro-rated, term 28 days to 10 years, with a 28-day
+grace for the last holder. Every payment goes straight from the payer to the RC Safe (decision 0044, EID-807).
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  participant W as Agent owner (wallet)
+  participant API as Entity.ID gateway (attestation)
+  participant USDC
+  participant UR as UniverseRegistrar
+  participant ID as ERC-8004 Identity Registry
+  participant SR as universe.eth subregistry (PermissionedRegistry)
+
+  W->>API: attest(label, claimer = W)
+  API-->>W: Claim{label, agentId, agentChainId, claimer, nonce, deadline} + signature
+  W->>USDC: approve(UR, price(duration))
+  W->>UR: claim(label, duration, attestation)
+  UR->>UR: label rule, term, signer, deadline, claimer == msg.sender, nonce unused
+  UR->>ID: ownerOf(agentId) == W (only when agentChainId == this chain)
+  UR->>SR: getExpiry(labelhash): free, or in grace and W is the last holder
+  UR->>USDC: transferFrom(W, RC Safe, price)
+  UR->>SR: register(label, W, no subregistry, EntityResolver, holder roles, now + duration)
+```
+
+After the claim the name still resolves through `EntityResolver`, so the agent's records answer with no extra
+transaction. The holder can later point it at their own resolver or give it a subregistry.
+
+## ABI
+
+| Function | Who | What |
+|---|---|---|
+| `claim(string label, uint64 duration, Attestation att) returns (uint64 expires)` | agent owner | Rent a free name, or re-claim your own within grace |
+| `renew(string label, uint64 duration, Attestation att) returns (uint64 expires)` | holder | Extend from the current expiry, live or within grace; the result may be at most 10 years ahead |
+| `price(uint64 duration) view` | | `pricePerYear * duration / 365 days` (USDC, 6 decimals; 365 days = 8,000,000, 28 days = 613,698) |
+| `claimDigest(string label, Attestation att) view` | | EIP-712 digest the signer signs |
+| `validLabel(string label) pure` | | `[a-z0-9-]`, 5 to 63 bytes, no hyphen at either end |
+| `lastHolder(bytes32 labelhash) view` | | Who may act during grace |
+| `setPricePerYear`, `setBeneficiary`, `setSigner(address,bool)`, `setDefaultResolver`, `setIdentityRegistry`, `pause`, `unpause` | owner (RC Safe) | One event each (`PricePerYearChanged`, `BeneficiaryChanged`, `SignerChanged`, `DefaultResolverChanged`, `IdentityRegistryChanged`, `Paused`, `Unpaused`) |
+
+`Attestation` is `(uint256 agentId, uint256 agentChainId, address claimer, uint256 nonce, uint64 deadline, bytes signature)`.
+Events: `Claimed` and `Renewed`, both `(bytes32 indexed labelhash, string label, address indexed owner,
+uint256 indexed agentId, uint256 agentChainId, uint64 expires, uint256 paid)`.
+
+Rules, in order: paused? label rule (claim only), term 28 days to 3650 days, `deadline >= now`, `claimer == msg.sender`,
+nonce unused, signer trusted (then the nonce is spent), `ownerOf(agentId) == msg.sender` when `agentChainId` is this
+chain. Claim: the name must be unregistered, or expired past grace, or expired within grace with the caller as last
+holder. Renew: the name must be live or within grace, and the caller must be the last holder. Renew re-checks agent
+ownership, so after an agent is sold the old holder cannot renew and the name returns to the new owner once grace ends.
+
+## Attestation (EIP-712)
+
+- Domain: `name = "UniverseRegistrar"`, `version = "1"`, `chainId`, `verifyingContract = <registrar>`.
+- Type: `Claim(string label,uint256 agentId,uint256 agentChainId,address claimer,uint256 nonce,uint64 deadline)`.
+- `test_claimDigest_matchesEip712` pins the layout. The signer key is an Entity.ID key held by the gateway and set
+  with `setSigner`; it is not the CCIP-Read gateway key.
+
+**Entity.ID API used.** The gateway builds the attestation from the Entity.ID agent index it already serves
+(`GET /agents/<slug>.universe.eth` gives `owner`, `chainId`, `agentId`): the label is the agent's existing
+`<slug>.ai.entity.id` slug, collisions resolved agents first. The signing endpoint itself is a separate issue
+(not in this PR); until it exists, sign with the trusted key directly (see `cast` below).
+
+## Roles
+
+| Where | Who | Roles |
+|---|---|---|
+| `UniverseRegistrar` | RC Safe | `owner` and `beneficiary`, from the constructor. The deployer key holds nothing. |
+| universe.eth subregistry, root | `UniverseRegistrar` | `ROLE_REGISTRAR` (`1 << 0`), `ROLE_RENEW` (`1 << 16`) |
+| universe.eth subregistry, root | RC Safe (target) | the admin roles, so the Safe can revoke or replace the registrar |
+| `<slug>.universe.eth` | holder | `ROLE_SET_RESOLVER`, `ROLE_SET_SUBREGISTRY` and both admin roles (`HOLDER_ROLES`). No renew, unregister or transfer role: the name stays with the wallet that owns the agent. |
+
+## Mainnet
+
+| | |
+|---|---|
+| ENSv2 `.eth` registry | `0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2` |
+| Universal Resolver | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` |
+| USDC | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` |
+| ERC-8004 Identity Registry | `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` |
+| RC Safe (owner, beneficiary) | `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7` |
+| Default resolver | `EntityResolver` `0x2909C90C5B734AD9E0b71a321B6C1912172850a8` |
+| universe.eth subregistry | not set yet (`getSubregistry("universe")` is zero on 2026-12-06) |
+| UniverseRegistrar | not deployed yet |
+
+`universe.eth` itself expires on 2027-07-04 in the `.eth` registry. Names under it stop resolving when it lapses,
+so it must be renewed past the longest term sold (up to 10 years) before claims open.
+
+## Deploy
+
+1. The `universe.eth` owner deploys or creates a `PermissionedRegistry` for it and sets it as the subregistry
+   (`setSubregistry` on the `.eth` registry), with the admin roles on its root held by the RC Safe.
+2. Deploy the registrar (simulate first, then add `--broadcast` with `DEPLOYER_PRIVATE_KEY` in the environment):
+
+   ```sh
+   cd contracts
+   UNIVERSE_SUBREGISTRY=0x… ATTESTATION_SIGNER=0x… \
+     forge script script/DeployUniverseRegistrar.s.sol --rpc-url "$RPC" --sender <deployer>
+   ```
+
+   Mainnet defaults for `RC_SAFE`, `USDC`, `IDENTITY_REGISTRY`, `DEFAULT_RESOLVER` and `PRICE_PER_YEAR` are in the
+   script header. A simulation against mainnet on 2026-12-06 used about 2.55M gas.
+3. The subregistry admin grants the registrar its roles, one approved transaction:
+   `grantRootRoles(0x10001, <registrar>)` (`ROLE_REGISTRAR | ROLE_RENEW`).
+4. Check: `owner()` and `beneficiary()` return the RC Safe; `hasRootRoles(0x10001, <registrar>)` is true on the
+   subregistry; the deployer has no roles on either.
+
+## Claim with `cast`
+
+```sh
+REG=<registrar>; LABEL=acme-ops; DURATION=31536000   # 365 days
+cast call $REG "price(uint64)(uint256)" $DURATION --rpc-url "$RPC"
+cast send 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "approve(address,uint256)" $REG 8000000 --rpc-url "$RPC" --account <wallet>
+# ATT = (agentId, agentChainId, claimer, nonce, deadline, signature) from the attestation endpoint
+cast send $REG "claim(string,uint64,(uint256,uint256,address,uint256,uint64,bytes))" $LABEL $DURATION "$ATT" \
+  --rpc-url "$RPC" --account <wallet>
+```
+
+Then `UR.resolve(dnsEncode("acme-ops.universe.eth"), addr/text)` through the Universal Resolver should answer from
+`EntityResolver`, and `getOwner(labelhash)` / `getExpiry(labelhash)` on the subregistry show the wallet and expiry.
+
+## Tests
+
+`cd contracts && forge test --match-contract UniverseRegistrar -vvv`: 37 tests against the real
+`PermissionedRegistry` from ensdomains/contracts-v2@48b3e2d (vendored under `contracts/vendor/`, tests only), with a
+mock USDC and a mock ERC-8004 Identity Registry.
