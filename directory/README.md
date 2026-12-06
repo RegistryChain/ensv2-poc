@@ -1,6 +1,6 @@
 # directory
 
-The Entity.ID Directory front end, cloned from Demo-UI (EID-805) as a standalone Next.js app for the ENSv2 POC. It lists ERC-8004 agents of every chain (and every other record type through the filters), and a connected wallet sees the agents it owns. Claiming an agent into `<name>.uni.eth` and ZK KYC come next.
+The Entity.ID Directory front end, cloned from Demo-UI (EID-805) as a standalone Next.js app for the ENSv2 POC. It lists ERC-8004 agents of every chain (and every other record type through the filters), and a connected wallet sees the agents it owns. Claiming an agent into `<name>.universe.eth` and ZK KYC come next.
 
 | Page | What |
 |---|---|

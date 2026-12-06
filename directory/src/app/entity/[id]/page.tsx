@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * A short public record. demo-ui's full record page (RecordV2) is not copied yet; the claim
- * into <name>.uni.eth and ZK KYC land on this page next.
+ * into <name>.universe.eth and ZK KYC land on this page next.
  */
 export default async function EntityPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
