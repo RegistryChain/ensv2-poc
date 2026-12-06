@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createPublicClient, createWalletClient, custom, erc20Abi, http, labelhash, type Hex } from 'viem'
 import { mainnet } from 'viem/chains'
@@ -40,7 +41,7 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
   // universe.eth's own expiry, read once with the time it was read at: terms end before it.
   const [parent, setParent] = useState<{ expiry: bigint; readAt: number } | null>(null)
   const [price, setPrice] = useState<bigint | null>(null)
-  const [free, setFree] = useState<'checking' | 'free' | 'grace' | 'taken' | null>(null)
+  const [free, setFree] = useState<'checking' | 'free' | 'grace' | 'taken' | null | { reserved: string }>(null)
   const [state, setState] = useState<State>({ kind: 'idle' })
 
   const reader = () => createPublicClient({ chain: mainnet, transport: provider ? custom(provider) : http() })
@@ -88,6 +89,12 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
     setFree('checking')
     const timer = window.setTimeout(async () => {
       try {
+        // Brands, DAOs and protected names are refused by the gateway; say so before the chain is read.
+        const res = (await (await fetch(`/api/reserved/${label}`)).json().catch(() => ({}))) as { message?: null | string }
+        if (res.message) {
+          if (live) setFree({ reserved: res.message })
+          return
+        }
         const client = reader()
         const hash = labelhash(label)
         const [registry, holder] = await Promise.all([
@@ -196,7 +203,9 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
               ? '5 to 63 of a-z, 0-9 and -.'
               : !validRentLabel(label)
                 ? '5 to 63 of a-z, 0-9 and -, with no hyphen at either end.'
-                : free === 'checking'
+                : typeof free === 'object' && free
+                  ? <>{free.reserved}. <Link href="/trust#reserved">Why?</Link></>
+                  : free === 'checking'
                   ? 'Checking…'
                   : free === 'free'
                     ? 'Available.'

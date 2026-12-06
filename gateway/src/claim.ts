@@ -3,6 +3,7 @@ import { bytesToBigInt, getAddress, type Address, type Hex } from "viem";
 import { signTypedData } from "viem/accounts";
 import { agentKeyOf } from "./agents.js";
 import { recordIdsFor, type NameMap } from "./names.js";
+import { reservedText, type Reserved } from "./reserved.js";
 import { shortNameDoc } from "./short.js";
 import { text } from "./record/codec.js";
 import type { EntityStore } from "./store.js";
@@ -68,7 +69,7 @@ export const claimDomain = (signer: Pick<ClaimSigner, "registrar" | "chainId">) 
 
 export async function attest(
   input: { label: unknown; agentId?: unknown; claimer: unknown },
-  deps: { signer: ClaimSigner; store: EntityStore; map: NameMap; now: number },
+  deps: { signer: ClaimSigner; store: EntityStore; map: NameMap; now: number; reserved?: Reserved },
 ): Promise<{ label: string; attestation: Attestation }> {
   const label = String(input.label ?? "").trim().toLowerCase();
   if (!validLabel(label)) {
@@ -78,6 +79,8 @@ export async function attest(
   if (!/^0x[0-9a-fA-F]{40}$/.test(rawClaimer)) throw new ClaimRefused("claimer must be an address", 400);
   const claimer = getAddress(rawClaimer);
   const name = `${label}.${deps.map.label}.eth`;
+  const kind = deps.reserved?.get(label);
+  if (kind) throw new ClaimRefused(reservedText(name, kind), 409);
   // Same lookup as resolving: a short name like `ethglobal` stands for the agent stored as `ethglobal-56868`.
   const doc = (await deps.store.getFirst(recordIdsFor(name, deps.map))) ?? (await shortNameDoc(deps.store, label, deps.map));
   const holder = doc ? agentKeyOf(doc) : null;
