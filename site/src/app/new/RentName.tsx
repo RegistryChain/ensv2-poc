@@ -11,11 +11,12 @@ import {
   registrarAbi,
   subregistryAbi,
   suggestedLabel,
-  TERMS,
+  termSeconds,
   usdc,
   USDC,
   validRentLabel,
   type Attestation,
+  type Term,
 } from '@/lib/rent'
 import { useWallet } from '@/wallet'
 
@@ -35,25 +36,47 @@ const errorText = (err: unknown) =>
 export function RentName({ agentId, agentName, owner }: { agentId: string; agentName: string; owner: string }) {
   const { address, provider } = useWallet()
   const [label, setLabel] = useState(() => suggestedLabel(agentName))
-  const [term, setTerm] = useState(TERMS[0]!.seconds)
+  const [term, setTerm] = useState<Term>('whole')
+  // universe.eth's own expiry, read once with the time it was read at: terms end before it.
+  const [parent, setParent] = useState<{ expiry: bigint; readAt: number } | null>(null)
   const [price, setPrice] = useState<bigint | null>(null)
   const [free, setFree] = useState<'checking' | 'free' | 'grace' | 'taken' | null>(null)
   const [state, setState] = useState<State>({ kind: 'idle' })
 
   const reader = () => createPublicClient({ chain: mainnet, transport: provider ? custom(provider) : http() })
 
+  const seconds = parent ? termSeconds(term, parent.expiry, parent.readAt) : null
+
   useEffect(() => {
     if (!REGISTRAR) return
     let live = true
+    const client = reader()
+    client
+      .readContract({ address: REGISTRAR, abi: registrarAbi, functionName: 'registry' })
+      .then((registry) => client.readContract({ address: registry, abi: subregistryAbi, functionName: 'getParent' }))
+      .then(([registry, name]) =>
+        client.readContract({ address: registry, abi: subregistryAbi, functionName: 'getExpiry', args: [BigInt(labelhash(name))] }),
+      )
+      .then((expiry) => live && setParent({ expiry, readAt: Math.floor(Date.now() / 1000) }))
+      .catch(() => live && setParent(null))
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the reader only changes with the provider
+  }, [provider])
+
+  useEffect(() => {
+    if (!REGISTRAR || seconds === null) return
+    let live = true
     reader()
-      .readContract({ address: REGISTRAR, abi: registrarAbi, functionName: 'price', args: [BigInt(term)] })
+      .readContract({ address: REGISTRAR, abi: registrarAbi, functionName: 'price', args: [BigInt(seconds)] })
       .then((p) => live && setPrice(p))
       .catch(() => live && setPrice(null))
     return () => {
       live = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the reader only changes with the provider
-  }, [term, provider])
+  }, [seconds, provider])
 
   // Is the label free? Read from the subregistry, half a second after typing stops.
   useEffect(() => {
@@ -89,7 +112,10 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
   const isOwner = !!address && address.toLowerCase() === owner.toLowerCase()
 
   async function rent() {
-    if (!REGISTRAR || !provider || !address || price === null) return
+    if (!REGISTRAR || !provider || !address || price === null || !parent) return
+    // Recomputed now, so the term still ends before universe.eth; it is never longer than the priced one.
+    const duration = termSeconds(term, parent.expiry, Math.floor(Date.now() / 1000))
+    if (duration === null) return
     try {
       setState({ kind: 'busy', note: 'Asking universe.eth to approve the name…' })
       const res = await fetch('/api/attest', {
@@ -117,12 +143,12 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
         address: REGISTRAR,
         abi: registrarAbi,
         functionName: 'claim',
-        args: [label, BigInt(term), attestationArg(body.attestation)],
+        args: [label, BigInt(duration), attestationArg(body.attestation)],
       })
       setState({ kind: 'busy', note: 'Waiting for Ethereum to confirm the rent…' })
       const receipt = await client.waitForTransactionReceipt({ hash })
       if (receipt.status !== 'success') throw new Error('The rent failed on chain. No USDC was taken.')
-      setState({ kind: 'done', name: `${label}.universe.eth`, expires: new Date(Date.now() + term * 1000), hash })
+      setState({ kind: 'done', name: `${label}.universe.eth`, expires: new Date(Date.now() + duration * 1000), hash })
     } catch (err) {
       setState({ kind: 'error', message: errorText(err) })
     }
@@ -147,7 +173,8 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
   }
 
   const busy = state.kind === 'busy'
-  const ready = isOwner && validRentLabel(label) && free === 'free' && price !== null && !busy
+  const ready = isOwner && validRentLabel(label) && free === 'free' && seconds !== null && price !== null && !busy
+  const until = parent ? new Date(Number(parent.expiry) * 1000).toISOString().slice(0, 10) : null
   return (
     <section className="rent">
       <h2>Rent a clean name</h2>
@@ -182,14 +209,17 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
         </label>
         <label className="field">
           <span>Term</span>
-          <select onChange={(e) => setTerm(Number(e.target.value))} value={term}>
-            {TERMS.map((t) => (
-              <option key={t.years} value={t.seconds}>
-                {t.years} {t.years === 1 ? 'year' : 'years'}
-              </option>
-            ))}
+          <select onChange={(e) => setTerm(e.target.value as Term)} value={term}>
+            <option value="whole">{until ? `Until ${until}` : 'Until universe.eth expires'}</option>
+            <option value="min">28 days</option>
           </select>
-          <small>{price === null ? 'Reading the price…' : `${usdc(price)} USDC, plus the Ethereum network fee.`}</small>
+          <small>
+            {parent && seconds === null
+              ? 'universe.eth expires in less than 28 days; names can no longer be rented.'
+              : price === null
+                ? 'Reading the price…'
+                : `${usdc(price)} USDC, plus the Ethereum network fee. Names end with universe.eth on ${until}.`}
+          </small>
         </label>
       </div>
       {state.kind === 'busy' && <p className="notice">{state.note}</p>}

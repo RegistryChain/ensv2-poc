@@ -1,8 +1,27 @@
 # UniverseRegistrar: claim `<slug>.universe.eth`
 
 `contracts/src/UniverseRegistrar.sol` rents `<slug>.universe.eth` as a real ENSv2 name to the owner of the matching
-ERC-8004 agent. Rent is the ENS default price, 8 USDC a year pro-rated, term 28 days to 10 years, with a 28-day
-grace for the last holder. Every payment goes straight from the payer to the RC Safe (decision 0044, EID-807).
+ERC-8004 agent. Rent is pro-rated per year, term 28 days to 10 years, with a 28-day grace for the last holder. Every
+payment goes straight from the payer to the RC Safe (decision 0044, EID-807).
+
+## Hackathon period
+
+`universe.eth` is not renewed for the hackathon (Kutaibah, EID-806, 2026-12-06): it lapses on 2027-07-04 17:27 UTC in
+the `.eth` registry, and every name under it stops resolving then. Until then a name costs cents:
+
+| `pricePerYear` | 365 days | Whole remaining period from 2026-12-06 (~210 days) | 28 days |
+|---|---|---|---|
+| `100000` (0.10 USDC, hackathon) | 0.10 USDC | ~0.0575 USDC | 0.007671 USDC |
+| `8000000` (8 USDC, ENS default, afterwards) | 8 USDC | ~4.60 USDC | 0.613698 USDC |
+
+The RC Safe sets the price with `setPricePerYear` on the deployed registrar; no redeploy. Hackathon price, one Safe
+transaction to `0x15865E6B47930542f10789Dd86Bb32d4341f8260`, value 0, data
+`0xf4309ad200000000000000000000000000000000000000000000000000000000000186a0` (`setPricePerYear(100000)`, about 30k
+gas, rehearsed on a mainnet fork on 2026-12-06). The deployed contract caps
+terms at 10 years, not at the parent's expiry, so the cap is in the site: `/new` offers "Until 2027-07-04" (the whole
+remaining period, the default) or 28 days, reading `universe.eth`'s expiry live through the subregistry's
+`getParent()`. A wallet calling `claim` directly can still buy past 2027-07-04; at 0.10 USDC a year the most it can
+overpay is under 1 USDC, for months that will not resolve.
 
 ## Flow
 
@@ -35,7 +54,7 @@ transaction. The holder can later point it at their own resolver or give it a su
 |---|---|---|
 | `claim(string label, uint64 duration, Attestation att) returns (uint64 expires)` | agent owner | Rent a free name, or re-claim your own within grace |
 | `renew(string label, uint64 duration, Attestation att) returns (uint64 expires)` | holder | Extend from the current expiry, live or within grace; the result may be at most 10 years ahead |
-| `price(uint64 duration) view` | | `pricePerYear * duration / 365 days` (USDC, 6 decimals; 365 days = 8,000,000, 28 days = 613,698) |
+| `price(uint64 duration) view` | | `pricePerYear * duration / 365 days` (USDC, 6 decimals; at 0.10 USDC a year, 365 days = 100,000, 28 days = 7,671) |
 | `claimDigest(string label, Attestation att) view` | | EIP-712 digest the signer signs |
 | `validLabel(string label) pure` | | `[a-z0-9-]`, 5 to 63 bytes, no hyphen at either end |
 | `lastHolder(bytes32 labelhash) view` | | Who may act during grace |
@@ -103,8 +122,8 @@ on chain itself, so a stale index can refuse a claim but never let the wrong wal
 | universe.eth subregistry | `UserRegistry` proxy `0x4182bF644630131B6142f370427330ea943fe09d`, root roles held by the RC Safe; created and set on 2026-12-06 (txs `0xa240b9d3…6b62`, `0xcf86541b…3a4c`) |
 | UniverseRegistrar | `0x15865E6B47930542f10789Dd86Bb32d4341f8260`, Sourcify exact match; deployed 2026-12-06 with no signer (tx `0x8937b7aa…8580`). Needs the Safe batch (`setParent`, `grantRootRoles(0x10001, registrar)`) and `setSigner` before claims work |
 
-`universe.eth` itself expires on 2027-07-04 in the `.eth` registry. Names under it stop resolving when it lapses,
-so it must be renewed past the longest term sold (up to 10 years) before claims open.
+`universe.eth` itself expires on 2027-07-04 in the `.eth` registry and is not renewed for the hackathon; see
+[Hackathon period](#hackathon-period).
 
 ## Deploy
 
@@ -141,9 +160,9 @@ so it must be renewed past the longest term sold (up to 10 years) before claims 
 ## Claim with `cast`
 
 ```sh
-REG=<registrar>; LABEL=acme-ops; DURATION=31536000   # 365 days
-cast call $REG "price(uint64)(uint256)" $DURATION --rpc-url "$RPC"
-cast send 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "approve(address,uint256)" $REG 8000000 --rpc-url "$RPC" --account <wallet>
+REG=0x15865E6B47930542f10789Dd86Bb32d4341f8260; LABEL=acme-ops; DURATION=2419200   # 28 days, ends before universe.eth
+PRICE=$(cast call $REG "price(uint64)(uint256)" $DURATION --rpc-url "$RPC" | cut -d' ' -f1)   # 7671 at 0.10 USDC a year
+cast send 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "approve(address,uint256)" $REG $PRICE --rpc-url "$RPC" --account <wallet>
 # ATT = (agentId, agentChainId, claimer, nonce, deadline, signature) from POST <gateway>/claim/attest
 cast send $REG "claim(string,uint64,(uint256,uint256,address,uint256,uint64,bytes))" $LABEL $DURATION "$ATT" \
   --rpc-url "$RPC" --account <wallet>
