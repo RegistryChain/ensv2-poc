@@ -7,6 +7,7 @@ const CHAINS: Record<number, string> = {
   137: 'Polygon',
   143: 'Monad',
   5000: 'Mantle',
+  4663: 'Robinhood Chain',
   5042: 'Arc',
   8453: 'Base',
   42161: 'Arbitrum',

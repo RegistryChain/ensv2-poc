@@ -35,10 +35,8 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
           <AgentGrid agents={result.agents} />
           <div className="pager">
             {page > 0 ? <Link href={href(page - 1)}>← Newer</Link> : <span />}
-            <span>
-              Page {page + 1}
-              {result.total ? ` · ${result.total.toLocaleString('en-US')}${q ? '+' : ''} agents` : ''}
-            </span>
+            {/* The API's total is capped or estimated for big sets, so only the page shows. */}
+            <span>Page {page + 1}</span>
             {result.agents.length === PAGE_SIZE ? <Link href={href(page + 1)}>Older →</Link> : <span />}
           </div>
         </>
