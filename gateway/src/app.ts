@@ -7,6 +7,7 @@ import { attest, ClaimRefused, type ClaimSigner } from "./claim.js";
 import { GitcoinRefused, refreshGitcoin, type HumanPassportSettings } from "./gitcoin.js";
 import { KycRefused, verifyZkPassport, type ZkPassportSettings } from "./kyc.js";
 import { recordIdsFor } from "./names.js";
+import { reservedText, type Reserved } from "./reserved.js";
 import { baseOf, shortHolders, shortNameDoc } from "./short.js";
 import { formatScore, freshGitcoinScores, verifiedOwners, type ReputationStore } from "./reputation.js";
 import { answer, BadRequest, REPUTATION_MAX_AGE_DAYS } from "./resolve.js";
@@ -31,6 +32,8 @@ export interface AppDeps {
   reputationMaxAgeDays?: number;
   /** Injectable for tests (the Human Passport API). */
   fetch?: typeof fetch;
+  /** Reserved labels (data/reserved.tsv): never attested. */
+  reserved?: Reserved;
   /** Seconds since epoch; injectable for tests. */
   now?: () => number;
   log?: (line: Record<string, unknown>) => void;
@@ -110,6 +113,14 @@ export function makeApp(deps: AppDeps) {
     }
   });
 
+  /** Whether `<label>.universe.eth` is reserved: `{ label, reserved: "dao" | "brand" | "protected" | null, message }`. */
+  app.get("/claim/reserved/:label", (c) => {
+    const label = c.req.param("label").trim().toLowerCase();
+    const kind = deps.reserved?.get(label) ?? null;
+    c.header("Cache-Control", "public, max-age=3600");
+    return c.json({ label, reserved: kind, message: kind ? reservedText(`${label}.${deps.map.label}.eth`, kind) : null });
+  });
+
   /** Attestation for `UniverseRegistrar.claim` / `renew`: body `{ label, claimer }` (Claim) or `{ label, agentId, claimer }` (rent). */
   app.post("/claim/attest", async (c) => {
     if (!deps.claim) return c.json({ message: "claims are not open yet" }, 503);
@@ -120,7 +131,7 @@ export function makeApp(deps: AppDeps) {
       return c.json({ message: "body must be JSON { label, claimer } or { label, agentId, claimer }" }, 400);
     }
     try {
-      const out = await attest(body as { label: unknown; agentId?: unknown; claimer: unknown }, { signer: deps.claim, store: deps.store, map: deps.map, now: now() });
+      const out = await attest(body as { label: unknown; agentId?: unknown; claimer: unknown }, { signer: deps.claim, store: deps.store, map: deps.map, now: now(), reserved: deps.reserved });
       log({ msg: "attest", label: out.label, agentId: out.attestation.agentId, claimer: out.attestation.claimer });
       c.header("Cache-Control", "no-store");
       return c.json(out);
