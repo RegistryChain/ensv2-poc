@@ -35,3 +35,7 @@ services:
       - { key: ZKPASSPORT_DOMAIN, scope: RUN_TIME, value: "" }
       - { key: ZKPASSPORT_SCOPE, scope: RUN_TIME, value: universe.eth }
       - { key: ZKPASSPORT_DEV_MODE, scope: RUN_TIME, value: "true" }
+      # Owner Gitcoin score: Human Passport Stamps API v2 (docs/architecture.md); off until both are set
+      - { key: HUMAN_PASSPORT_API_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: HUMAN_PASSPORT_SCORER_ID, scope: RUN_TIME, value: "" }
+      - { key: REPUTATION_MAX_AGE_DAYS, scope: RUN_TIME, value: "30" }

@@ -16,11 +16,13 @@ const app = makeApp({
   claim: config.claim,
   reputation,
   zkpassport: config.zkpassport,
+  gitcoin: config.gitcoin,
+  reputationMaxAgeDays: config.reputation.maxAgeDays,
 });
 
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
   // Only public values: the signer address, never the key or the store URL.
-  console.log(JSON.stringify({ msg: "listening", port: info.port, signer: signerAddress(config.privateKey), claimSigner: config.claim ? signerAddress(config.claim.privateKey) : null, zkpassport: config.zkpassport ?? null, name: `${config.label}.eth` }));
+  console.log(JSON.stringify({ msg: "listening", port: info.port, signer: signerAddress(config.privateKey), claimSigner: config.claim ? signerAddress(config.claim.privateKey) : null, zkpassport: config.zkpassport ?? null, gitcoin: config.gitcoin ? { scorerId: config.gitcoin.scorerId } : null, name: `${config.label}.eth` }));
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

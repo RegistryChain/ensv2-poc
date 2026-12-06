@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Agent } from '@/lib/agents'
 import { AgentCard } from './AgentCard'
 import { KycBadge } from './KycBadge'
+import { ScorePill } from './ScorePill'
 
 const AGENT: Agent = {
   name: 'Acme Ops',
@@ -14,6 +15,7 @@ const AGENT: Agent = {
   image: '',
   description: '',
   ownerKyc: '',
+  ownerReputationGitcoin: '',
 }
 
 const BADGE = 'Owner verified · zkPassport'
@@ -30,5 +32,19 @@ describe('owner KYC badge', () => {
   it('the badge the agent page uses renders for zkpassport only', () => {
     expect(renderToStaticMarkup(<KycBadge ownerKyc="zkpassport" />)).toContain(BADGE)
     expect(renderToStaticMarkup(<KycBadge ownerKyc="" />)).toBe('')
+  })
+})
+
+describe('owner Human Passport score pill', () => {
+  it('shows the score on the card, next to the KYC badge', () => {
+    const html = renderToStaticMarkup(<AgentCard agent={{ ...AGENT, ownerKyc: 'zkpassport', ownerReputationGitcoin: '25.5' }} />)
+    expect(html).toContain('Human Passport · 25.5')
+    expect(html).toContain(BADGE)
+    expect(renderToStaticMarkup(<AgentCard agent={{ ...AGENT, ownerReputationGitcoin: '0' }} />)).toContain('Human Passport · 0')
+  })
+
+  it('does not show without a score', () => {
+    expect(renderToStaticMarkup(<AgentCard agent={AGENT} />)).not.toContain('Human Passport')
+    expect(renderToStaticMarkup(<ScorePill score="" />)).toBe('')
   })
 })

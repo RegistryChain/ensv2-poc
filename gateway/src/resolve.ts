@@ -13,7 +13,7 @@ import { onChains } from "./agents.js";
 import { text } from "./record/codec.js";
 import { parseKey } from "./record/keys.js";
 import { dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
-import { verifiedOwners, type ReputationStore } from "./reputation.js";
+import { freshGitcoinScores, verifiedOwners, type ReputationStore } from "./reputation.js";
 import type { EntityDocument, EntityStore } from "./store.js";
 
 export const resolverAbi = parseAbi([
@@ -106,6 +106,12 @@ export async function rootDoc(store: EntityStore, map: NameMap): Promise<EntityD
 /** Text key of the owner's KYC label: `zkpassport` when the agent's `owner` passed zkPassport, else `""`. */
 export const OWNER_KYC = "owner-kyc";
 
+/** Text key of the owner's Human Passport score: the stored score when no older than `maxAgeDays`, else `""`. */
+export const OWNER_REPUTATION_GITCOIN = "owner-reputation-gitcoin";
+
+/** Default for `REPUTATION_MAX_AGE_DAYS`. */
+export const REPUTATION_MAX_AGE_DAYS = 30;
+
 /** Text keys a profile call asks for: `text`, also inside `multicall`. */
 function textKeys(call: Hex): string[] {
   try {
@@ -120,18 +126,34 @@ function textKeys(call: Hex): string[] {
 
 export interface AnswerOptions {
   reputation?: ReputationStore;
+  /** Seconds since epoch, for the age of a stored score; default the clock. */
+  now?: number;
+  /** A Gitcoin score older than this answers `""` (`REPUTATION_MAX_AGE_DAYS`). */
+  maxAgeDays?: number;
   log?: (line: Record<string, unknown>) => void;
 }
 
 /**
- * `owner-kyc` comes from the reputation store only, never from the agent index (a stored value is replaced):
- * overlaid on a copy of the record, looked up only when the call asks for it.
+ * `owner-kyc` and `owner-reputation-gitcoin` come from the reputation store only, never from the agent index (a
+ * stored value is replaced): overlaid on a copy of the record, each looked up only when the call asks for it.
  */
-async function withOwnerKyc(doc: EntityDocument | null, call: Hex, options: AnswerOptions): Promise<EntityDocument | null> {
-  if (!doc || !textKeys(call).includes(OWNER_KYC)) return doc;
+async function withOwnerReputation(doc: EntityDocument | null, call: Hex, options: AnswerOptions): Promise<EntityDocument | null> {
+  if (!doc) return doc;
+  const keys = textKeys(call);
+  const kyc = keys.includes(OWNER_KYC);
+  const gitcoin = keys.includes(OWNER_REPUTATION_GITCOIN);
+  if (!kyc && !gitcoin) return doc;
   const owner = typeof doc.owner === "string" ? doc.owner.toLowerCase() : "";
-  const verified = owner ? (await verifiedOwners(options.reputation, [owner], options.log)).has(owner) : false;
-  return { ...doc, [OWNER_KYC]: verified ? "zkpassport" : "" };
+  const out: EntityDocument = { ...doc };
+  if (kyc) {
+    const verified = owner ? (await verifiedOwners(options.reputation, [owner], options.log)).has(owner) : false;
+    out[OWNER_KYC] = verified ? "zkpassport" : "";
+  }
+  if (gitcoin) {
+    const opts = { now: options.now ?? Math.floor(Date.now() / 1000), maxAgeDays: options.maxAgeDays ?? REPUTATION_MAX_AGE_DAYS };
+    out[OWNER_REPUTATION_GITCOIN] = owner ? ((await freshGitcoinScores(options.reputation, [owner], opts, options.log)).get(owner) ?? "") : "";
+  }
+  return out;
 }
 
 /**
@@ -167,12 +189,12 @@ export async function answer(
       // Agents on another chain resolve empty, as if they were not in the store (mainnet only for now).
       if (doc && !onChains(doc, map.chainIds)) doc = null;
     }
-    return { name, result: answerProfile(inner, await withOwnerKyc(doc, inner, options), map) };
+    return { name, result: answerProfile(inner, await withOwnerReputation(doc, inner, options), map) };
   }
   if (decoded.functionName === "multicall") throw new BadRequest("multicall must be wrapped in resolve(name, data)");
   const node = decoded.args[0];
   const root = `${map.label}.eth`;
   const doc = node === namehash(root) ? await rootDoc(store, map) : null;
-  return { name: doc ? root : null, result: answerProfile(request, await withOwnerKyc(doc, request, options), map) };
+  return { name: doc ? root : null, result: answerProfile(request, await withOwnerReputation(doc, request, options), map) };
 }
 

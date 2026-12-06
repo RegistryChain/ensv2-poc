@@ -4,10 +4,11 @@ import { cors } from "hono/cors";
 import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
 import { agentSummary, onChains, type AgentSummary } from "./agents.js";
 import { attest, ClaimRefused, type ClaimSigner } from "./claim.js";
+import { GitcoinRefused, refreshGitcoin, type HumanPassportSettings } from "./gitcoin.js";
 import { KycRefused, verifyZkPassport, type ZkPassportSettings } from "./kyc.js";
 import { recordIdsFor } from "./names.js";
-import { verifiedOwners, type ReputationStore } from "./reputation.js";
-import { answer, BadRequest } from "./resolve.js";
+import { formatScore, freshGitcoinScores, verifiedOwners, type ReputationStore } from "./reputation.js";
+import { answer, BadRequest, REPUTATION_MAX_AGE_DAYS } from "./resolve.js";
 import { signResponse, signerAddress } from "./signer.js";
 import type { NameMap } from "./names.js";
 import type { EntityDocument, EntityStore } from "./store.js";
@@ -23,6 +24,12 @@ export interface AppDeps {
   reputation?: ReputationStore;
   /** zkPassport verification; `POST /kyc/zkpassport` answers 503 without it (or without `reputation`). */
   zkpassport?: ZkPassportSettings;
+  /** Human Passport score fetch; `POST /reputation/gitcoin` answers 503 without it (or without `reputation`). */
+  gitcoin?: HumanPassportSettings;
+  /** A Gitcoin score older than this many days is served as `""` (default 30). */
+  reputationMaxAgeDays?: number;
+  /** Injectable for tests (the Human Passport API). */
+  fetch?: typeof fetch;
   /** Seconds since epoch; injectable for tests. */
   now?: () => number;
   log?: (line: Record<string, unknown>) => void;
@@ -36,6 +43,7 @@ export function makeApp(deps: AppDeps) {
   const now = deps.now ?? (() => Math.floor(Date.now() / 1000));
   const log = deps.log ?? ((line) => console.log(JSON.stringify(line)));
   const signer = signerAddress(deps.privateKey);
+  const maxAgeDays = deps.reputationMaxAgeDays ?? REPUTATION_MAX_AGE_DAYS;
   const app = new Hono();
 
   app.use("*", cors({ origin: "*", allowMethods: ["GET", "POST", "OPTIONS"], allowHeaders: ["Content-Type"] }));
@@ -45,11 +53,18 @@ export function makeApp(deps: AppDeps) {
   // Agents list for the universe.eth site: the agents the gateway resolves, public fields only.
   const chainIds = deps.map.chainIds?.length ? deps.map.chainIds : [1];
   const PAGE_SIZE = 24;
-  /** Public summaries, with the owner's KYC label from one reputation lookup for the page. */
+  /** Public summaries, with the owner's KYC label and fresh Gitcoin score, each from one lookup for the page. */
   const summaries = async (docs: EntityDocument[]) => {
     const agents = docs.map((d) => agentSummary(d, deps.map)).filter((a): a is AgentSummary => a !== null);
-    const verified = await verifiedOwners(deps.reputation, agents.map((a) => a.owner), log);
-    return agents.map((a): AgentSummary => ({ ...a, ownerKyc: verified.has(a.owner.toLowerCase()) ? "zkpassport" : "" }));
+    const owners = agents.map((a) => a.owner);
+    const [verified, scores] = await Promise.all([
+      verifiedOwners(deps.reputation, owners, log),
+      freshGitcoinScores(deps.reputation, owners, { now: now(), maxAgeDays }, log),
+    ]);
+    return agents.map((a): AgentSummary => {
+      const owner = a.owner.toLowerCase();
+      return { ...a, ownerKyc: verified.has(owner) ? "zkpassport" : "", ownerReputationGitcoin: scores.get(owner) ?? "" };
+    });
   };
 
   app.get("/agents", async (c) => {
@@ -134,11 +149,37 @@ export function makeApp(deps: AppDeps) {
     },
   );
 
+  /** Whether the owner's score can be fetched, and how long a score is served. */
+  app.get("/reputation/gitcoin", (c) => {
+    if (!deps.gitcoin || !deps.reputation) return c.json({ message: "the Human Passport score is off" }, 503);
+    return c.json({ provider: "human-passport", maxAgeDays });
+  });
+
+  /** Fetch the Human Passport score of an agent owner's wallet and store it: body `{ wallet }`. */
+  app.post("/reputation/gitcoin", async (c) => {
+    if (!deps.gitcoin || !deps.reputation) return c.json({ message: "the Human Passport score is off" }, 503);
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ message: "body must be JSON { wallet }" }, 400);
+    }
+    try {
+      const out = await refreshGitcoin(body, { settings: deps.gitcoin, reputation: deps.reputation, store: deps.store, chainIds, now: now(), fetchFn: deps.fetch });
+      log({ msg: "reputation", source: "gitcoin", wallet: out.wallet, cached: out.cached });
+      c.header("Cache-Control", "no-store");
+      return c.json({ wallet: out.wallet, ownerReputationGitcoin: formatScore(out.score.score), fetchedAt: out.score.fetchedAt });
+    } catch (e) {
+      if (e instanceof GitcoinRefused) return c.json({ message: e.message }, e.status);
+      return fail(c, e);
+    }
+  });
+
   async function handle(sender: string, data: string) {
     if (!isAddress(sender, { strict: false })) throw new BadRequest("sender is not an address");
     if (!isHex(data) || data.length < 10) throw new BadRequest("data is not hex calldata");
     const request = data.toLowerCase() as Hex;
-    const { name, result } = await answer(request, deps.store, deps.map, { reputation: deps.reputation, log });
+    const { name, result } = await answer(request, deps.store, deps.map, { reputation: deps.reputation, now: now(), maxAgeDays, log });
     const expires = BigInt(now() + deps.ttlSeconds);
     const signed = await signResponse({ privateKey: deps.privateKey, sender: sender as Address, request, result, expires });
     log({ msg: "answer", sender, selector: request.slice(0, 10), name });

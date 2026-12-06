@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { chainLabel } from '@/lib/chains'
 import type { Agent } from '@/lib/agents'
 import { KycBadge } from './KycBadge'
+import { ScorePill } from './ScorePill'
 
 const initials = (name: string) =>
   name
@@ -24,7 +25,12 @@ export function AgentCard({ agent }: { agent: Agent }) {
         <small>
           {agent.chainId ? `${chainLabel(agent.chainId)} · #${agent.agentId ?? '?'}` : 'Agent'}
         </small>
-        <KycBadge ownerKyc={agent.ownerKyc} />
+        {(agent.ownerKyc || agent.ownerReputationGitcoin) && (
+          <span className="card-pills">
+            <KycBadge ownerKyc={agent.ownerKyc} />
+            <ScorePill score={agent.ownerReputationGitcoin} />
+          </span>
+        )}
       </div>
     </Link>
   )

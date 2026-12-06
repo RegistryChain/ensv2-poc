@@ -13,6 +13,7 @@ describe('toAgent', () => {
       image: 'https://example.com/a.png',
       description: '',
       ownerKyc: 'zkpassport',
+      ownerReputationGitcoin: '25.5',
     })
     expect(agent).toEqual({
       name: 'Minara AI',
@@ -23,12 +24,26 @@ describe('toAgent', () => {
       image: 'https://example.com/a.png',
       description: '',
       ownerKyc: 'zkpassport',
+      ownerReputationGitcoin: '25.5',
     })
   })
 
   it('takes ownerKyc only when it is zkpassport', () => {
     expect(toAgent({ ensName: 'a.universe.eth' })?.ownerKyc).toBe('')
     expect(toAgent({ ensName: 'a.universe.eth', ownerKyc: 'other' })?.ownerKyc).toBe('')
+  })
+
+  it('takes ownerReputationGitcoin only as a plain decimal', () => {
+    const score = (v: unknown) => toAgent({ ensName: 'a.universe.eth', ownerReputationGitcoin: v })?.ownerReputationGitcoin
+    expect([score('25.5'), score('0'), score(undefined), score('1e5'), score('25.555'), score(25.5), score('<b>')]).toEqual([
+      '25.5',
+      '0',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ])
   })
 
   it('drops records that are not agents and non-https images', () => {

@@ -2,9 +2,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { KycBadge } from '@/components/KycBadge'
+import { ScorePill } from '@/components/ScorePill'
 import { chainLabel } from '@/lib/chains'
-import { getAgent, getKycSettings } from '@/lib/agents'
+import { getAgent, getKycSettings, gitcoinScoreOn } from '@/lib/agents'
 import { universeName } from '@/lib/names'
+import { FetchScore } from './FetchScore'
 import { OwnerBadge } from './OwnerBadge'
 import { VerifyOwner } from './VerifyOwner'
 
@@ -12,7 +14,11 @@ export const dynamic = 'force-dynamic'
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
   const name = universeName(decodeURIComponent((await params).id))
-  const [agent, kyc] = await Promise.all([name ? getAgent(name).catch(() => null) : null, getKycSettings()])
+  const [agent, kyc, gitcoin] = await Promise.all([
+    name ? getAgent(name).catch(() => null) : null,
+    getKycSettings(),
+    gitcoinScoreOn(),
+  ])
   if (!agent) {
     notFound()
   }
@@ -29,9 +35,11 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       </p>
       <h1>{agent.name}</h1>
       <p className="lede">
-        <code>{agent.universeName}</code> <OwnerBadge owner={agent.owner} /> <KycBadge ownerKyc={agent.ownerKyc} />
+        <code>{agent.universeName}</code> <OwnerBadge owner={agent.owner} /> <KycBadge ownerKyc={agent.ownerKyc} />{' '}
+        <ScorePill score={agent.ownerReputationGitcoin} />
       </p>
       {!agent.ownerKyc && kyc && <VerifyOwner owner={agent.owner} settings={kyc} />}
+      {!agent.ownerReputationGitcoin && gitcoin && <FetchScore owner={agent.owner} />}
       {agent.description && <p>{agent.description}</p>}
       <dl className="record">
         {rows

@@ -8,7 +8,7 @@ describe("record codec", () => {
   it("entity.schema.json is the pinned copy", () => {
     const file = readFileSync(new URL("../src/record/entity.schema.json", import.meta.url));
     expect(createHash("sha256").update(file).digest("hex")).toBe(
-      "007556fb987413baec38a88ab7d2d2d8cb86ec9461c51ea6e69106824d023d29",
+      "62284f5dd0465ebeb599680d1b2a77e493deb6568b89cfb41f5d2e80489efe81",
     );
   });
 

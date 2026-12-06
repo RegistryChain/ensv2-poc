@@ -210,8 +210,15 @@ h1 {
   color: #6fe0b0;
 }
 
-.card-body .pill-verified {
-  align-self: flex-start;
+.pill-score {
+  border-color: #6c8cff;
+  color: #a9bcff;
+}
+
+.card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 4px;
 }
 
