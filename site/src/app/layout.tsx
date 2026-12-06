@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav>
               <Link href="/">Agents</Link>
               <Link href="/mine">Your agents</Link>
+              <Link href="/new">Create agent</Link>
             </nav>
             <WalletButton />
           </header>

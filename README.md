@@ -5,6 +5,8 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
 - **Resolve it anywhere ENS works.** `minara-ai-6888.universe.eth` returns the agent's wallet, name, avatar and
   endpoints through any ENS client with CCIP-Read (viem, ethers, the ENS app).
 - **Find your agents.** The site lists the agents, and after a wallet login it shows the ones that wallet owns.
+- **Create one.** `/new` registers a new ERC-8004 agent on Ethereum from your wallet; once indexed it answers as
+  `<name>-<agentId>.universe.eth`.
 - **How it works:** one ENSIP-10 wildcard resolver on `universe.eth` sends every lookup to a signed CCIP-Read
   gateway, which answers from an index of ERC-8004 agents. No agent has to register anything first.
 
@@ -12,7 +14,7 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
 |---|---|
 | `contracts/` | `EntityResolver.sol`, the ENSIP-10 + EIP-3668 offchain resolver, and `UniverseRegistrar.sol`, the claim registrar, with Foundry tests |
 | `gateway/` | CCIP-Read gateway: resolves `<agent>.universe.eth`, and lists agents at `/agents` |
-| `site/` | Agent directory with search, wallet login (browser wallets, Coinbase Smart Wallet, WalletConnect) and "your agents" |
+| `site/` | Agent directory with search, wallet login (browser wallets, Coinbase Smart Wallet, WalletConnect), "your agents" and create an agent |
 | `scripts/` | Deploy helpers and end-to-end checks through the Universal Resolver |
 | `docs/` | `architecture.md`: flow, contract-gateway agreement, deployments. `registrar.md`: claiming a name |
 
