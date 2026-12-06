@@ -101,8 +101,8 @@ Gas: the deploy used 9,262,249 gas (`eth_estimateGas` before the send: 9,336,926
 |---|---|---|---|---|---|
 | 1 deploy | `0xe09bc02ba8ea64de9e69742bba9b6d773d4fe580a354a285e2346ef77f948d7d` | 12,280,916 (2026-12-06 07:24 UTC) | [tx](https://sepolia.etherscan.io/tx/0xe09bc02ba8ea64de9e69742bba9b6d773d4fe580a354a285e2346ef77f948d7d) | Kutaibah, `0x848c…F5fE` (nonce 106), `forge script --broadcast --browser` | request: EID-799 comment `01a24a01`; sent by Kutaibah after a dry run, on EID-802 |
 | 2a grantRoles | `0x4254f1364bc8139f0209964e0182b8201abf1beb52c7362bba044e5718a69329` | 12,280,939 (2026-12-06 07:28 UTC) | [tx](https://sepolia.etherscan.io/tx/0x4254f1364bc8139f0209964e0182b8201abf1beb52c7362bba044e5718a69329) | Kutaibah, `0x848c…F5fE`, `cast send --browser` | request: EID-799 comment (2a); sent by Kutaibah, on EID-802 |
-| 2b setResolver | | | | | |
-| 3 verify | n/a | | | | n/a |
+| 2b setResolver | `0xb1a37b99ca18386de0edd83f528642b8906e35b117424d10901954b6d6dac118` | 12,280,954 (2026-12-06 07:32 UTC) | [tx](https://sepolia.etherscan.io/tx/0xb1a37b99ca18386de0edd83f528642b8906e35b117424d10901954b6d6dac118) | RC Safe, executed by owner `0x848c…F5fE` (`execTransaction`, Safe nonce 24, `cast send --browser`) | request: EID-799 comment (2b); sent by Kutaibah, on EID-802 |
+| 3 verify | n/a | read at 12,280,957 | [evidence](evidence/eid-802-step3-2026-12-06.txt) | Ops (read-only) | n/a |
 
 ### Step 2a effects (read on chain after block 12,280,939)
 
@@ -114,3 +114,13 @@ Gas: the deploy used 9,262,249 gas (`eth_estimateGas` before the send: 9,336,926
   (`getResource(uni)` = `…816832`), so roles and records stay. The current token id is
   `100493142143098454984252949605610911841689741843035684210355749191871293816833` (`0xde2d…9c00000001`). Calls that take `anyId` (setResolver, rollback) keep using the labelhash and are unaffected;
   `ResolverUpdated` in step 2b will carry the new token id.
+
+### Step 2b and 3 results
+
+- 2b receipt: `ResolverUpdated(tokenId 0xde2d…9c00000001, resolver 0xE035…45Ef, sender Safe)` and Safe `ExecutionSuccess`.
+- `ETHRegistry.getResolver("uni")` = `0xE035728dFe816922826030E3D56868977A0A45Ef`.
+- `UR.findResolver(0x03756e690365746800)` = (`0xE035…45Ef`, node `0xc44f133e6a0785c89ed8a1c8652b9f02221b6590bc0f1453f4e54bdd79e54439`, offset `0`).
+- UR V2 with CCIP-Read: `uni.eth` addr `0x1a9C8182C09F50C8318d769245beA52c32BE35BC`, `text(name)` `Uniswap`;
+  `948-kutaibah.uni.eth` addr `0x6aC53321FC7a8f08248ada8ff7C63F4412648D52`, `text(name)` `948 kutaibah Venture`;
+  V1 `new-test-venture.testnet.entity.id` unchanged (addr `0x848c…F5fE`, `text(name)` `new-test Venture`).
+- Rollback, if ever needed: `pnpm --filter @ensv2-poc/scripts tx rollback` (Safe `setResolver(labelhash("uni"), 0x1cFD5DB82D10B7aF307D04F45543D8F60503b57c)`).
