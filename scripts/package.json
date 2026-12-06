@@ -2,11 +2,10 @@
   "name": "@ensv2-poc/scripts",
   "private": true,
   "version": "0.1.0",
-  "description": "Deploy, verify and end-to-end scripts for the ENSv2 PoC (EID-801, EID-802, EID-803)",
+  "description": "Deploy, verify and end-to-end scripts for the universe.eth resolver",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "v1-check": "tsx src/v1-check.ts",
     "tx": "tsx src/tx.ts",
     "verify-registry": "tsx src/verify-registry.ts",
     "e2e": "tsx src/e2e.ts",

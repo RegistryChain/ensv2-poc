@@ -32,7 +32,7 @@ export function makeApp(deps: AppDeps) {
 
   app.get("/health", (c) => c.json({ ok: true, signer, name: `${deps.map.label}.eth` }));
 
-  // Agents list for the universe.eth site (EID-805): the agents the gateway resolves, public fields only.
+  // Agents list for the universe.eth site: the agents the gateway resolves, public fields only.
   const chainIds = deps.map.chainIds?.length ? deps.map.chainIds : [1];
   const PAGE_SIZE = 24;
   const summaries = (docs: EntityDocument[]) =>

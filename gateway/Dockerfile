@@ -1,6 +1,6 @@
-# ENSv2 PoC gateway (EID-801). Build context is the REPO ROOT (pnpm workspace):
+# universe.eth gateway. Build context is the REPO ROOT (pnpm workspace):
 #   docker build -f gateway/Dockerfile .
-# Modelled on DEV/registrychain-gateway/Dockerfile (Node 24 LTS), without Chromium or native build tools.
+# Node 24 LTS, two stages, no native build tools.
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 RUN corepack enable

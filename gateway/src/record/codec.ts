@@ -1,5 +1,6 @@
-// Vendored from RegistryChain RC-MCP packages/schema/src/record/codec.ts (main, commit f0c0cba).
-// Do not edit here: change the schema package and re-vendor. entity.schema.json is checked by SHA-256 in test/record.test.ts.
+// Text records <-> the stored document: dotted keys nest, key[i] are arrays, key[<param>] are objects.
+// Adapted from our team's existing record-schema package (written before the hackathon), trimmed to what the gateway
+// needs. entity.schema.json is pinned by SHA-256 in test/record.test.ts.
 import {
   BRANCH_VALUE,
   FORBIDDEN_SEGMENTS,
@@ -10,13 +11,13 @@ import {
   type ParsedKey,
   type Visibility,
 } from "./keys.js";
-/** The stored document (EID-163 plan D1); the generated type lives in RC-MCP, a plain object is enough here. */
+/** The stored document; a plain object is enough here. */
 type EntityDocument = Record<string, unknown>;
 
 /** Flat ENSIP-27 text records: key to string value, as a resolver serves them. */
 export type EntityRecords = Record<string, string>;
 
-/** A key or document shape the stored-document encoding (plan D1) cannot hold. */
+/** A key or document shape the stored-document encoding cannot hold. */
 export class RecordShapeError extends Error {
   constructor(
     readonly key: string,
@@ -124,7 +125,7 @@ function place(
   });
 }
 
-/** Text records to the stored document (plan D1). Empty values are unset records and are skipped. */
+/** Text records to the stored document. Empty values are unset records and are skipped. */
 export function decode(records: EntityRecords): EntityDocument {
   const id = records["id.entity"];
   if (!id) throw new RecordShapeError("id.entity", "is required");

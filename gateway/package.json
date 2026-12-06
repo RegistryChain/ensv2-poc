@@ -2,7 +2,7 @@
   "name": "@ensv2-poc/gateway",
   "private": true,
   "version": "0.1.0",
-  "description": "ENSv2 CCIP-Read gateway on the Entity.ID record store (EID-801)",
+  "description": "CCIP-Read gateway for universe.eth: resolves <agent>.universe.eth and lists agents",
   "type": "module",
   "main": "dist/src/index.js",
   "scripts": {

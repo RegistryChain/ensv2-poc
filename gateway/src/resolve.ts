@@ -29,7 +29,7 @@ export class BadRequest extends Error {}
 
 const ETH_COIN_TYPE = 60n;
 
-/** Text keys whose value is an Entity.ID name (KB engineering/entity-record-keys.md), served through `presentName`. */
+/** Text keys whose value is a record name, served through `presentName` as a `<label>.eth` name. */
 const NAME_KEYS = new Set(["id.entity", "member-entity-id[i]", "relationship-end-node-id[i]"]);
 
 function servedText(doc: EntityDocument, key: string, map: NameMap): string {
@@ -127,7 +127,7 @@ export async function answer(request: Hex, store: EntityStore, map: NameMap): Pr
     else {
       const ids = recordIdsFor(name, map);
       doc = ids.length ? await store.getFirst(ids) : null;
-      // Agents on another chain resolve empty, as if they were not in the store (mainnet only for now, EID-805).
+      // Agents on another chain resolve empty, as if they were not in the store (mainnet only for now).
       if (doc && !onChains(doc, map.chainIds)) doc = null;
     }
     return { name, result: answerProfile(inner, doc, map) };

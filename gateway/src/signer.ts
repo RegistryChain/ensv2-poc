@@ -4,8 +4,7 @@ import { privateKeyToAccount, sign } from "viem/accounts";
 /**
  * ENS reference digest (ensdomains/offchain-resolver SignatureVerifier.makeSignatureHash):
  * keccak256(abi.encodePacked(hex"1900", target, uint64 expires, keccak256(request), keccak256(result))).
- * Signed RAW: no EIP-191 personal_sign wrap and no chain id. The V1 gateway signs the same digest with
- * personal_sign; EntityResolver would reject that (EID-799 GATE 2 decision).
+ * Signed RAW: no EIP-191 personal_sign wrap and no chain id, as EntityResolver (the ENS reference verifier) expects.
  */
 export function makeSignatureHash(target: Address, expires: bigint, request: Hex, result: Hex): Hex {
   return keccak256(

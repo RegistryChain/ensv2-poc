@@ -1,6 +1,6 @@
 # site
 
-Agents on `universe.eth` (EID-805): ERC-8004 agents on Ethereum mainnet, each with its name `<agent>.universe.eth`, and a wallet login that shows the agents that wallet owns.
+Agents on `universe.eth`: ERC-8004 agents on Ethereum mainnet, each with its name `<agent>.universe.eth`, and a wallet login that shows the agents that wallet owns.
 
 **Data: the universe.eth gateway.** This site has no database. It was written new for the hackathon and reads agents from the gateway in `../gateway`, the same service that resolves `<agent>.universe.eth`: `GET /agents?q=&owner=&page=` and `GET /agents/<name>`. Both list only what the gateway resolves, so mainnet agents only for now (`ENTITY_CHAIN_IDS=1`). Set `AGENTS_API_URL` to point it at another gateway; the default is the deployed one.
 

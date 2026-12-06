@@ -1,5 +1,5 @@
 {
-  "id.entity": "uniswap.dao.entity.id",
+  "id.entity": "uniswap.dao.registry.test",
   "class": "Org",
   "name": "Uniswap",
   "avatar": "ipfs://QmdNntEZMnen3QE9GfHG4heeqMJkFjxQ9BDof4m8xzV6UT",

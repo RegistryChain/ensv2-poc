@@ -1,7 +1,7 @@
 {
   "name": "ensv2-poc",
   "private": true,
-  "description": "ENSv2 offchain resolver proof of concept for Entity.ID (EID-799)",
+  "description": "universe.eth: every ERC-8004 agent gets an ENS name, on ENSv2",
   "packageManager": "pnpm@11.2.2",
   "engines": {
     "node": ">=22"

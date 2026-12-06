@@ -5,7 +5,7 @@ import type { EntityDocument } from "../src/store.js";
 const fixture = (file: string) =>
   JSON.parse(readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8")) as Record<string, string>;
 
-/** Stored documents (EID-163 plan D1) built from RC-MCP example records with the vendored codec. */
+/** Stored documents built from example records with the record codec. */
 export function fixtureDocs(): EntityDocument[] {
   const dao = decode(fixture("14-dao-uniswap.json")) as EntityDocument;
   dao.addr = { "60": "0x1a9c8182c09f50c8318d769245bea52c32be35bc" };
@@ -13,20 +13,20 @@ export function fixtureDocs(): EntityDocument[] {
   dao._node = "0x0000000000000000000000000000000000000000000000000000000000000000";
   const agent = decode(fixture("03-agent-entity.json")) as EntityDocument;
   agent.addr = { "60": "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe", "2147492101": "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" };
-  // Links to other records by Entity.ID name, under the served suffix, the root record and another suffix (EID-804).
+  // Links to other records by record name, under the served suffix, the root record and another suffix.
   const linked = decode({
-    "id.entity": "linked-ops.ai.entity.id",
+    "id.entity": "linked-ops.ai.registry.test",
     name: "Linked Ops",
-    url: "https://linked-ops.ai.entity.id",
-    "member-entity-id[0]": "acme-ops.ai.entity.id",
-    "member-entity-id[1]": "acme-robotics.public.entity.id",
-    "relationship-end-node-id[0]": "uniswap.dao.entity.id",
-    "relationship-end-node-id[1]": "acme-robotics.us-de.entity.id",
+    url: "https://linked-ops.ai.registry.test",
+    "member-entity-id[0]": "acme-ops.ai.registry.test",
+    "member-entity-id[1]": "acme-robotics.public.registry.test",
+    "relationship-end-node-id[0]": "uniswap.dao.registry.test",
+    "relationship-end-node-id[1]": "acme-robotics.us-de.registry.test",
   }) as EntityDocument;
-  // A company under public.entity.id, and one that shares the agent's slug (the agent must win).
-  const company = decode({ "id.entity": "acme-robotics.public.entity.id", name: "Acme Robotics" }) as EntityDocument;
-  const twin = decode({ "id.entity": "acme-ops.public.entity.id", name: "Acme Ops Company" }) as EntityDocument;
+  // A company under public.registry.test, and one that shares the agent's slug (the agent must win).
+  const company = decode({ "id.entity": "acme-robotics.public.registry.test", name: "Acme Robotics" }) as EntityDocument;
+  const twin = decode({ "id.entity": "acme-ops.public.registry.test", name: "Acme Ops Company" }) as EntityDocument;
   return [dao, agent, linked, company, twin];
 }
 
-export const MAP = { label: "uni", rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id", "public.entity.id", "dao.entity.id"] };
+export const MAP = { label: "uni", rootRecord: "uniswap.dao.registry.test", nameSuffixes: ["ai.registry.test", "public.registry.test", "dao.registry.test"] };

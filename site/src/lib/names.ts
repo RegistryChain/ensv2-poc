@@ -1,4 +1,4 @@
-/** The parent every agent name lives under (Kutaibah, EID-805: `<slug>.universe.eth`). */
+/** The parent every agent name lives under: `<slug>.universe.eth`. */
 export const UNIVERSE_PARENT = 'universe.eth'
 
 /** `acme.universe.eth` (or a bare `acme`) as the agent's name, `acme.universe.eth`; null for anything else. */

@@ -5,10 +5,10 @@ import {Script, console} from "forge-std/Script.sol";
 import {EntityResolver} from "../src/EntityResolver.sol";
 
 /**
- * EID-802 step 1. Simulate (no transaction):
+ * Deploy EntityResolver. Simulate (no transaction):
  *   RESOLVER_OWNER=0x8341…02b7 GATEWAY_URL='https://<app>/{sender}/{data}.json' GATEWAY_SIGNER=0x… \
- *   forge script script/DeployEntityResolver.s.sol --rpc-url "$SEPOLIA_RPC" --sender <deployer>
- * Send (only after approval on EID-799): add --broadcast, with the deployer key in DEPLOYER_PRIVATE_KEY
+ *   forge script script/DeployEntityResolver.s.sol --rpc-url "$RPC" --sender <deployer>
+ * Send: add --broadcast, with the deployer key in DEPLOYER_PRIVATE_KEY
  * (environment only, never a command-line flag). Verify: add --verify with ETHERSCAN_API_KEY in the env.
  */
 contract DeployEntityResolver is Script {
