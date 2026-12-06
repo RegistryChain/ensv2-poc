@@ -47,7 +47,7 @@ const ANVIL_PORT = 8547;
 const GATEWAY_PORT = 8788;
 const FORK = `http://127.0.0.1:${ANVIL_PORT}`;
 const LABEL = "uni";
-const map = { label: LABEL, rootRecord: "uniswap.dao.entity.id", nameSuffix: "ai.entity.id" };
+const map = { label: LABEL, rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id"] };
 const ANVIL_KEY_0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80" as Hex; // Anvil default, local only
 
 const anvil = spawn("anvil", ["--fork-url", rpcUrl(), "--port", String(ANVIL_PORT), "--silent"], { stdio: "inherit" });
@@ -114,11 +114,11 @@ const expect: Expect = {
   subname: "acme-ops.uni.eth",
   records: {
     "uni.eth": {
-      text: { name: "Uniswap", url: "https://uniswapfoundation.org", "com.twitter": "uniswapfnd" },
+      text: { name: "Uniswap", url: "https://uniswapfoundation.org", "com.twitter": "uniswapfnd", "id.entity": "uni.eth" },
       addr: (docs[0]!.addr as Record<string, string>)["60"],
       contenthash: docs[0]!.contenthash as string,
     },
-    "acme-ops.uni.eth": { text: { name: "Acme Ops", "agent-endpoint[mcp]": "https://mcp.acme.example/" }, addr: "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" },
+    "acme-ops.uni.eth": { text: { name: "Acme Ops", "agent-endpoint[mcp]": "https://mcp.acme.example/", "id.entity": "acme-ops.uni.eth" }, addr: "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" },
   },
 };
 const ok = report(await runE2E({ rpc: FORK, resolver, expect }));

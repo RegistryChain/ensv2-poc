@@ -10,8 +10,8 @@ export interface Config {
   label: string;
   /** Record `_id` served for `<label>.eth` itself. */
   rootRecord: string;
-  /** `<slug>.<label>.eth` is served from the record `<slug>.<suffix>`. */
-  nameSuffix: string;
+  /** `<slug>.<label>.eth` is served from the first record `<slug>.<suffix>` that exists, suffixes in this order. */
+  nameSuffixes: string[];
   ttlSeconds: number;
   port: number;
 }
@@ -22,9 +22,13 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
+/** Short names over ERC-8004 agents only for now (Kutaibah, EID-804, 2026-12-06); add suffixes to the list to serve more. */
+export const DEFAULT_NAME_SUFFIXES = "ai.entity.id";
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const privateKey = required(env, "GATEWAY_V2_PRIVATE_KEY");
   if (!/^0x[0-9a-fA-F]{64}$/.test(privateKey)) throw new Error("GATEWAY_V2_PRIVATE_KEY must be a 0x-prefixed 32-byte hex key");
+  if (env.ENTITY_NAME_SUFFIX) console.warn("ENTITY_NAME_SUFFIX is no longer read; use ENTITY_NAME_SUFFIXES (comma list)");
   const ttlSeconds = Number(env.SIGNATURE_TTL_SECONDS ?? 3600);
   if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) throw new Error("SIGNATURE_TTL_SECONDS must be a positive integer");
   return {
@@ -34,7 +38,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     storeCollection: env.ENTITY_STORE_COLLECTION?.trim() || "entities",
     label: required(env, "POC_LABEL").toLowerCase(),
     rootRecord: required(env, "POC_ROOT_RECORD").toLowerCase(),
-    nameSuffix: (env.ENTITY_NAME_SUFFIX?.trim() || "public.entity.id").toLowerCase(),
+    nameSuffixes: (env.ENTITY_NAME_SUFFIXES?.trim() || DEFAULT_NAME_SUFFIXES)
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
     ttlSeconds,
     port: Number(env.PORT ?? 8080),
   };

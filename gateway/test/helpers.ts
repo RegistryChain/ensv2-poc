@@ -13,7 +13,20 @@ export function fixtureDocs(): EntityDocument[] {
   dao._node = "0x0000000000000000000000000000000000000000000000000000000000000000";
   const agent = decode(fixture("03-agent-entity.json")) as EntityDocument;
   agent.addr = { "60": "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe", "2147492101": "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" };
-  return [dao, agent];
+  // Links to other records by Entity.ID name, under the served suffix, the root record and another suffix (EID-804).
+  const linked = decode({
+    "id.entity": "linked-ops.ai.entity.id",
+    name: "Linked Ops",
+    url: "https://linked-ops.ai.entity.id",
+    "member-entity-id[0]": "acme-ops.ai.entity.id",
+    "member-entity-id[1]": "acme-robotics.public.entity.id",
+    "relationship-end-node-id[0]": "uniswap.dao.entity.id",
+    "relationship-end-node-id[1]": "acme-robotics.us-de.entity.id",
+  }) as EntityDocument;
+  // A company under public.entity.id, and one that shares the agent's slug (the agent must win).
+  const company = decode({ "id.entity": "acme-robotics.public.entity.id", name: "Acme Robotics" }) as EntityDocument;
+  const twin = decode({ "id.entity": "acme-ops.public.entity.id", name: "Acme Ops Company" }) as EntityDocument;
+  return [dao, agent, linked, company, twin];
 }
 
-export const MAP = { label: "uni", rootRecord: "uniswap.dao.entity.id", nameSuffix: "ai.entity.id" };
+export const MAP = { label: "uni", rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id", "public.entity.id", "dao.entity.id"] };

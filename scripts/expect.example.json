@@ -3,11 +3,11 @@
   "subname": "<slug>.uni.eth",
   "records": {
     "uni.eth": {
-      "text": { "name": "<text(name) of POC_ROOT_RECORD>", "url": "<…>" },
+      "text": { "name": "<text(name) of POC_ROOT_RECORD>", "url": "<…>", "id.entity": "uni.eth" },
       "addr": "<addr[\"60\"] of POC_ROOT_RECORD, if set>"
     },
     "<slug>.uni.eth": {
-      "text": { "name": "<text(name) of <slug>.public.entity.id>" }
+      "text": { "name": "<text(name) of <slug>.ai.entity.id>", "id.entity": "<slug>.uni.eth" }
     }
   }
 }

@@ -5,6 +5,8 @@ export type EntityDocument = Record<string, unknown> & { _id: string };
 /** Read-only view of the refactored entity store (database `EntityId`, collection `entities`). */
 export interface EntityStore {
   get(id: string): Promise<EntityDocument | null>;
+  /** The first of `ids` (in that order) that exists, in one round trip. */
+  getFirst(ids: readonly string[]): Promise<EntityDocument | null>;
 }
 
 export class MongoEntityStore implements EntityStore {
@@ -28,6 +30,15 @@ export class MongoEntityStore implements EntityStore {
     return this.collection.findOne({ _id: id });
   }
 
+  async getFirst(ids: readonly string[]): Promise<EntityDocument | null> {
+    const found = await this.collection.find({ _id: { $in: [...ids] } }).toArray();
+    for (const id of ids) {
+      const doc = found.find((d) => d._id === id);
+      if (doc) return doc;
+    }
+    return null;
+  }
+
   close(): Promise<void> {
     return this.client.close();
   }
@@ -43,5 +54,10 @@ export class MemoryEntityStore implements EntityStore {
 
   async get(id: string): Promise<EntityDocument | null> {
     return this.docs.get(id) ?? null;
+  }
+
+  async getFirst(ids: readonly string[]): Promise<EntityDocument | null> {
+    for (const id of ids) if (this.docs.has(id)) return this.docs.get(id)!;
+    return null;
   }
 }
