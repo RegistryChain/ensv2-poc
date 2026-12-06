@@ -24,7 +24,7 @@ import {
  *   USDC              0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48  Circle USDC
  *   IDENTITY_REGISTRY 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432  ERC-8004 Identity Registry
  *   DEFAULT_RESOLVER  0x2909C90C5B734AD9E0b71a321B6C1912172850a8  EntityResolver
- *   PRICE_PER_YEAR    8000000                                       8 USDC
+ *   PRICE_PER_YEAR    100000                                        0.10 USDC (hackathon; 8 USDC is 8000000)
  */
 contract DeployUniverseRegistrar is Script {
     function run() external returns (UniverseRegistrar registrar) {
@@ -33,7 +33,7 @@ contract DeployUniverseRegistrar is Script {
         address usdc = vm.envOr("USDC", 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48);
         address identity = vm.envOr("IDENTITY_REGISTRY", 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432);
         address resolver = vm.envOr("DEFAULT_RESOLVER", 0x2909C90C5B734AD9E0b71a321B6C1912172850a8);
-        uint256 pricePerYear = vm.envOr("PRICE_PER_YEAR", uint256(8_000_000));
+        uint256 pricePerYear = vm.envOr("PRICE_PER_YEAR", uint256(100_000));
         address subregistry = vm.envAddress("UNIVERSE_SUBREGISTRY");
         address[] memory signers = new address[](1);
         signers[0] = vm.envAddress("ATTESTATION_SIGNER");

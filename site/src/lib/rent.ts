@@ -12,9 +12,23 @@ export const REGISTRAR: Address | null = isAddress(configured) ? configured : nu
 
 export const USDC: Address = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'
 
-const YEAR = 365 * 24 * 60 * 60
 export const GRACE = 28 * 24 * 60 * 60
-export const TERMS = [1, 2, 5].map((years) => ({ years, seconds: years * YEAR }))
+const MIN_TERM = 28 * 24 * 60 * 60
+/** Left between the price read and the claim landing, so the term still ends before universe.eth does. */
+const MARGIN = 60 * 60
+
+/**
+ * universe.eth is not renewed for the hackathon (Kutaibah, EID-806, 2026-12-06) and lapses on 2027-07-04, so a
+ * name rented under it is sold only until then: the whole remaining period (the default), or the 28-day minimum.
+ */
+export type Term = 'whole' | 'min'
+
+/** Seconds to rent for, ending before `parentExpiry`; null when less than 28 days remain. */
+export function termSeconds(term: Term, parentExpiry: bigint, now: number): number | null {
+  const whole = Number(parentExpiry) - now - MARGIN
+  if (whole < MIN_TERM) return null
+  return term === 'whole' ? whole : MIN_TERM
+}
 
 const attestationType = {
   type: 'tuple',
@@ -56,6 +70,13 @@ export const registrarAbi = [
 export const subregistryAbi = [
   {
     type: 'function',
+    name: 'getParent',
+    stateMutability: 'view',
+    inputs: [],
+    outputs: [{ name: 'parent', type: 'address' }, { name: 'label', type: 'string' }],
+  },
+  {
+    type: 'function',
     name: 'getExpiry',
     stateMutability: 'view',
     inputs: [{ name: 'anyId', type: 'uint256' }],
@@ -80,8 +101,9 @@ export function availability(expiry: bigint, lastHolder: string, claimer: string
   return 'free'
 }
 
-/** USDC units (6 decimals) as `8` or `16.5`. */
-export const usdc = (units: bigint) => (Number(units) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })
+/** USDC units (6 decimals) as `8`, `16.5`, or `0.0575` below one USDC so a price in cents never shows as `0`. */
+export const usdc = (units: bigint) =>
+  (Number(units) / 1e6).toLocaleString('en-US', { maximumFractionDigits: units < 1_000_000n ? 4 : 2 })
 
 export type Attestation = {
   agentId: string
