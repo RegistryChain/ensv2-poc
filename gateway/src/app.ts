@@ -91,7 +91,8 @@ export function makeApp(deps: AppDeps) {
       const doc = ids.length ? await deps.store.getFirst(ids) : null;
       const [agent] = doc && onChains(doc, chainIds) ? await summaries([doc]) : [];
       if (!agent) return c.json({ message: "no such agent" }, 404);
-      c.header("Cache-Control", "public, max-age=60");
+      // Not cached: the agent page must show a badge or score the owner just added, to every visitor.
+      c.header("Cache-Control", "no-store");
       return c.json(agent);
     } catch (e) {
       return fail(c, e);

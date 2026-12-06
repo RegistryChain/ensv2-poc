@@ -65,8 +65,10 @@ export function listUrl(opts: { q?: string; page?: number; owner?: string }): st
   return url.toString()
 }
 
-async function getJson(url: string): Promise<null | Record<string, unknown>> {
-  const res = await fetch(url, { next: { revalidate: 60 }, signal: AbortSignal.timeout(20_000) })
+/** `fresh` skips the 60 s cache: the agent page shows what the owner just added. */
+async function getJson(url: string, fresh = false): Promise<null | Record<string, unknown>> {
+  const cache: RequestInit = fresh ? { cache: 'no-store' } : { next: { revalidate: 60 } }
+  const res = await fetch(url, { ...cache, signal: AbortSignal.timeout(20_000) })
   if (res.status === 404) {
     return null
   }
@@ -96,7 +98,7 @@ export function agentsOwnedBy(wallet: string, page = 0): Promise<AgentPage> {
 
 /** One agent by its `<slug>.universe.eth` name; null when the gateway does not serve it (not an agent, or not on mainnet). */
 export async function getAgent(name: string): Promise<Agent | null> {
-  const body = await getJson(`${API}/agents/${encodeURIComponent(name)}`)
+  const body = await getJson(`${API}/agents/${encodeURIComponent(name)}`, true)
   return body ? toAgent(body) : null
 }
 

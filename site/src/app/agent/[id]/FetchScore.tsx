@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { ScorePill } from '@/components/ScorePill'
@@ -11,6 +12,7 @@ import { useWallet } from '@/wallet'
  */
 export function FetchScore({ owner }: { owner: string }) {
   const { address } = useWallet()
+  const router = useRouter()
   const [score, setScore] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<null | string>(null)
@@ -35,6 +37,8 @@ export function FetchScore({ owner }: { owner: string }) {
       return
     }
     setScore(body.ownerReputationGitcoin)
+    // Re-render the page from the gateway, so the score sits with the other badges as every visitor sees it.
+    router.refresh()
   }
   return (
     <div className="verify-owner">
