@@ -35,6 +35,8 @@ export interface AgentSummary {
   description: string;
   /** `zkpassport` when the owner wallet passed zkPassport (the `owner-kyc` text record), else `""`. */
   ownerKyc: "zkpassport" | "";
+  /** The owner's Human Passport score when fresh (the `owner-reputation-gitcoin` text record), else `""`. */
+  ownerReputationGitcoin: string;
 }
 
 export function agentSummary(doc: EntityDocument, map: NameMap): AgentSummary | null {
@@ -52,5 +54,6 @@ export function agentSummary(doc: EntityDocument, map: NameMap): AgentSummary | 
     image: avatar.startsWith("https://") ? avatar : "",
     description: text(doc, "description").slice(0, 280),
     ownerKyc: "",
+    ownerReputationGitcoin: "",
   };
 }

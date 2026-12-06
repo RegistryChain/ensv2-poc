@@ -45,10 +45,12 @@ ERC-7996 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The 
 | Route | Answer |
 |---|---|
 | `GET /{sender}/{data}.json`, `POST /` | EIP-3668: `{ "data": abi.encode(result, expires, sig) }` |
-| `GET /agents?q=&owner=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`, `ownerKyc` (`zkpassport` or `""`, one reputation lookup per page). `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet. The list uses the `agent_key` index. |
+| `GET /agents?q=&owner=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`, `ownerKyc` (`zkpassport` or `""`), `ownerReputationGitcoin` (the owner's fresh Human Passport score or `""`); one lookup each per page. `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet. The list uses the `agent_key` index. |
 | `GET /agents/<slug>.universe.eth` | One agent, or 404 when the name doesn't resolve |
 | `GET /kyc/zkpassport` | The zkPassport settings the site's verify button uses: `{ domain, scope, devMode, uniqueIdentifierType }`; 503 when verification is off |
 | `POST /kyc/zkpassport` | Body `{ wallet, proofs, queryResult }` from the zkPassport button. 403 unless the proof's bound `user_address` is `wallet`, `verify()` passes against the query rebuilt here, and a unique identifier came back; then the wallet's row is upserted. 503 when verification is off |
+| `GET /reputation/gitcoin` | `{ provider: "human-passport", maxAgeDays }`; 503 when the score fetch is off |
+| `POST /reputation/gitcoin` | Body `{ wallet }`. 403 unless the wallet owns an agent the gateway serves. Fetches the wallet's Human Passport score and upserts `gitcoin` in its row; a score fetched today is answered from the store without calling the API. 502 when Human Passport fails or gives no score (nothing stored). 503 when the fetch is off |
 | `GET /health` | `{ ok, signer, name }` |
 
 ## Contract-gateway agreement
@@ -79,6 +81,7 @@ ERC-7996 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The 
 | `addr(node, coinType)` | `addr["<coinType>"]` (hex) | `0x` when absent |
 | `contenthash(node)` | `contenthash` (hex) | `0x` when absent |
 | `text(node, "owner-kyc")` | not in the agent record: the `agent-reputation` row of the record's `owner` | `zkpassport` when `zkpassport.verified` is true, else `""`. Overlaid on a copy of the record when asked for; a value stored in the agent index is ignored, and the index is never written. A reputation store that fails answers `""` |
+| `text(node, "owner-reputation-gitcoin")` | not in the agent record: `gitcoin` in the `agent-reputation` row of the record's `owner` | the score as a plain decimal (at most 2 decimals) when `fetchedAt` is no older than `REPUTATION_MAX_AGE_DAYS`, else `""`. Same overlay rules as `owner-kyc` |
 
 ## Owner KYC label (zkPassport)
 
@@ -103,6 +106,28 @@ agent shows "Owner verified · zkPassport" (site) and `owner-kyc = zkpassport` (
 - **Follow-up:** on-chain verification (zkPassport's Solidity verifier, `mode: "compressed-evm"` proofs) would make
   the label an on-chain attestation instead of the gateway's word.
 
+## Owner Gitcoin score (Human Passport)
+
+The agent shows its owner wallet's [Human Passport](https://passport.human.tech) (formerly Gitcoin Passport) score:
+"Human Passport · 25.5" on the site and `owner-reputation-gitcoin = 25.5` as an ENS text record. Shown only, never
+used to gate anything.
+
+- **Source:** Human Passport Stamps API v2, `GET https://api.passport.xyz/v2/stamps/{scorer_id}/score/{address}` with
+  `X-API-KEY` (`gateway/src/gitcoin.ts`). Only `score` is read; the stamps are dropped.
+- **Fetch:** `POST /reputation/gitcoin { wallet }`, from the "Show my Human Passport score" button the logged-in
+  owner sees on the agent page (site `/api/reputation`). Only wallets that own a served agent, at most one API call
+  per wallet per day.
+- **Storage:** the same `agent-reputation` row, next to the zkPassport status, through the same write connection:
+
+  ```json
+  { "_id": "0x<lowercase wallet>", "gitcoin": { "score": 25.5, "fetchedAt": "YYYY-MM-DD" } }
+  ```
+
+  Nothing else: no stamps, no address beyond the row's `_id`. Each source `$set`s its own sub-document, so one never
+  overwrites the other.
+- **Freshness:** a score older than `REPUTATION_MAX_AGE_DAYS` (30) is served as `""` until the owner fetches again.
+- **Follow-up:** publishing the score on chain (Human Passport's onchain stamps) instead of the gateway's word.
+
 ## Environment (names only; values live in the DigitalOcean app)
 
 `GATEWAY_V2_PRIVATE_KEY`, `ENTITY_STORE_URL` (read-only user), `ENTITY_STORE_DB`, `ENTITY_STORE_COLLECTION`
@@ -110,7 +135,8 @@ agent shows "Owner verified · zkPassport" (site) and `owner-kyc = zkpassport` (
 `ENTITY_CHAIN_IDS` (`1`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080), `REPUTATION_STORE_URL` (readWrite on the
 reputation collection only; unset = read through `ENTITY_STORE_URL`), `REPUTATION_COLLECTION` (`agent-reputation`),
 `ZKPASSPORT_DOMAIN` (the site's domain; unset = verification off), `ZKPASSPORT_SCOPE` (`universe.eth`),
-`ZKPASSPORT_DEV_MODE` (`false`). See `gateway/.env.example`.
+`ZKPASSPORT_DEV_MODE` (`false`), `HUMAN_PASSPORT_API_KEY` (secret) and `HUMAN_PASSPORT_SCORER_ID` (both unset = score
+fetch off; need `REPUTATION_STORE_URL`), `REPUTATION_MAX_AGE_DAYS` (30). See `gateway/.env.example`.
 
 ## Deployments
 

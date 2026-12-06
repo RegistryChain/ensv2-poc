@@ -21,11 +21,16 @@ export type Agent = {
   description: string
   /** `zkpassport` when the owner wallet passed zkPassport (the gateway's `owner-kyc` record), else `''`. */
   ownerKyc: 'zkpassport' | ''
+  /** The owner wallet's Human Passport score when fresh (the gateway's `owner-reputation-gitcoin` record), else `''`. */
+  ownerReputationGitcoin: string
 }
 
 export type AgentPage = { agents: Agent[]; page: number }
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+
+/** A plain decimal with at most 2 decimals, as the gateway serves the score; anything else is dropped. */
+const score = (v: unknown) => (/^(0|[1-9][0-9]*)(\.[0-9]{1,2})?$/.test(text(v)) ? text(v) : '')
 
 /** One gateway agent as an Agent; null when it is not an agent with a universe name. */
 export function toAgent(record: Record<string, unknown>): Agent | null {
@@ -44,6 +49,7 @@ export function toAgent(record: Record<string, unknown>): Agent | null {
     image: image.startsWith('https://') ? image : '',
     description: text(record.description).slice(0, 280),
     ownerKyc: record.ownerKyc === 'zkpassport' ? 'zkpassport' : '',
+    ownerReputationGitcoin: score(record.ownerReputationGitcoin),
   }
 }
 
@@ -109,5 +115,15 @@ export async function getKycSettings(): Promise<KycSettings | null> {
     return domain ? { domain, scope: text(body.scope), devMode: body.devMode === true } : null
   } catch {
     return null
+  }
+}
+
+/** Whether the gateway can fetch an owner's Human Passport score (`GET /reputation/gitcoin`). */
+export async function gitcoinScoreOn(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API}/reputation/gitcoin`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(10_000) })
+    return res.ok
+  } catch {
+    return false
   }
 }

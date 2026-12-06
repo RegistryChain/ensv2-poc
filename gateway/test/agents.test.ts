@@ -99,6 +99,7 @@ for (const kind of ["memory", "mongo"] as const) {
         image: "https://x.example/m.png",
         description: "",
         ownerKyc: "",
+        ownerReputationGitcoin: "",
       });
       expect(body.agents[1]!.image).toBe("");
     });

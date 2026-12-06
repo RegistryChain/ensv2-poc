@@ -71,6 +71,8 @@ describe("owner-kyc text record", () => {
     const broken: ReputationStore = {
       zkPassportVerified: () => Promise.reject(new Error("not authorized")),
       setZkPassport: () => Promise.reject(new Error("not authorized")),
+      gitcoinScores: () => Promise.reject(new Error("not authorized")),
+      setGitcoin: () => Promise.reject(new Error("not authorized")),
     };
     expect(await kyc(broken)).toBe("");
     const name = asString((await answer(resolveText("acme-ops.uni.eth", "name"), store, MAP, { reputation: broken })).result);
@@ -161,10 +163,10 @@ describe("config", () => {
   const ENV = { GATEWAY_V2_PRIVATE_KEY: `0x${"11".repeat(32)}`, ENTITY_STORE_URL: "mongodb://reader@x/y", ENTITY_STORE_DB: "agents", ENTITY_NAME_SUFFIXES: "ai.registry.test", POC_LABEL: "universe", POC_ROOT_ADDR: OWNER };
 
   it("reads the reputation through the agent-index URL unless REPUTATION_STORE_URL is set; zkPassport off by default", () => {
-    expect(loadConfig(ENV).reputation).toEqual({ url: "mongodb://reader@x/y", collection: "agent-reputation" });
+    expect(loadConfig(ENV).reputation).toEqual({ url: "mongodb://reader@x/y", collection: "agent-reputation", maxAgeDays: 30 });
     expect(loadConfig(ENV).zkpassport).toBeUndefined();
     const on = loadConfig({ ...ENV, REPUTATION_STORE_URL: "mongodb://writer@x/y", REPUTATION_COLLECTION: "rep", ZKPASSPORT_DOMAIN: "Universe.Example", ZKPASSPORT_DEV_MODE: "true" });
-    expect(on.reputation).toEqual({ url: "mongodb://writer@x/y", collection: "rep" });
+    expect(on.reputation).toEqual({ url: "mongodb://writer@x/y", collection: "rep", maxAgeDays: 30 });
     expect(on.zkpassport).toEqual({ domain: "universe.example", scope: "universe.eth", devMode: true });
   });
 

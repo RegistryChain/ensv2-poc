@@ -84,6 +84,12 @@
       "description": "zkpassport when the owner wallet passed a zkPassport proof. Served by the gateway from the agent-reputation collection, never from the agent record.",
       "x-visibility": "public"
     },
+    "owner-reputation-gitcoin": {
+      "type": "string",
+      "pattern": "^((0|[1-9][0-9]*)(\\.[0-9]{1,2})?)?$",
+      "description": "The owner wallet's Human Passport (formerly Gitcoin Passport) score, at most 2 decimals; empty when absent or older than REPUTATION_MAX_AGE_DAYS. Served by the gateway from the agent-reputation collection, never from the agent record.",
+      "x-visibility": "public"
+    },
     "lei": {
       "type": "string",
       "pattern": "^[A-Z0-9]{18}[0-9]{2}$",

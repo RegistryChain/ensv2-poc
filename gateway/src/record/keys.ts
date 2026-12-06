@@ -172,7 +172,7 @@ export const PARAMETERIZED_BASES: ReadonlySet<string> = new Set(
   PARAMETERIZED.map((s) => s.base),
 );
 
-/** Every key of the schema (232): 111 plain keys and 121 pattern keys, that is 120 parameterized keys and the service-key pattern. */
+/** Every key of the schema (233): 112 plain keys and 121 pattern keys, that is 120 parameterized keys and the service-key pattern. */
 export function keys(): readonly KeySpec[] {
   return ALL;
 }
