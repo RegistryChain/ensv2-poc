@@ -1,6 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { API } from '@/lib/agents'
+import { API, getKycSettings } from '@/lib/agents'
+
+/** GET /api/kyc: the gateway's zkPassport settings for the verify button; 503 when verification is off. */
+export async function GET() {
+  const settings = await getKycSettings()
+  return settings ? NextResponse.json(settings) : NextResponse.json({ message: 'zkPassport verification is off' }, { status: 503 })
+}
 
 /** POST /api/kyc `{ wallet, proofs, queryResult }`: the owner's zkPassport proof, passed to the gateway's `/kyc/zkpassport`. */
 export async function POST(req: NextRequest) {

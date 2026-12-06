@@ -2,13 +2,23 @@
 
 import { useEffect, useState } from 'react'
 
+import { VerifyOwner } from '@/app/agent/[id]/VerifyOwner'
 import { AgentGrid } from '@/components/AgentCard'
-import type { AgentPage } from '@/lib/agents'
+import { KycBadge } from '@/components/KycBadge'
+import type { AgentPage, KycSettings } from '@/lib/agents'
 import { short, useWallet } from '@/wallet'
 
 export default function YourAgentsPage() {
   const { address, connect, error } = useWallet()
   const [result, setResult] = useState<AgentPage | 'error' | null>(null)
+  const [kyc, setKyc] = useState<KycSettings | null>(null)
+
+  useEffect(() => {
+    fetch('/api/kyc')
+      .then(async (r) => (r.ok ? ((await r.json()) as KycSettings) : null))
+      .catch(() => null)
+      .then(setKyc)
+  }, [])
 
   useEffect(() => {
     setResult(null)
@@ -31,6 +41,19 @@ export default function YourAgentsPage() {
       <p className="lede">
         {address ? `Agents owned by ${short(address)}.` : 'Log in with your wallet to see the agents it owns.'}
       </p>
+      {/* KYC belongs to the owner wallet, not an agent, so the owner can verify here even before an agent is indexed. */}
+      {address &&
+        kyc &&
+        (result !== null && result !== 'error' && result.agents.some((a) => a.ownerKyc) ? (
+          <p className="notice">
+            <KycBadge ownerKyc="zkpassport" /> This wallet's owner is verified.
+          </p>
+        ) : (
+          <div className="notice">
+            <p>Prove a real person owns this wallet (zkPassport: nothing personal is shared, only a receipt).</p>
+            <VerifyOwner owner={address} settings={kyc} />
+          </div>
+        ))}
       {!address ? (
         <p className="notice">
           <button className="btn" onClick={() => void connect()} type="button">
