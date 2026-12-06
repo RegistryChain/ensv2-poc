@@ -33,7 +33,4 @@ describe("loadConfig root of <label>.eth (EID-802, universe.eth)", () => {
     expect(() => loadConfig({ ...NO_ROOT, POC_ROOT_ADDR: "0x1234" })).toThrow(/POC_ROOT_ADDR/);
   });
 
-  it("zone entries keep their form", () => {
-    expect(loadConfig({ ...ENV, ENTITY_NAME_SUFFIXES: "AI:ai.entity.id" }).nameSuffixes).toEqual(["ai:ai.entity.id"]);
-  });
 });

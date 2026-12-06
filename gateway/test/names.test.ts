@@ -38,29 +38,3 @@ describe("presentName (EID-804), the inverse of recordIdsFor", () => {
     expect(presentName("948-kutaibah.public.entity.id", { ...MAP, label: "acme" })).toBe("948-kutaibah.acme.eth");
   });
 });
-
-describe("zones (EID-802): <slug>.ai.universe.eth -> <slug>.ai.entity.id, agents only", () => {
-  const U = { label: "universe", rootRecord: "", rootAddr: "0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96", nameSuffixes: ["ai:ai.entity.id"] };
-
-  it("only the ai zone is served", () => {
-    expect(recordIdsFor("Bot-12.AI.universe.eth", U)).toEqual(["bot-12.ai.entity.id"]);
-    expect(recordIdsFor("bot-12.universe.eth", U)).toEqual([]);
-    expect(recordIdsFor("acme.public.universe.eth", U)).toEqual([]);
-    expect(recordIdsFor("ai.universe.eth", U)).toEqual([]);
-    expect(recordIdsFor("universe.eth", U)).toEqual([]);
-    expect(recordIdsFor("bot-12.ai.uni.eth", U)).toEqual([]);
-  });
-
-  it("agent names are presented under the zone; other suffixes are unchanged", () => {
-    expect(presentName("acme-ops.ai.entity.id", U)).toBe("acme-ops.ai.universe.eth");
-    expect(presentName("acme.public.entity.id", U)).toBe("acme.public.entity.id");
-    expect(presentName("uniswap.dao.entity.id", U)).toBe("uniswap.dao.entity.id");
-    expect(recordIdsFor(presentName("acme-ops.ai.entity.id", U), U)).toEqual(["acme-ops.ai.entity.id"]);
-  });
-
-  it("zone and zone-less entries can be mixed, in order", () => {
-    const M = { ...U, nameSuffixes: ["ai:ai.entity.id", "public.entity.id"] };
-    expect(recordIdsFor("x.ai.universe.eth", M)).toEqual(["x.ai.entity.id", "x.ai.public.entity.id"]);
-    expect(recordIdsFor("x.universe.eth", M)).toEqual(["x.public.entity.id"]);
-  });
-});

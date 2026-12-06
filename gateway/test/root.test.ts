@@ -19,8 +19,8 @@ const resolve = (name: string, inner: Hex) =>
 const asAddr = (r: Hex) => decodeFunctionResult({ abi: resolverAbi, functionName: "addr", args: [namehash("x")], data: r });
 const asString = (r: Hex) => decodeAbiParameters([{ type: "string" }], r)[0];
 
-describe("universe.eth (EID-802): root address, agents under ai.", () => {
-  const U = { label: "universe", rootRecord: "", rootAddr: ROOT_ADDR, nameSuffixes: ["ai:ai.entity.id"] };
+describe("universe.eth (EID-802): root address, agents as <slug>.universe.eth", () => {
+  const U = { label: "universe", rootRecord: "", rootAddr: ROOT_ADDR, nameSuffixes: ["ai.entity.id"] };
 
   it("universe.eth itself answers POC_ROOT_ADDR, texts empty", async () => {
     expect(asAddr((await answer(resolve("universe.eth", addrCall("universe.eth")), store, U)).result)).toBe(ROOT_ADDR);
@@ -29,11 +29,11 @@ describe("universe.eth (EID-802): root address, agents under ai.", () => {
     expect(asAddr((await answer(addrCall("universe.eth"), store, U)).result)).toBe(ROOT_ADDR);
   });
 
-  it("<slug>.ai.universe.eth reads the agent; other names are empty", async () => {
-    const r = await answer(resolve("acme-ops.ai.universe.eth", textCall("acme-ops.ai.universe.eth", "name")), store, U);
+  it("<slug>.universe.eth reads the agent <slug>.ai.entity.id; companies are not served", async () => {
+    const r = await answer(resolve("acme-ops.universe.eth", textCall("acme-ops.universe.eth", "name")), store, U);
     expect(asString(r.result)).toBe("Acme Ops");
-    expect(asString((await answer(resolve("acme.public.universe.eth", textCall("x", "name")), store, U)).result)).toBe("");
-    expect(asString((await answer(resolve("acme-ops.universe.eth", textCall("x", "name")), store, U)).result)).toBe("");
+    expect(asString((await answer(resolve("acme.universe.eth", textCall("x", "name")), store, U)).result)).toBe("");
+    expect(asString((await answer(resolve("acme-ops.ai.universe.eth", textCall("x", "name")), store, U)).result)).toBe("");
   });
 
   it("a root record keeps its texts, rootAddr overrides only addr", async () => {

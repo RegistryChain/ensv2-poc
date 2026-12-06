@@ -12,8 +12,7 @@ export interface Config {
   rootRecord: string;
   /** Optional ETH address served as `addr` of `<label>.eth` (`POC_ROOT_ADDR`). */
   rootAddr?: string;
-  /** `<slug>.<label>.eth` is served from the first record `<slug>.<suffix>` that exists, suffixes in this order;
-   * an entry `<zone>:<suffix>` serves `<slug>.<zone>.<label>.eth` instead. */
+  /** `<slug>.<label>.eth` is served from the first record `<slug>.<suffix>` that exists, suffixes in this order. */
   nameSuffixes: string[];
   ttlSeconds: number;
   port: number;
