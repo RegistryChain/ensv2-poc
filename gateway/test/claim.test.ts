@@ -10,6 +10,7 @@ const CCIP_KEY = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78
 const CLAIM_KEY = "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a" as Hex; // test-only (Anvil #2)
 const REGISTRAR = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 const ALICE = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
+const BOB = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC";
 const NOW = 1_800_000_000;
 
 const U = { label: "universe", rootRecord: "", rootAddr: ALICE, nameSuffixes: ["ai.registry.test"], chainIds: [1] };
@@ -86,6 +87,19 @@ describe("POST /claim/attest", () => {
     // Another chain's agent holds its name too; a record that is not an agent holds nothing.
     expect((await post({ label: "looper", agentId: "94084", claimer: ALICE })).status).toBe(409);
     expect((await post({ label: "plain", agentId: "7", claimer: ALICE })).status).toBe(200);
+  });
+
+  it("claims an agent's own name by label alone, for its owner only", async () => {
+    const res = await post({ label: "minara-6888", claimer: ALICE });
+    expect(res.status).toBe(200);
+    const { label, attestation } = (await res.json()) as { label: string; attestation: { agentId: string; agentChainId: number; claimer: string; nonce: string; deadline: number; signature: Hex } };
+    expect(attestation).toMatchObject({ agentId: "6888", agentChainId: 1, claimer: getAddress(ALICE) });
+    expect(await recoverAddress({ hash: contractDigest(label, attestation), signature: attestation.signature })).toBe(privateKeyToAccount(CLAIM_KEY).address);
+    // Not the owner in the index; no agent behind the name; an agent on another chain; a record that is not an agent.
+    expect((await post({ label: "minara-6888", claimer: BOB })).status).toBe(403);
+    expect((await post({ label: "nobody-here", claimer: ALICE })).status).toBe(404);
+    expect((await post({ label: "looper", claimer: ALICE })).status).toBe(409);
+    expect((await post({ label: "plain", claimer: ALICE })).status).toBe(404);
   });
 
   it("refuses what the registrar would refuse, and answers 503 until claims are open", async () => {

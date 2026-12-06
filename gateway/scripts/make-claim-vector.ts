@@ -9,11 +9,13 @@ const privateKey = "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cd
 const registrar = "0x00000000000000000000000000000000000ca7e5";
 const chainId = 31337; // forge test chain, so the registrar also checks ownerOf on chain
 const now = 1_800_000_000;
+const claimer = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
+// The Claim path: label and claimer only; the gateway finds agent 56870 behind luna-trader.universe.eth in the index.
 const { label, attestation } = await attest(
-  { label: "luna-trader", agentId: "56870", claimer: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8" },
+  { label: "luna-trader", claimer },
   {
     signer: { privateKey, registrar: getAddress(registrar), chainId, ttlSeconds: 900 },
-    store: new MemoryEntityStore(),
+    store: new MemoryEntityStore([{ _id: "luna-trader.ai.registry.test", _agentKey: `eip155:${chainId}:56870`, owner: claimer.toLowerCase() }]),
     map: { label: "universe", rootRecord: "", nameSuffixes: ["ai.registry.test"] },
     now,
   },
