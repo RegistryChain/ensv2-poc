@@ -116,6 +116,14 @@ for (const kind of ["memory", "mongo"] as const) {
       expect((await app.request("/agents?owner=nope")).status).toBe(400);
     });
 
+    it("?count=1 adds the total for the same filter, and only then", async () => {
+      const total = async (qs: string) => ((await (await app.request(`/agents${qs}`)).json()) as { total?: number }).total;
+      expect(await total("?count=1")).toBe(2);
+      expect(await total("?count=1&rich=1")).toBe(1);
+      expect(await total("?count=1&q=looper")).toBe(0);
+      expect(await total("")).toBeUndefined();
+    });
+
     it("?rich=1 keeps only agents with an https image", async () => {
       expect(await list("?rich=1")).toEqual(["minara.universe.eth"]);
       expect(await list("?rich=1&q=registrar")).toEqual([]);

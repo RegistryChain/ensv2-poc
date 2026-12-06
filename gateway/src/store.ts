@@ -26,6 +26,8 @@ export interface EntityStore {
   /** The first of `ids` (in that order) that exists, in one round trip. */
   getFirst(ids: readonly string[]): Promise<EntityDocument | null>;
   listAgents(query: AgentQuery): Promise<EntityDocument[]>;
+  /** How many agents `listAgents` could page through for the same filter (page and limit ignored). */
+  countAgents(query: AgentQuery): Promise<number>;
   /** Agents with `_id` `<base>-<digits>.<suffix>` for any of `bases` (`_id` and `_agentKey` only). */
   numberedAgents(bases: readonly string[], suffix: string): Promise<EntityDocument[]>;
   /** Which of `ids` exist. */
@@ -62,7 +64,7 @@ export class MongoEntityStore implements EntityStore {
     return null;
   }
 
-  listAgents(query: AgentQuery): Promise<EntityDocument[]> {
+  private filter(query: AgentQuery): Filter<EntityDocument> {
     // The `_agentKey` range uses the `agent_key` index (partial on $exists), the sort walks it too.
     const filter: Filter<EntityDocument> = { _agentKey: { $exists: true, $in: agentKeyPrefixes(query.chainIds) } };
     if (query.owners) filter.owner = { $in: [...query.owners] };
@@ -71,8 +73,16 @@ export class MongoEntityStore implements EntityStore {
       const q = escapeRegex(query.q);
       filter.$or = [{ name: { $regex: q, $options: "i" } }, { _id: { $regex: `^${q}` } }];
     }
+    return filter;
+  }
+
+  countAgents(query: AgentQuery): Promise<number> {
+    return this.collection.countDocuments(this.filter(query), { maxTimeMS: 8000 });
+  }
+
+  listAgents(query: AgentQuery): Promise<EntityDocument[]> {
     return this.collection
-      .find(filter, { projection: AGENT_FIELDS, maxTimeMS: 8000 })
+      .find(this.filter(query), { projection: AGENT_FIELDS, maxTimeMS: 8000 })
       .sort({ _agentKey: -1 })
       .skip(query.page * query.limit)
       .limit(query.limit)
@@ -119,6 +129,10 @@ export class MemoryEntityStore implements EntityStore {
 
   async existingIds(ids: readonly string[]): Promise<string[]> {
     return ids.filter((id) => this.docs.has(id));
+  }
+
+  async countAgents(query: AgentQuery): Promise<number> {
+    return (await this.listAgents({ ...query, page: 0, limit: Number.MAX_SAFE_INTEGER })).length;
   }
 
   async listAgents(query: AgentQuery): Promise<EntityDocument[]> {

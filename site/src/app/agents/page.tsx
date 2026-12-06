@@ -20,13 +20,17 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         ERC-8004 agents on Ethereum, each with <code>&lt;agent&gt;.universe.eth</code>. Log in with the wallet that
         owns an agent to see yours.
       </p>
-      {total !== null && (
+      {(total !== null || withPicture !== null) && (
         <p className="totals">
-          <strong>{total.toLocaleString('en-US')}</strong> agents on universe.eth
+          {total !== null && (
+            <>
+              <strong>{total.toLocaleString('en-US')}</strong> agents on universe.eth
+            </>
+          )}
+          {total !== null && withPicture !== null && ' · '}
           {withPicture !== null && (
             <>
-              {' '}
-              · <strong>{withPicture.toLocaleString('en-US')}</strong> with a profile picture
+              <strong>{withPicture.toLocaleString('en-US')}</strong> with a profile picture
             </>
           )}
         </p>

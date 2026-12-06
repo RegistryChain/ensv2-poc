@@ -94,27 +94,34 @@ export function listAgents(q = '', page = 0): Promise<AgentPage> {
 }
 
 /**
- * How many agents the list holds (`rich`: only those with a picture). The gateway has no count, so this finds the last
- * page by doubling then halving: about 14 page reads, each cached an hour.
- * shortcut: page-probing instead of a count; switch to a gateway `total` once the gateway returns one.
+ * How many agents the list holds (`rich`: only those with a picture). Uses the gateway's `?count=1` total; a gateway
+ * without it is probed page by page (doubling, then halving; each read cached an hour), which only works below its
+ * 400-page cap, so past the cap the answer is null.
  */
 export async function countAgents(rich = false): Promise<number | null> {
-  const size = async (page: number): Promise<number> => {
-    const res = await fetch(listUrl({ page, rich }), { next: { revalidate: 3600 }, signal: AbortSignal.timeout(20_000) })
+  const read = async (page: number, count = false) => {
+    const res = await fetch(listUrl({ page, rich }) + (count ? '&count=1' : ''), { next: { revalidate: 3600 }, signal: AbortSignal.timeout(20_000) })
     if (!res.ok) throw new Error(`The agents API answered ${res.status}`)
-    const body = (await res.json()) as { agents?: unknown[] }
+    return (await res.json()) as { agents?: unknown[]; page?: number; total?: unknown }
+  }
+  const size = async (page: number) => {
+    const body = await read(page)
+    if (typeof body.page === 'number' && body.page !== page) throw new Error('past the page cap')
     return Array.isArray(body.agents) ? body.agents.length : 0
   }
   try {
-    if ((await size(0)) === 0) return 0
+    const first = await read(0, true)
+    if (typeof first.total === 'number') return first.total
+    if (!Array.isArray(first.agents) || first.agents.length === 0) return 0
+    const CAP = 400
     let lo = 0
     let hi = 64
     while ((await size(hi)) === PAGE_SIZE) {
+      if (hi === CAP) return null // every reachable page is full: the real total is past the cap
       lo = hi
-      hi *= 2
-      if (hi > 1 << 16) return null
+      hi = Math.min(hi * 2, CAP)
     }
-    // lo is full; find the last page that has any agent in (lo, hi]
+    // page lo is full, page hi is not: find the last page with any agent in [lo, hi]
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1
       if ((await size(mid)) > 0) lo = mid
