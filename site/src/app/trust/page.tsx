@@ -86,7 +86,8 @@ export default function TrustPage() {
         ))}
       </div>
       <h2>Check it yourself</h2>
-      <ul>
+      {/* Addresses wrap on phones instead of widening the page. */}
+      <ul style={{ overflowWrap: 'anywhere' }}>
         <li>
           Resolver:{' '}
           <a href={`https://repo.sourcify.dev/1/${RESOLVER}`} rel="noreferrer" target="_blank">
