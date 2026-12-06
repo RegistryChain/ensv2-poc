@@ -32,6 +32,7 @@ import {
   usdcShortfall,
   type NameState,
 } from '@/lib/claim'
+import { RentName } from '@/app/new/RentName'
 import { UNIVERSE_PARENT } from '@/lib/names'
 import { attestationArg, REGISTRAR, registrarAbi, subregistryAbi, usdc, USDC, type Attestation } from '@/lib/rent'
 import { short, useWallet } from '@/wallet'
@@ -78,7 +79,7 @@ export function ClaimName({
   agent,
   compact = false,
 }: {
-  agent: { universeName: string; owner: string; chainId: null | number }
+  agent: { universeName: string; owner: string; chainId: null | number; agentId?: null | string }
   compact?: boolean
 }) {
   const { address, provider } = useWallet()
@@ -118,6 +119,8 @@ export function ClaimName({
   if (can.kind === 'hidden') return null
   if (can.kind === 'note') return <p className="notice claim-note">{can.text}</p>
   if (!REGISTRAR) return <p className="notice claim-note">Claiming {name} opens here soon.</p>
+  // The owner picks any free <label>.universe.eth for this agent, its own name suggested (owner's call, 2026-12-06).
+  if (!compact && agent.agentId && label) return <RentName agentId={agent.agentId} agentName={label} owner={agent.owner} />
 
   async function claim() {
     if (!REGISTRAR || !provider || !address || !label || price === null) return

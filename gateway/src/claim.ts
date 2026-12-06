@@ -15,8 +15,8 @@ import type { EntityStore } from "./store.js";
  * - Claim (EID-811): `{ label, claimer }`. The agent is the one the index serves as `<label>.universe.eth`, and
  *   `claimer` must be its owner in the index, else 403. This is the directory's Claim button.
  * - Rent a clean name (Kutaibah, EID-809, 2026-12-06): `{ label, agentId, claimer }`. The owner picks any label the
- *   registrar accepts, except one that is already another agent's name in the index (agents first). The agent may be
- *   too new for the index, so ownership is left to the registrar.
+ *   registrar accepts, another agent's index name included (owner's call, 2026-12-06: first to claim gets it). The
+ *   agent may be too new for the index, so ownership is left to the registrar.
  * Either way the registrar checks the rest on chain: the name is free, the nonce unused, and
  * `ownerOf(agentId) == claimer`. shortcut: only agents on the registrar's own chain are attested, so that on-chain
  * check always runs; agents on other chains would need an authoritative owner check here before they are enabled.
@@ -92,10 +92,6 @@ export async function attest(
   } else {
     agentId = String(input.agentId);
     if (!/^\d{1,77}$/.test(agentId)) throw new ClaimRefused("agentId must be a number", 400);
-    // Agents first: a label that is another agent's name in the index stays that agent's.
-    if (holder && !(holder.chainId === deps.signer.chainId && holder.agentId === agentId)) {
-      throw new ClaimRefused(`${name} is another agent's name`, 409);
-    }
   }
 
   const message = {

@@ -81,11 +81,10 @@ describe("POST /claim/attest", () => {
     expect(await one()).not.toBe(await one());
   });
 
-  it("keeps an agent's index name for that agent (agents first)", async () => {
+  it("rents any label to the owner of agentId, another agent's index name included", async () => {
     expect((await post({ label: "minara-6888", agentId: "6888", claimer: ALICE })).status).toBe(200);
-    expect((await post({ label: "minara-6888", agentId: "7", claimer: ALICE })).status).toBe(409);
-    // Another chain's agent holds its name too; a record that is not an agent holds nothing.
-    expect((await post({ label: "looper", agentId: "94084", claimer: ALICE })).status).toBe(409);
+    expect((await post({ label: "minara-6888", agentId: "7", claimer: ALICE })).status).toBe(200);
+    expect((await post({ label: "looper", agentId: "94084", claimer: ALICE })).status).toBe(200);
     expect((await post({ label: "plain", agentId: "7", claimer: ALICE })).status).toBe(200);
   });
 
@@ -107,8 +106,6 @@ describe("POST /claim/attest", () => {
     expect(res.status).toBe(200);
     expect(((await res.json()) as { attestation: { agentId: string } }).attestation.agentId).toBe("6888");
     expect((await post({ label: "minara", claimer: BOB })).status).toBe(403);
-    // Agents first holds for the short name too.
-    expect((await post({ label: "minara", agentId: "7", claimer: ALICE })).status).toBe(409);
   });
 
   it("refuses what the registrar would refuse, and answers 503 until claims are open", async () => {
