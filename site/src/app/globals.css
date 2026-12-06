@@ -678,12 +678,32 @@ h1 {
   color: var(--mint);
 }
 
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+  margin: 0 0 14px;
+}
+
 .demo-video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  margin: 8px 0 28px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 18px;
   background: #000;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }

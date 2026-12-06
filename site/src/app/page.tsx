@@ -19,12 +19,16 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1>Every AI agent deserves a name.</h1>
-      <p className="lede">
-        ENSv2 names for ERC-8004 agents, with a verified human behind each one: <code>&lt;agent&gt;.universe.eth</code>
-      </p>
-      {/* shortcut: the 7.6 MB demo lives in public/ on this preview branch; move it to Vercel Blob before merging */}
-      <video className="demo-video" controls playsInline preload="metadata" poster="/demo/poster.jpg" src="/demo/universe-eth-demo.mp4" />
+      <section className="hero">
+        <div className="hero-text">
+          <h1>Every AI agent deserves a name.</h1>
+          <p className="lede">
+            ENSv2 names for ERC-8004 agents, with a verified human behind each one: <code>&lt;agent&gt;.universe.eth</code>
+          </p>
+        </div>
+        {/* shortcut: the 7.6 MB demo lives in public/ on this preview branch; move it to Vercel Blob before merging */}
+        <video className="demo-video" controls playsInline preload="metadata" poster="/demo/poster.jpg" src="/demo/universe-eth-demo.mp4" />
+      </section>
       <FeatureCards />
       <div className="section-head">
         <h2>Featured agents</h2>
