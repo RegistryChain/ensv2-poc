@@ -24,6 +24,18 @@ export function VerifyOwner({ owner, settings }: { owner: string; settings: KycS
   if (!address || !owner || address.toLowerCase() !== owner.toLowerCase()) {
     return null
   }
+  // zkPassport only runs on the domain the gateway verifies against; on any other host (universe-eth.vercel.app)
+  // send the owner to the same page there instead of showing an "origin not allowed" error.
+  if (typeof window !== 'undefined' && window.location.host !== settings.domain) {
+    return (
+      <div className="verify-owner">
+        <a className="btn" href={`https://${settings.domain}${window.location.pathname}`}>
+          Verify with zkPassport ↗
+        </a>
+        <small className="hint">Verification runs on {settings.domain}; the badge then shows on both sites.</small>
+      </div>
+    )
+  }
   const account = address as `0x${string}`
   return (
     <div className="verify-owner">
