@@ -50,6 +50,9 @@ importers:
 
   scripts:
     dependencies:
+      '@hono/node-server':
+        specifier: 1.19.6
+        version: 1.19.6(hono@4.10.7)
       viem:
         specifier: 2.58.10
         version: 2.58.10(typescript@5.9.3)
