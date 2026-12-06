@@ -7,6 +7,7 @@ import { attest, ClaimRefused, type ClaimSigner } from "./claim.js";
 import { GitcoinRefused, refreshGitcoin, type HumanPassportSettings } from "./gitcoin.js";
 import { KycRefused, verifyZkPassport, type ZkPassportSettings } from "./kyc.js";
 import { recordIdsFor } from "./names.js";
+import { baseOf, shortHolders, shortNameDoc } from "./short.js";
 import { formatScore, freshGitcoinScores, verifiedOwners, type ReputationStore } from "./reputation.js";
 import { answer, BadRequest, REPUTATION_MAX_AGE_DAYS } from "./resolve.js";
 import { signResponse, signerAddress } from "./signer.js";
@@ -61,8 +62,15 @@ export function makeApp(deps: AppDeps) {
       verifiedOwners(deps.reputation, owners, log),
       freshGitcoinScores(deps.reputation, owners, { now: now(), maxAgeDays }, log),
     ]);
-    return agents.map((a): AgentSummary => {
+    // Short names: an agent that holds `<base>.<label>.eth` is listed under it.
+    const parent = `.${deps.map.label}.eth`;
+    const bases = agents.map((a) => baseOf(a.ensName.slice(0, -parent.length), a.agentId));
+    const holders = await shortHolders(deps.store, bases.filter((b): b is string => b !== null), deps.map).catch(() => new Map<string, string>());
+    const idOf = new Map(docs.map((d) => [agentSummary(d, deps.map)?.ensName, d._id]));
+    return agents.map((a, i): AgentSummary => {
       const owner = a.owner.toLowerCase();
+      const base = bases[i];
+      if (base && holders.get(base) === idOf.get(a.ensName)) a = { ...a, ensName: `${base}${parent}` };
       return { ...a, ownerKyc: verified.has(owner) ? "zkpassport" : "", ownerReputationGitcoin: scores.get(owner) ?? "" };
     });
   };
@@ -89,7 +97,9 @@ export function makeApp(deps: AppDeps) {
     const name = c.req.param("name").trim().toLowerCase();
     const ids = name.endsWith(`.${deps.map.label}.eth`) ? recordIdsFor(name, deps.map) : [];
     try {
-      const doc = ids.length ? await deps.store.getFirst(ids) : null;
+      const doc = ids.length
+        ? ((await deps.store.getFirst(ids)) ?? (await shortNameDoc(deps.store, name.slice(0, -(deps.map.label.length + 5)), deps.map)))
+        : null;
       const [agent] = doc && onChains(doc, chainIds) ? await summaries([doc]) : [];
       if (!agent) return c.json({ message: "no such agent" }, 404);
       // Not cached: the agent page must show a badge or score the owner just added, to every visitor.

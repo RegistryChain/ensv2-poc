@@ -26,6 +26,10 @@ export interface EntityStore {
   /** The first of `ids` (in that order) that exists, in one round trip. */
   getFirst(ids: readonly string[]): Promise<EntityDocument | null>;
   listAgents(query: AgentQuery): Promise<EntityDocument[]>;
+  /** Agents with `_id` `<base>-<digits>.<suffix>` for any of `bases` (`_id` and `_agentKey` only). */
+  numberedAgents(bases: readonly string[], suffix: string): Promise<EntityDocument[]>;
+  /** Which of `ids` exist. */
+  existingIds(ids: readonly string[]): Promise<string[]>;
 }
 
 export class MongoEntityStore implements EntityStore {
@@ -75,6 +79,17 @@ export class MongoEntityStore implements EntityStore {
       .toArray();
   }
 
+  numberedAgents(bases: readonly string[], suffix: string): Promise<EntityDocument[]> {
+    // One anchored regex per base, so each is an `_id` index range.
+    const or = bases.map((b) => ({ _id: { $regex: `^${escapeRegex(b)}-[0-9]+\\.${escapeRegex(suffix)}$` } }));
+    return this.collection.find({ $or: or } as Filter<EntityDocument>, { projection: { _id: 1, _agentKey: 1 }, maxTimeMS: 5000 }).limit(5000).toArray();
+  }
+
+  async existingIds(ids: readonly string[]): Promise<string[]> {
+    const docs = await this.collection.find({ _id: { $in: [...ids] } }, { projection: { _id: 1 }, maxTimeMS: 5000 }).toArray();
+    return docs.map((d) => d._id);
+  }
+
   close(): Promise<void> {
     return this.client.close();
   }
@@ -95,6 +110,15 @@ export class MemoryEntityStore implements EntityStore {
   async getFirst(ids: readonly string[]): Promise<EntityDocument | null> {
     for (const id of ids) if (this.docs.has(id)) return this.docs.get(id)!;
     return null;
+  }
+
+  async numberedAgents(bases: readonly string[], suffix: string): Promise<EntityDocument[]> {
+    const res = bases.map((b) => new RegExp(`^${escapeRegex(b)}-[0-9]+\\.${escapeRegex(suffix)}$`));
+    return [...this.docs.values()].filter((d) => res.some((r) => r.test(d._id)));
+  }
+
+  async existingIds(ids: readonly string[]): Promise<string[]> {
+    return ids.filter((id) => this.docs.has(id));
   }
 
   async listAgents(query: AgentQuery): Promise<EntityDocument[]> {
