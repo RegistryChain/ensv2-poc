@@ -38,3 +38,21 @@ export function recordIdFor(name: string, map: NameMap): string | null {
   }
   return null;
 }
+
+/** One or more dotted name labels (Entity.ID name rule), so a URL or free text ending in the suffix is not a name. */
+const SLUG = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
+
+/**
+ * Record value -> how the gateway serves it: the inverse of `recordIdFor`. A client of `<label>.eth` never
+ * sees a store `_id`: rootRecord -> `<label>.eth`; `<slug>.<nameSuffix>` -> `<slug>.<label>.eth`; any other
+ * value (another suffix, an LEI, a URL) is returned unchanged. Presentation only; the store keeps its `_id`s.
+ */
+export function presentName(value: string, map: NameMap): string {
+  const v = value.toLowerCase();
+  if (v === map.rootRecord) return `${map.label}.eth`;
+  if (v.endsWith(`.${map.nameSuffix}`)) {
+    const slug = v.slice(0, -(map.nameSuffix.length + 1));
+    if (SLUG.test(slug)) return `${slug}.${map.label}.eth`;
+  }
+  return value;
+}

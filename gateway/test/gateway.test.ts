@@ -87,6 +87,23 @@ describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
     expect(asString(await query(resolveCall(name, textCall(name, "agent-endpoint[mcp]"))))).toBe("https://mcp.acme.example/");
   });
 
+  it("id.entity is presented under the served name, never as the store _id", async () => {
+    expect(asString(await query(resolveCall("uni.eth", textCall("uni.eth", "id.entity"))))).toBe("uni.eth");
+    const name = "acme-ops.uni.eth";
+    expect(asString(await query(resolveCall(name, textCall(name, "id.entity"))))).toBe("acme-ops.uni.eth");
+    expect(asString(await query(textCall("uni.eth", "id.entity")))).toBe("uni.eth"); // legacy bare getter
+  });
+
+  it("Entity.ID name references are presented under the served name; other values are unchanged", async () => {
+    const name = "linked-ops.uni.eth";
+    const t = async (key: string) => asString(await query(resolveCall(name, textCall(name, key))));
+    expect(await t("member-entity-id[0]")).toBe("acme-ops.uni.eth");
+    expect(await t("member-entity-id[1]")).toBe("acme-robotics.public.entity.id"); // not under ENTITY_NAME_SUFFIX
+    expect(await t("relationship-end-node-id[0]")).toBe("uni.eth"); // POC_ROOT_RECORD
+    expect(await t("url")).toBe("https://linked-ops.ai.entity.id"); // a website, not a name
+    expect(await t("member-entity-id[2]")).toBe("");
+  });
+
   it("addr(bytes32) and addr(bytes32,coinType)", async () => {
     const r = await query(resolveCall("uni.eth", addrCall("uni.eth")));
     expect(decodeFunctionResult({ abi: resolverAbi, functionName: "addr", args: [namehash("uni.eth")], data: r })).toBe(
@@ -124,6 +141,14 @@ describe("V2 gateway on EntityId.entities (mongodb-memory-server)", () => {
     expect(asString(results[0]!)).toBe("Uniswap");
     expect(decodeAbiParameters([{ type: "address" }], results[1]!)[0]).toBe("0x1a9C8182C09F50C8318d769245beA52c32BE35BC");
     expect(asString(results[2]!)).toBe("ipfs://QmdNntEZMnen3QE9GfHG4heeqMJkFjxQ9BDof4m8xzV6UT");
+  });
+
+  it("multicall applies the same name presentation", async () => {
+    const name = "linked-ops.uni.eth";
+    const calls = [textCall(name, "id.entity"), textCall(name, "member-entity-id[0]"), textCall(name, "relationship-end-node-id[0]"), textCall(name, "url")];
+    const inner = encodeFunctionData({ abi: resolverAbi, functionName: "multicall", args: [calls] });
+    const [results] = decodeAbiParameters([{ type: "bytes[]" }], await query(resolveCall(name, inner)));
+    expect(results.map((r) => asString(r))).toEqual(["linked-ops.uni.eth", "acme-ops.uni.eth", "uni.eth", "https://linked-ops.ai.entity.id"]);
   });
 
   it("legacy bare getters answer for <label>.eth only", async () => {

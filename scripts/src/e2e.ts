@@ -3,6 +3,9 @@
  *   SEPOLIA_RPC=… RESOLVER_ADDRESS=0x… EXPECT_FILE=expect.json pnpm --filter @ensv2-poc/scripts e2e
  * EXPECT_FILE: { "name": "uni.eth", "subname"?: "x.uni.eth", "records": { "<name>": { "text": {k: v}, "addr"?: "0x…", "contenthash"?: "0x…" } } }
  * built from the EntityId.entities documents the gateway serves (test C compares the gateway answer to it).
+ * Name keys (`id.entity`, `member-entity-id[i]`, `relationship-end-node-id[i]`) are served through the gateway's
+ * `presentName` (EID-804): write the expected value as the document's value after that map, e.g. `id.entity` of
+ * `uni.eth` is `uni.eth`, not `uniswap.dao.entity.id`; of `<slug>.uni.eth` it is `<slug>.uni.eth`.
  */
 import { readFileSync } from "node:fs";
 import {

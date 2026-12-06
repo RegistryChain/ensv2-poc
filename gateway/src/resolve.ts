@@ -10,7 +10,8 @@ import {
   type Hex,
 } from "viem";
 import { text } from "./record/codec.js";
-import { dnsDecode, recordIdFor, type NameMap } from "./names.js";
+import { parseKey } from "./record/keys.js";
+import { dnsDecode, presentName, recordIdFor, type NameMap } from "./names.js";
 import type { EntityDocument, EntityStore } from "./store.js";
 
 export const resolverAbi = parseAbi([
@@ -27,6 +28,15 @@ export class BadRequest extends Error {}
 
 const ETH_COIN_TYPE = 60n;
 
+/** Text keys whose value is an Entity.ID name (KB engineering/entity-record-keys.md), served through `presentName`. */
+const NAME_KEYS = new Set(["id.entity", "member-entity-id[i]", "relationship-end-node-id[i]"]);
+
+function servedText(doc: EntityDocument, key: string, map: NameMap): string {
+  const value = text(doc, key);
+  const spec = parseKey(key)?.spec.key;
+  return value && spec && NAME_KEYS.has(spec) ? presentName(value, map) : value;
+}
+
 /** `addr` is stored as `{ "<coinType>": "0x…" }` (8004-sync agent-entity.ts addrOf; coin type 60 = ETH). */
 function storedAddr(doc: EntityDocument | null, coinType: bigint): Hex | null {
   const map = doc?.addr;
@@ -41,7 +51,7 @@ function storedContenthash(doc: EntityDocument | null): Hex {
 }
 
 /** ABI-encoded return value of one profile call against one record (null record = every value empty). */
-export function answerProfile(call: Hex, doc: EntityDocument | null): Hex {
+export function answerProfile(call: Hex, doc: EntityDocument | null, map: NameMap): Hex {
   let decoded;
   try {
     decoded = decodeFunctionData({ abi: resolverAbi, data: call });
@@ -59,7 +69,7 @@ export function answerProfile(call: Hex, doc: EntityDocument | null): Hex {
     }
     case "text": {
       const [, key] = decoded.args;
-      return encodeAbiParameters([{ type: "string" }], [doc ? text(doc, key) : ""]);
+      return encodeAbiParameters([{ type: "string" }], [doc ? servedText(doc, key, map) : ""]);
     }
     case "contenthash":
       return encodeAbiParameters([{ type: "bytes" }], [storedContenthash(doc)]);
@@ -67,7 +77,7 @@ export function answerProfile(call: Hex, doc: EntityDocument | null): Hex {
       const [calls] = decoded.args;
       const results = calls.map((c) => {
         try {
-          return answerProfile(c, doc);
+          return answerProfile(c, doc, map);
         } catch (e) {
           if (e instanceof BadRequest) return "0x" as Hex;
           throw e;
@@ -102,12 +112,12 @@ export async function answer(request: Hex, store: EntityStore, map: NameMap): Pr
     }
     const id = recordIdFor(name, map);
     const doc = id ? await store.get(id) : null;
-    return { name, result: answerProfile(inner, doc) };
+    return { name, result: answerProfile(inner, doc, map) };
   }
   if (decoded.functionName === "multicall") throw new BadRequest("multicall must be wrapped in resolve(name, data)");
   const node = decoded.args[0];
   const root = `${map.label}.eth`;
   const doc = node === namehash(root) ? await store.get(map.rootRecord) : null;
-  return { name: doc ? root : null, result: answerProfile(request, doc) };
+  return { name: doc ? root : null, result: answerProfile(request, doc, map) };
 }
 

@@ -114,11 +114,11 @@ const expect: Expect = {
   subname: "acme-ops.uni.eth",
   records: {
     "uni.eth": {
-      text: { name: "Uniswap", url: "https://uniswapfoundation.org", "com.twitter": "uniswapfnd" },
+      text: { name: "Uniswap", url: "https://uniswapfoundation.org", "com.twitter": "uniswapfnd", "id.entity": "uni.eth" },
       addr: (docs[0]!.addr as Record<string, string>)["60"],
       contenthash: docs[0]!.contenthash as string,
     },
-    "acme-ops.uni.eth": { text: { name: "Acme Ops", "agent-endpoint[mcp]": "https://mcp.acme.example/" }, addr: "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" },
+    "acme-ops.uni.eth": { text: { name: "Acme Ops", "agent-endpoint[mcp]": "https://mcp.acme.example/", "id.entity": "acme-ops.uni.eth" }, addr: "0x848ce069f1f4f1a8f2a422eb2c849b5de29ef5fe" },
   },
 };
 const ok = report(await runE2E({ rpc: FORK, resolver, expect }));

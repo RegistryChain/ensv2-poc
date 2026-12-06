@@ -31,9 +31,27 @@ sequenceDiagram
   UR-->>C: (result, resolver)
 ```
 
-`uni.eth` is answered from `POC_ROOT_RECORD`; `<slug>.uni.eth` (wildcard, ENSIP-10) from `<slug>.<ENTITY_NAME_SUFFIX>`.
 UR V2 does not send `multicall` to EntityResolver as one call, because the resolver does not report ERC-7996
 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The gateway still answers `multicall`.
+
+## Name map (gateway only, EID-804)
+
+A client of `uni.eth` never sees an `.entity.id` name. The gateway maps names both ways (`gateway/src/names.ts`):
+
+| Direction | Function | `POC_ROOT_RECORD` | `<slug>.<ENTITY_NAME_SUFFIX>` | Anything else |
+|---|---|---|---|---|
+| Resolve: ENS name -> record `_id` | `recordIdFor` | `uni.eth` -> `uniswap.dao.entity.id` | `<slug>.uni.eth` -> `<slug>.public.entity.id` (wildcard, ENSIP-10) | not served: empty values |
+| Present: `_id`-shaped value -> ENS name | `presentName` | `uniswap.dao.entity.id` -> `uni.eth` | `<slug>.public.entity.id` -> `<slug>.uni.eth` | unchanged |
+
+`presentName` is applied to the `text` answers of the keys that carry an Entity.ID name: `id.entity` (the
+record's own name), `member-entity-id[i]` and `relationship-end-node-id[i]`, alone or inside `multicall`. Every
+other key is served as stored: `url`, `avatar` or `description` pointing at an entity.id website is a real
+link, not a name. A name under another suffix (an `ai.entity.id` agent while the suffix is `public.entity.id`)
+is also served as stored, because no `*.uni.eth` name resolves to it. The store is read-only and keeps its
+`.entity.id` `_id`s: this is presentation only.
+
+Changing the public name later = change `POC_LABEL` (and point the new `.eth` name at the same EntityResolver,
+EID-802 "Changing the name later"), no data change.
 
 ## Agreement table
 
@@ -68,7 +86,7 @@ EID-799 GATE 2.
 
 | ENS record | Stored field | Notes |
 |---|---|---|
-| `text(node, key)` | `text(doc, key)` from RC-MCP `@entityid/schema/record` (vendored, schema SHA-256 pinned) | public keys only; private and registrar keys answer `""` |
+| `text(node, key)` | `text(doc, key)` from RC-MCP `@entityid/schema/record` (vendored, schema SHA-256 pinned) | public keys only; private and registrar keys answer `""`; name keys go through `presentName` (see Name map) |
 | `addr(node)` | `addr["60"]` | zero address when absent |
 | `addr(node, coinType)` | `addr["<coinType>"]` (hex) | `0x` when absent |
 | `contenthash(node)` | `contenthash` (hex) | `0x` when absent |
