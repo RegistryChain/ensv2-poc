@@ -2,3 +2,6 @@ packages:
   - contracts
   - gateway
   - scripts
+allowBuilds:
+  esbuild: true
+  mongodb-memory-server: false
