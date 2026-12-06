@@ -9,7 +9,7 @@ grace for the last holder. Every payment goes straight from the payer to the RC 
 ```mermaid
 sequenceDiagram
   participant W as Agent owner (wallet)
-  participant API as Entity.ID gateway (attestation)
+  participant API as universe.eth gateway (attestation)
   participant USDC
   participant UR as UniverseRegistrar
   participant ID as ERC-8004 Identity Registry
@@ -55,12 +55,12 @@ ownership, so after an agent is sold the old holder cannot renew and the name re
 
 - Domain: `name = "UniverseRegistrar"`, `version = "1"`, `chainId`, `verifyingContract = <registrar>`.
 - Type: `Claim(string label,uint256 agentId,uint256 agentChainId,address claimer,uint256 nonce,uint64 deadline)`.
-- `test_claimDigest_matchesEip712` pins the layout. The signer key is an Entity.ID key held by the gateway and set
-  with `setSigner`; it is not the CCIP-Read gateway key.
+- `test_claimDigest_matchesEip712` pins the layout. The signer is the universe.eth gateway signer, a key held by the gateway and
+  set with `setSigner`; it is not the CCIP-Read gateway key.
 
-**Entity.ID API used.** The gateway builds the attestation from the Entity.ID agent index it already serves
-(`GET /agents/<slug>.universe.eth` gives `owner`, `chainId`, `agentId`): the label is the agent's existing
-`<slug>.ai.entity.id` slug, collisions resolved agents first. The signing endpoint itself is a separate issue
+**Agent data used.** The gateway builds the attestation from the agent index it already serves
+(`GET /agents/<slug>.universe.eth` gives `owner`, `chainId`, `agentId`): the label is the agent's slug in that
+index, collisions resolved agents first. The signing endpoint itself is a separate issue
 (not in this PR); until it exists, sign with the trusted key directly (see `cast` below).
 
 ## Roles

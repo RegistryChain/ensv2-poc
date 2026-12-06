@@ -35,7 +35,7 @@ interface IIdentityRegistry {
  * @title UniverseRegistrar
  * @notice Rents `<label>.universe.eth` on the `universe.eth` ENSv2 subregistry to the owner of the
  *         matching ERC-8004 agent (EID-807, decision 0044).
- *         - Eligibility: an EIP-712 `Claim` signed by an Entity.ID signer binds label, agent and claimer.
+ *         - Eligibility: an EIP-712 `Claim` signed by the universe.eth gateway signer binds label, agent and claimer.
  *           When the agent lives on this chain the registrar also checks `ownerOf(agentId)` on chain.
  *         - Rent: `pricePerYear * duration / 365 days` in USDC, sent straight from the payer to
  *           `beneficiary`; this contract never holds funds. Term 28 days to 10 years.
@@ -211,7 +211,7 @@ contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
         return pricePerYear * duration / 365 days;
     }
 
-    /// @notice EIP-712 digest the Entity.ID signer signs for `label` and `att`.
+    /// @notice EIP-712 digest the gateway signer signs for `label` and `att`.
     function claimDigest(string calldata label, Attestation calldata att)
         public
         view
