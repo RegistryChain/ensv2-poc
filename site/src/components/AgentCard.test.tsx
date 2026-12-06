@@ -35,6 +35,23 @@ describe('owner KYC badge', () => {
   })
 })
 
+describe('agent card profile', () => {
+  it('shows the name, the universe name, chain and the description', () => {
+    const html = renderToStaticMarkup(<AgentCard agent={{ ...AGENT, description: 'Runs ops for Acme' }} />)
+    expect(html).toContain('Acme Ops')
+    expect(html).toContain('acme-ops-167.universe.eth')
+    expect(html).toContain('Ethereum · #167')
+    expect(html).toContain('Runs ops for Acme')
+  })
+
+  it('shows the image when there is one, initials otherwise', () => {
+    expect(renderToStaticMarkup(<AgentCard agent={{ ...AGENT, image: 'https://x.example/a.png' }} />)).toContain('src="https://x.example/a.png"')
+    const html = renderToStaticMarkup(<AgentCard agent={AGENT} />)
+    expect(html).not.toContain('<img')
+    expect(html).toContain('>AO<')
+  })
+})
+
 describe('owner Human Passport score pill', () => {
   it('shows the score on the card, next to the KYC badge', () => {
     const html = renderToStaticMarkup(<AgentCard agent={{ ...AGENT, ownerKyc: 'zkpassport', ownerReputationGitcoin: '25.5' }} />)

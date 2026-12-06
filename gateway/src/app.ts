@@ -75,7 +75,8 @@ export function makeApp(deps: AppDeps) {
     if (owner && !isAddress(owner, { strict: false })) return c.json({ message: "owner is not an address" }, 400);
     const owners = owner ? [...new Set([owner.toLowerCase(), getAddress(owner)])] : undefined;
     try {
-      const docs = await deps.store.listAgents({ chainIds, q: q || undefined, owners, page, limit: PAGE_SIZE });
+      const rich = c.req.query("rich") === "1";
+      const docs = await deps.store.listAgents({ chainIds, q: q || undefined, owners, rich, page, limit: PAGE_SIZE });
       c.header("Cache-Control", "public, max-age=60");
       return c.json({ agents: await summaries(docs), page, pageSize: PAGE_SIZE, chainIds });
     } catch (e) {

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { Avatar } from '@/components/Avatar'
 import { KycBadge } from '@/components/KycBadge'
 import { ScorePill } from '@/components/ScorePill'
 import { chainLabel } from '@/lib/chains'
@@ -33,7 +34,10 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       <p>
         <Link href="/">← All agents</Link>
       </p>
-      <h1>{agent.name}</h1>
+      <div className="profile-head">
+        <Avatar image={agent.image} name={agent.name} size={88} />
+        <h1>{agent.name}</h1>
+      </div>
       <p className="lede">
         <code>{agent.universeName}</code> <OwnerBadge owner={agent.owner} /> <KycBadge ownerKyc={agent.ownerKyc} />{' '}
         <ScorePill score={agent.ownerReputationGitcoin} />

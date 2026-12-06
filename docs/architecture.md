@@ -45,7 +45,7 @@ ERC-7996 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The 
 | Route | Answer |
 |---|---|
 | `GET /{sender}/{data}.json`, `POST /` | EIP-3668: `{ "data": abi.encode(result, expires, sig) }` |
-| `GET /agents?q=&owner=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`, `ownerKyc` (`zkpassport` or `""`), `ownerReputationGitcoin` (the owner's fresh Human Passport score or `""`); one lookup each per page. `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet. The list uses the `agent_key` index. |
+| `GET /agents?q=&owner=&rich=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`, `ownerKyc` (`zkpassport` or `""`), `ownerReputationGitcoin` (the owner's fresh Human Passport score or `""`); one lookup each per page. `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet; `rich=1` keeps only agents with an https image (the site's default listing). The list uses the `agent_key` index. |
 | `GET /agents/<slug>.universe.eth` | One agent, or 404 when the name doesn't resolve |
 | `GET /kyc/zkpassport` | The zkPassport settings the site's verify button uses: `{ domain, scope, devMode, uniqueIdentifierType }`; 503 when verification is off |
 | `POST /kyc/zkpassport` | Body `{ wallet, proofs, queryResult }` from the zkPassport button. 403 unless the proof's bound `user_address` is `wallet`, `verify()` passes against the query rebuilt here, and a unique identifier came back; then the wallet's row is upserted. 503 when verification is off |
