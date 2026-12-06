@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 
 import { Avatar } from '@/components/Avatar'
 import { KycBadge } from '@/components/KycBadge'
 import { ScorePill } from '@/components/ScorePill'
 import { chainLabel } from '@/lib/chains'
-import { getAgent, getKycSettings, gitcoinScoreOn } from '@/lib/agents'
+import { ensRecords, getAgent, getKycSettings, gitcoinScoreOn } from '@/lib/agents'
 import { universeName } from '@/lib/names'
 import { FetchScore } from './FetchScore'
 import { OwnerBadge } from './OwnerBadge'
@@ -37,6 +38,11 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       <div className="profile-head">
         <Avatar image={agent.image} name={agent.name} size={88} />
         <h1>{agent.name}</h1>
+        <a aria-label="Open in ENS app" href={`https://app.ens.domains/${agent.universeName}`} rel="noopener" target="_blank" title="Open in ENS app">
+          <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20">
+            <path d="M14 3h7v7M10 14 21 3M18 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" />
+          </svg>
+        </a>
       </div>
       <p className="lede">
         <code>{agent.universeName}</code> <OwnerBadge owner={agent.owner} /> <KycBadge ownerKyc={agent.ownerKyc} />{' '}
@@ -57,10 +63,22 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
             </div>
           ))}
       </dl>
+      <details>
+        <summary>Raw ENS records</summary>
+        <Suspense fallback={<p>Reading records…</p>}>
+          <RawEns agentId={agent.agentId} name={agent.universeName} />
+        </Suspense>
+      </details>
       <p className="notice">
         Claim: the owner wallet will turn this name into its own ENSv2 name. Until then it resolves through the
         universe.eth gateway.
       </p>
     </>
   )
+}
+
+/** Streams in after the page: the read goes through CCIP-Read and can take seconds. */
+async function RawEns({ name, agentId }: { name: string; agentId: null | string }) {
+  const records = await ensRecords(name, agentId)
+  return records ? <pre>{JSON.stringify(records, null, 2)}</pre> : <p>Records unavailable right now.</p>
 }

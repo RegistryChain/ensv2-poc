@@ -103,3 +103,13 @@ describe('mintedAgentId', () => {
     expect(() => mintedAgentId([], owner)).toThrow(/no new agent/)
   })
 })
+
+describe('ENS link', () => {
+  it('adds the ENS service and its registry entry once the name is known', () => {
+    const file = registrationFile(form, { name: 'luna-trader-42.universe.eth', agentId: '42' })
+    expect(file.services).toContainEqual({ name: 'ENS', endpoint: 'luna-trader-42.universe.eth' })
+    expect(file.registrations).toEqual([{ agentId: 42, agentRegistry: `eip155:1:${IDENTITY_REGISTRY}` }])
+    expect(registrationFile(form).services.some((s) => s.name === 'ENS')).toBe(false)
+    expect(registrationFile(form).registrations).toEqual([])
+  })
+})

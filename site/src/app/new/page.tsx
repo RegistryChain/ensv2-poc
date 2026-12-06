@@ -26,7 +26,7 @@ const STEPS = ['Basics', 'Services', 'Capabilities', 'Profile', 'Review'] as con
 
 /** A sent mint, kept across reloads so a closed tab resumes waiting and never sends a second one. */
 const PENDING = 'universe.create'
-type Sent = { hash: Hex; owner: string; name: string; agentId?: string }
+type Sent = { hash: Hex; owner: string; name: string; agentId?: string; form?: AgentForm; linked?: Hex }
 
 type Status =
   | { kind: 'idle' }
@@ -119,7 +119,7 @@ export default function CreateAgentPage() {
         functionName: 'register',
         args: [agentUri(registrationFile(form))],
       })
-      keep({ hash, owner: address, name: form.name.trim() })
+      keep({ hash, owner: address, name: form.name.trim(), form })
     } catch (err) {
       const message = err instanceof Error ? (err as { shortMessage?: string }).shortMessage ?? err.message : String(err)
       setStatus({ kind: 'error', message })
@@ -129,6 +129,7 @@ export default function CreateAgentPage() {
   if (sent) {
     return (
       <Created
+        onLinked={(linked) => keep({ ...sent, linked })}
         onRetry={() => keep({ ...sent })}
         onReset={() => (keep(null), setForm(emptyForm), setStep(0), setStatus({ kind: 'idle' }))}
         sent={sent}
@@ -302,8 +303,51 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
 }
 
 /** After the mint: the transaction, the agentId, and the universe.eth name once the index serves it. */
-function Created({ sent, status, onRetry, onReset }: { sent: Sent; status: Status; onRetry(): void; onReset(): void }) {
+function Created({
+  sent,
+  status,
+  onRetry,
+  onReset,
+  onLinked,
+}: {
+  sent: Sent
+  status: Status
+  onRetry(): void
+  onReset(): void
+  onLinked(hash: Hex): void
+}) {
   const [live, setLive] = useState<null | string>(null)
+  const { address, provider, connect } = useWallet()
+  const [linking, setLinking] = useState<Status>({ kind: 'idle' })
+
+  // ENSIP-25's other half: the agent's own record names its ENS name. Same file, re-sent with setAgentURI.
+  async function link() {
+    if (!address || !provider) {
+      await connect()
+      return
+    }
+    if (!sent.form || !sent.agentId || !live) {
+      return
+    }
+    try {
+      setLinking({ kind: 'busy', note: 'Confirm the transaction in your wallet…' })
+      const wallet = createWalletClient({ account: address as Hex, chain: mainnet, transport: custom(provider) })
+      if ((await wallet.getChainId()) !== mainnet.id) {
+        await wallet.switchChain({ id: mainnet.id })
+      }
+      const hash = await wallet.writeContract({
+        address: IDENTITY_REGISTRY,
+        abi: identityRegistryAbi,
+        functionName: 'setAgentURI',
+        args: [BigInt(sent.agentId), agentUri(registrationFile(sent.form, { name: live, agentId: sent.agentId }))],
+      })
+      onLinked(hash)
+      setLinking({ kind: 'idle' })
+    } catch (err) {
+      const message = err instanceof Error ? (err as { shortMessage?: string }).shortMessage ?? err.message : String(err)
+      setLinking({ kind: 'error', message })
+    }
+  }
 
   // The index picks new Ethereum agents up every 10 minutes; ask the gateway until it lists this one.
   useEffect(() => {
@@ -368,6 +412,27 @@ function Created({ sent, status, onRetry, onReset }: { sent: Sent; status: Statu
             You can leave this page; the agent shows under <Link href="/mine">Your agents</Link>.
           </p>
         ))}
+      {sent.agentId && live && sent.form && (
+        <div className="notice">
+          {sent.linked ? (
+            <p>
+              Agent record now lists <code>{live}</code>.{' '}
+              <a href={`https://etherscan.io/tx/${sent.linked}`} rel="noreferrer" target="_blank">
+                {short(sent.linked)}
+              </a>
+            </p>
+          ) : (
+            <p>
+              <button className="btn" disabled={linking.kind === 'busy'} onClick={() => void link()} type="button">
+                Link this ENS name in the agent record
+              </button>{' '}
+              <small>One more transaction: the ERC-8004 record gets the same file plus its ENS name.</small>
+            </p>
+          )}
+          {linking.kind === 'busy' && <p>{linking.note}</p>}
+        </div>
+      )}
+      {linking.kind === 'error' && <p className="notice error">{linking.message}</p>}
       {sent.agentId && <RentName agentId={sent.agentId} agentName={sent.name} owner={sent.owner} />}
       {status.kind === 'error' && !sent.agentId && (
         <p>
