@@ -21,8 +21,9 @@ export type FeatureState = {
 }
 
 /**
- * The homepage's four capabilities, in Sam's order. Create and Claim go to /new. KYC and the Human Passport score
- * are owner-gated on the agent page, so they go to /mine until a wallet is in, then to that wallet's own agent.
+ * The homepage's four capabilities, in Sam's order. Create goes to /new. Claim goes to /mine, which lists the wallet's
+ * agents with a Claim link each. KYC and the Human Passport score are owner-gated on the agent page, so they go to
+ * /mine until a wallet is in, then to that wallet's own agent.
  */
 export function features({ address, ownAgent, registrar }: FeatureState): Feature[] {
   const ownerPage = ownAgent ? `/agent/${ownAgent.universeName}` : '/mine'
@@ -39,7 +40,7 @@ export function features({ address, ownAgent, registrar }: FeatureState): Featur
           A clean <code>&lt;name&gt;.universe.eth</code> for your agent, a real ENSv2 name rented yearly at the ENS standard price.
         </>
       ),
-      cta: registrar ? { href: '/new', label: 'Claim a name' } : null,
+      cta: registrar ? { href: '/mine', label: 'Claim a name' } : null,
     },
     {
       title: 'Create an ERC-8004 agent',
