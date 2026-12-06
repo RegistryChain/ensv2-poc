@@ -2,7 +2,7 @@
   "name": "@ensv2-poc/site",
   "private": true,
   "version": "0.1.0",
-  "description": "Agents on universe.eth: directory, wallet login, your agents. Data from the universe.eth gateway (EID-805)",
+  "description": "Agents on universe.eth: directory, wallet login, your agents. Data from the universe.eth gateway",
   "type": "module",
   "scripts": {
     "dev": "next dev",

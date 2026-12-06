@@ -2,7 +2,7 @@
   "name": "@ensv2-poc/contracts",
   "private": true,
   "version": "0.1.0",
-  "description": "EntityResolver: ENSIP-10 + EIP-3668 offchain resolver for Entity.ID (EID-800)",
+  "description": "EntityResolver: ENSIP-10 + EIP-3668 offchain resolver for universe.eth on ENSv2",
   "scripts": {
     "build": "forge build",
     "test": "forge test",

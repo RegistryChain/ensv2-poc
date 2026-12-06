@@ -1,20 +1,58 @@
-# ensv2-poc
+# universe.eth
 
-ENSv2 offchain resolver proof of concept for Entity.ID (EID-799): an ENSIP-10 + EIP-3668 resolver on Sepolia, a CCIP-Read gateway on the entity store, and end-to-end tests through the Universal Resolver V2.
+Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's live on mainnet, on ENSv2.
+
+- **Resolve it anywhere ENS works.** `minara-ai-6888.universe.eth` returns the agent's wallet, name, avatar and
+  endpoints through any ENS client with CCIP-Read (viem, ethers, the ENS app).
+- **Find your agents.** The site lists the agents, and after a wallet login it shows the ones that wallet owns.
+- **How it works:** one ENSIP-10 wildcard resolver on `universe.eth` sends every lookup to a signed CCIP-Read
+  gateway, which answers from an index of ERC-8004 agents. No agent has to register anything first.
 
 | Folder | What |
 |---|---|
-| `contracts/` | `EntityResolver.sol` and Foundry tests |
-| `gateway/` | V2 CCIP-Read gateway |
-| `site/` | Agents directory with wallet login and "your agents"; reads the Entity.ID API (EID-805) |
-| `scripts/` | deploy and e2e scripts |
-| `docs/ensv2-poc/` | investigation, flow, results |
+| `contracts/` | `EntityResolver.sol`, the ENSIP-10 + EIP-3668 offchain resolver, with Foundry tests |
+| `gateway/` | CCIP-Read gateway: resolves `<agent>.universe.eth`, and lists agents at `/agents` |
+| `site/` | Agent directory with search, wallet login (browser wallets, Coinbase Smart Wallet, WalletConnect) and "your agents" |
+| `scripts/` | Deploy helpers and end-to-end checks through the Universal Resolver |
+| `docs/` | `architecture.md`: flow, contract-gateway agreement, deployments |
 
-Each folder is a pnpm workspace package, so it can be lifted into our product repos as is.
+## Live
+
+| | |
+|---|---|
+| Name | `universe.eth` (ENSv2, Ethereum mainnet) |
+| Resolver | [`0x2909C90C5B734AD9E0b71a321B6C1912172850a8`](https://etherscan.io/address/0x2909C90C5B734AD9E0b71a321B6C1912172850a8), verified on [Sourcify](https://repo.sourcify.dev/1/0x2909C90C5B734AD9E0b71a321B6C1912172850a8) |
+| Gateway | https://ensv2-poc-gateway-gmttb.ondigitalocean.app (`/health`, `/agents`) |
+| Site | https://ensv2-poc.vercel.app |
+
+Try it:
+
+```ts
+import { createPublicClient, http } from 'viem'
+import { mainnet } from 'viem/chains'
+
+const client = createPublicClient({ chain: mainnet, transport: http() })
+await client.getEnsAddress({ name: 'minara-ai-6888.universe.eth' })      // 0xB27A…A138
+await client.getEnsText({ name: 'minara-ai-6888.universe.eth', key: 'name' }) // "Minara AI"
+```
+
+## Build
 
 ```sh
 pnpm install
 pnpm build && pnpm test && pnpm typecheck
 ```
 
-Contracts need [Foundry](https://book.getfoundry.sh/) (`forge`) on `PATH`. Testnet only; secrets only through environment variables, never a committed `.env`.
+Contracts need [Foundry](https://book.getfoundry.sh/) (`forge`) on `PATH`. Secrets go only in environment
+variables, never in a committed `.env`.
+
+## Built at the hackathon
+
+The code in this repo was committed during the event; the history starts on 2026-12-06 at 00:44 UTC. The
+resolver builds on the ENS reference `OffchainResolver` (open source, see `contracts/README.md`). Two things of
+ours existed before the event, and the code uses them:
+
+- **The agent data:** our team's existing index of ERC-8004 agents (a MongoDB store). The gateway reads it with a
+  read-only user and never writes.
+- **The record key rules in `gateway/src/record/`:** adapted from our team's existing record-schema package and
+  trimmed to what the gateway needs (which text keys exist, and which are public).

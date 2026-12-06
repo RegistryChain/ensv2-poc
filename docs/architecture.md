@@ -1,0 +1,102 @@
+# How universe.eth works
+
+## Flow
+
+```mermaid
+sequenceDiagram
+  participant C as Client (viem, CCIP-Read on)
+  participant UR as Universal Resolver<br/>0xeEeE…EeEe
+  participant R as ENSv2 .eth registry
+  participant ER as EntityResolver
+  participant GW as Gateway (DigitalOcean)
+  participant DB as Agent index (MongoDB, read-only)
+
+  C->>UR: resolve(dnsEncode("minara-ai-6888.universe.eth"), text(node, "name"))
+  UR->>R: findResolver: root -> .eth -> getResolver("universe")
+  R-->>UR: EntityResolver (wildcard, ENSIP-10)
+  UR->>ER: resolve(name, data)
+  ER-->>UR: revert OffchainLookup(ER, [gateway url], resolve(name, data), resolveWithProof, extraData)
+  UR->>GW: GET /{sender}/{data}.json (through the batch gateway)
+  GW->>DB: the agent record for the slug, on a served chain
+  DB-->>GW: stored record
+  GW-->>UR: {"data": abi.encode(result, expires, sig)}
+  UR->>ER: resolveWithProof(response, extraData)
+  ER-->>UR: result (signature, signer set, expiry and sender checked)
+  UR-->>C: "Minara AI"
+```
+
+The Universal Resolver doesn't send `multicall` to the resolver as one call, because the resolver doesn't report
+ERC-7996 `RESOLVE_MULTICALL`; it splits a batch into one lookup per record. The gateway still answers `multicall`.
+
+## Names (`gateway/src/names.ts`)
+
+- `universe.eth` itself answers `POC_ROOT_ADDR` as its address.
+- `<slug>.universe.eth` is looked up as `<slug>.<suffix>` for each suffix in `ENTITY_NAME_SUFFIXES`, in order;
+  the first record that exists wins (wildcard, ENSIP-10).
+- **Agents only, Ethereum mainnet only for now:** a name answers only when the record is an ERC-8004 agent whose
+  `_agentKey` (`eip155:<chainId>:<agentId>`) is on a chain in `ENTITY_CHAIN_IDS` (default `1`). Any other name
+  resolves empty, not as an error.
+- **Clients only ever see `universe.eth` names.** `presentName` turns every record name in an answer
+  (`id.entity`, `member-entity-id[i]`, `relationship-end-node-id[i]`) into `<slug>.universe.eth`. Other values
+  (`url`, `avatar`, `description`) are served as stored. Store ids never leave the gateway.
+
+## Gateway API
+
+| Route | Answer |
+|---|---|
+| `GET /{sender}/{data}.json`, `POST /` | EIP-3668: `{ "data": abi.encode(result, expires, sig) }` |
+| `GET /agents?q=&owner=&page=` | 24 agents per page: `name`, `ensName`, `owner`, `chainId`, `agentId`, `image` (https only), `description`. `q` matches the name or the start of the slug (a full `<slug>.universe.eth` works too); `owner` is a wallet. The list uses the `agent_key` index. |
+| `GET /agents/<slug>.universe.eth` | One agent, or 404 when the name doesn't resolve |
+| `GET /health` | `{ ok, signer, name }` |
+
+## Contract-gateway agreement
+
+| Item | Contract (`contracts/src/EntityResolver.sol`) | Gateway (`gateway/src`) |
+|---|---|---|
+| URL template | `urls[0]`, set by the owner: `https://<app>/{sender}/{data}.json` | `GET /:sender/:data.json` |
+| HTTP | EIP-3668: the URL has `{data}`, so GET | GET, and `POST /` with `{ "sender", "data" }`; both answer `{ "data": "0x…" }` (`app.ts`) |
+| `sender` | `address(this)` | URL path segment; the signature is bound to it |
+| `callData` (ENSIP-10) | `abi.encodeWithSelector(resolve.selector /*0x9061b923*/, name, data)` | decoded with `resolve(bytes,bytes)`; `name` DNS-decoded (`names.ts`) |
+| `callData` (legacy getters) | `msg.data` of `addr(bytes32)`, `addr(bytes32,uint256)`, `text(bytes32,string)`, `contenthash(bytes32)` | answered for `namehash(<label>.eth)` only; other nodes get empty values |
+| Inner calls served | n/a | `addr`, `addr(coinType)`, `text`, `contenthash`, `multicall(bytes[])` (`resolve.ts`) |
+| `callbackFunction` | `resolveWithProof(bytes,bytes)` = `0xf4d4d2f8` | n/a |
+| `extraData` | `abi.encode(bytes callData, address(this))` | n/a |
+| Response | decodes `(bytes result, uint64 expires, bytes sig)` | `encodeAbiParameters('bytes,uint64,bytes', [result, expires, sig])` (`signer.ts`) |
+| Digest | `keccak256(abi.encodePacked(hex"1900", sender, uint64 expires, keccak256(callData), keccak256(result)))` | `makeSignatureHash` (same packing) |
+| Signature | `ECDSA.recover(digest, sig)`: raw digest, no EIP-191, no chain id; the signer must be in `signers` | viem `sign({ hash: digest })` with `GATEWAY_V2_PRIVATE_KEY` |
+| Expiry | rejects `expires < block.timestamp` | `expires = now + SIGNATURE_TTL_SECONDS` (default 3600) |
+| Errors | `InvalidSigner(address)`, `WrongSender(address)`, `"SignatureVerifier: Signature expired"` | 400 for malformed or unsupported calldata, 500 for store errors. Unknown names aren't errors: they get empty values |
+| Shared test vector | `test_sharedVector_gatewaySignatureVerifies` | `test/vector.test.ts` reproduces `test/vectors/sign.json` byte for byte |
+
+## Records
+
+| ENS record | Stored field | Notes |
+|---|---|---|
+| `text(node, key)` | `text(doc, key)` (`gateway/src/record/`) | public keys only; private and registrar keys answer `""`; name keys go through `presentName` |
+| `addr(node)` | `addr["60"]` | the agent's wallet, else its owner; zero address when absent |
+| `addr(node, coinType)` | `addr["<coinType>"]` (hex) | `0x` when absent |
+| `contenthash(node)` | `contenthash` (hex) | `0x` when absent |
+
+## Environment (names only; values live in the DigitalOcean app)
+
+`GATEWAY_V2_PRIVATE_KEY`, `ENTITY_STORE_URL` (read-only user), `ENTITY_STORE_DB`, `ENTITY_STORE_COLLECTION`
+(`entities`), `POC_LABEL` (`universe`), `POC_ROOT_ADDR`, `POC_ROOT_RECORD` (optional), `ENTITY_NAME_SUFFIXES`,
+`ENTITY_CHAIN_IDS` (`1`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080). See `gateway/.env.example`.
+
+## Deployments
+
+**Ethereum mainnet**
+
+| | |
+|---|---|
+| ENSv2 `.eth` registry | `0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2` |
+| Universal Resolver | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` |
+| `universe.eth` resolver | `EntityResolver` [`0x2909C90C5B734AD9E0b71a321B6C1912172850a8`](https://etherscan.io/address/0x2909C90C5B734AD9E0b71a321B6C1912172850a8), Sourcify `exact_match` |
+| Resolver owner | Safe `0x834163C217FF4dAeE028f27cEEb6a7fAB51B02b7` |
+| Gateway URL | `https://ensv2-poc-gateway-gmttb.ondigitalocean.app/{sender}/{data}.json` |
+| Gateway signer | `0xD76663b2A189893f077E7e4A544a6fa51810d504` |
+| `universe.eth` address | `0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96` |
+
+**Sepolia (rehearsal):** the same bytecode at `0xE035728dFe816922826030E3D56868977A0A45Ef`, Sourcify
+`exact_match`. `scripts/` holds the deploy helpers and the end-to-end checks A to E used there:
+`verify-registry`, `e2e`, `tx`, and `rehearse` on a local Anvil fork.

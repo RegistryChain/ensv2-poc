@@ -1,6 +1,6 @@
 # contracts
 
-`EntityResolver.sol`: ENSIP-10 + EIP-3668 offchain resolver for Entity.ID names on ENSv2 (EID-800).
+`EntityResolver.sol`: ENSIP-10 + EIP-3668 offchain resolver for `universe.eth` on ENSv2.
 Built from the ENS reference `OffchainResolver` / `SignatureVerifier`
 (ensdomains/offchain-resolver, commit `099b7e9`).
 
@@ -20,6 +20,9 @@ Built from the ENS reference `OffchainResolver` / `SignatureVerifier`
 pnpm build   # forge build
 pnpm test    # forge test
 ```
+
+The `.sol` sources are left exactly as deployed and verified on Sourcify (`exact_match`), comments included, so the
+verified source stays reproducible from this repo.
 
 `../test/vectors/sign.json` is the shared signing vector: the gateway's TypeScript signer produces
 it and `test_sharedVector_gatewaySignatureVerifies` checks the contract accepts it byte for byte.
