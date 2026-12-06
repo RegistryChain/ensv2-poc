@@ -31,9 +31,9 @@ describe('feature cards', () => {
     expect(titles).toEqual(['Claim your universe.eth', 'Create an ERC-8004 agent', 'KYC your agent', 'Show your Human Passport reputation'])
   })
 
-  it('disconnected: Claim and Create go to /new, KYC and reputation ask to connect and go to /mine', () => {
+  it('disconnected: Claim goes to /mine, Create to /new, KYC and reputation ask to connect and go to /mine', () => {
     expect(ctas(render({}))).toEqual([
-      ['/new', 'Claim a name'],
+      ['/mine', 'Claim a name'],
       ['/new', 'Create an agent'],
       ['/mine', 'Connect wallet'],
       ['/mine', 'Connect wallet'],
@@ -42,7 +42,7 @@ describe('feature cards', () => {
 
   it("connected with an agent: KYC and reputation deep-link to the owner's own agent", () => {
     expect(ctas(render({ address: OWNER, ownAgent: AGENT }))).toEqual([
-      ['/new', 'Claim a name'],
+      ['/mine', 'Claim a name'],
       ['/new', 'Create an agent'],
       ['/agent/acme-ops-167.universe.eth', 'Verify the owner'],
       ['/agent/acme-ops-167.universe.eth', 'Show my score'],
