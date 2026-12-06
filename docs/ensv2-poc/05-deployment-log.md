@@ -152,9 +152,18 @@ switches from `uni` to `universe` once the name points at the resolver. No secon
 | Step | Tx hash | Block | Explorer | By | Approved |
 |---|---|---|---|---|---|
 | M1 deploy | `0x13e23740d68ac3f0a55c40abe6c34ccbb9a88379b78325b265873ccdccd57fbc` | 26,569,745 (2026-12-06 07:44 UTC) | [tx](https://etherscan.io/tx/0x13e23740d68ac3f0a55c40abe6c34ccbb9a88379b78325b265873ccdccd57fbc) | Kutaibah, `0x848c…F5fE` (nonce 130), `cast send --create --browser`; gas 1,400,577 | Kutaibah on EID-802 ("go ahead and deploy") |
-| M2 setResolver | | | | `0x9244…418A` (partner): `setResolver(0x62e8…216e, 0x2909…50a8)` | |
-| M3 `POC_LABEL` uni → universe (DO app) | n/a | | | Ops | |
-| M4 verify | n/a | | | | n/a |
+| M2 setResolver | `0x82f63a176ad3ca8ef95c3087cd9db251c72e19e334c87d268ef422e06e3b25dc` | 26,569,855 (2026-12-06 08:07 UTC) | [tx](https://etherscan.io/tx/0x82f63a176ad3ca8ef95c3087cd9db251c72e19e334c87d268ef422e06e3b25dc) | `0x9244…418A` (partner); `ResolverUpdated(…, 0x2909…50a8, 0x9244…418A)` | Kutaibah on EID-802 (partner sends) |
+| M3 gateway switch (DO app `beda678e…`) | n/a | deployment `14191aa5` ACTIVE 2026-12-06 ~08:25 UTC | [PR #9](https://github.com/RegistryChain/ensv2-poc/pull/9) | Ops: image `dc99f44`, `POC_LABEL=universe`, `POC_ROOT_ADDR=0x6719…bF96`, `ENTITY_NAME_SUFFIXES=ai.entity.id`, `POC_ROOT_RECORD` removed | Kutaibah on EID-802 |
+| M4 verify | n/a | read at 26,569,935 | [evidence](evidence/eid-802-mainnet-universe-2026-12-06.txt) | Ops (read-only) | n/a |
 
 M2 calldata: `0xbc7b6d6262e8085dc65e4391951b180361573ff45f4355815c056727aa4846eb1fad216e0000000000000000000000002909c90c5b734ad9e0b71a321b6c1912172850a8`
 (to `0xf60aba43…85E2`, value 0; `eth_call` from `0x9244…` OK at block 26,569,751). Rollback: same call with `0x3d41D9CE30C2D18fc34D26D0314537E4303325f8`.
+
+### Mainnet result (M4)
+
+- `ETHRegistry.getResolver("universe")` and both `findResolver` (proxy `0xeEeE…EeEe`, UniversalResolverV2 `0x06fd…cfd5`) = `0x2909…50a8`.
+- `universe.eth` → `addr` `0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96` (`POC_ROOT_ADDR`), texts empty.
+- Agents as `<slug>.universe.eth` → record `<slug>.ai.entity.id` (agents only), e.g. `entityid-31853.universe.eth` → `name` `EntityID`,
+  `addr` `0x6719…bF96`; `agent-6888.universe.eth` → `Minara AI`, `addr` `0xB27A…A138`. `id.entity` is presented as `<slug>.universe.eth`.
+- Not served (empty): `<slug>.ai.universe.eth`, companies (`acme-robotics.universe.eth`).
+- Side effect: the gateway serves one label, so Sepolia `uni.eth` now answers empty records.
