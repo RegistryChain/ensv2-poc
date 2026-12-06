@@ -9,8 +9,10 @@ import { loadZkPassportSdk } from "./zkpassport-sdk.js";
  * `devMode` accepts mock passports: on for the hackathon only.
  */
 export interface ZkPassportSettings {
-  /** The site's domain; zkPassport binds proofs to it. */
+  /** The site's main domain; zkPassport binds proofs to the domain the button ran on. */
   domain: string;
+  /** Every site domain whose proofs are accepted (`domain` first); unset = `domain` only. */
+  domains?: readonly string[];
   scope: string;
   devMode: boolean;
 }
@@ -33,7 +35,7 @@ export async function verifyZkPassport(
   body: unknown,
   deps: { settings: ZkPassportSettings; store: ReputationStore; now: number },
 ): Promise<{ wallet: string; status: ZkPassportStatus }> {
-  const { wallet, proofs, queryResult } = (body ?? {}) as Record<string, unknown>;
+  const { wallet, proofs, queryResult, domain: asked } = (body ?? {}) as Record<string, unknown>;
   if (typeof wallet !== "string" || !isAddress(wallet, { strict: false })) throw new KycRefused("wallet is not an address", 400);
   if (!Array.isArray(proofs) || proofs.length === 0) throw new KycRefused("proofs must be a non-empty list", 400);
   if (!queryResult || typeof queryResult !== "object") throw new KycRefused("queryResult is missing", 400);
@@ -41,10 +43,13 @@ export async function verifyZkPassport(
   if (typeof bound !== "string" || bound.toLowerCase() !== wallet.toLowerCase()) {
     throw new KycRefused("the proof is not bound to this wallet", 403);
   }
-  const { ZKPassport, NullifierType } = loadZkPassportSdk();
   const { settings } = deps;
+  // The proof is bound to the domain the button ran on: any of the site's domains, the main one by default.
+  const domain = asked === undefined || asked === null || asked === "" ? settings.domain : String(asked).toLowerCase();
+  if (!(settings.domains ?? [settings.domain]).includes(domain)) throw new KycRefused(`${domain} is not a universe.eth site domain`, 400);
+  const { ZKPassport, NullifierType } = loadZkPassportSdk();
   // The query is rebuilt here, never taken from the client: bind the wallet, nothing disclosed.
-  const zkpassport = new ZKPassport(settings.domain);
+  const zkpassport = new ZKPassport(domain);
   const { query: originalQuery } = zkpassport
     .createQuery()
     .bind("user_address", bound as `0x${string}`)

@@ -24,9 +24,10 @@ export function VerifyOwner({ owner, settings }: { owner: string; settings: KycS
   if (!address || !owner || address.toLowerCase() !== owner.toLowerCase()) {
     return null
   }
-  // zkPassport only runs on the domain the gateway verifies against; on any other host (universe-eth.vercel.app)
-  // send the owner to the same page there instead of showing an "origin not allowed" error.
-  if (typeof window !== 'undefined' && window.location.host !== settings.domain) {
+  // zkPassport runs on the site's own domains (ensv2-poc and universe-eth); on any other host (a preview) send the
+  // owner to the same page on the main one instead of showing an "origin not allowed" error.
+  const host = typeof window === 'undefined' ? settings.domain : window.location.host
+  if (!settings.domains.includes(host)) {
     return (
       <div className="verify-owner">
         <a className="btn" href={`https://${settings.domain}${window.location.pathname}`}>
@@ -40,14 +41,14 @@ export function VerifyOwner({ owner, settings }: { owner: string; settings: KycS
   return (
     <div className="verify-owner">
       <VerifyWithZKPassport
-        {...zkPassportRequest(account, settings)}
+        {...zkPassportRequest(account, { ...settings, domain: host })}
         onError={(err) => setError(err.cancelled ? null : err.message)}
         onSuccess={async ({ proofs, result }) => {
           setError(null)
           const res = await fetch('/api/kyc', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ wallet: account, proofs, queryResult: result }),
+            body: JSON.stringify({ wallet: account, proofs, queryResult: result, domain: host }),
           }).catch(() => null)
           if (!res?.ok) {
             const body = (await res?.json().catch(() => null)) as null | { message?: string }
