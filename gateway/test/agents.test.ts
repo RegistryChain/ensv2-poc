@@ -84,15 +84,14 @@ for (const kind of ["memory", "mongo"] as const) {
     const list = async (query = "") => {
       const res = await app.request(`/agents${query}`);
       expect(res.status).toBe(200);
-      return ((await res.json()) as { agents: { entityId: string }[] }).agents.map((a) => a.entityId);
+      return ((await res.json()) as { agents: { ensName: string }[] }).agents.map((a) => a.ensName);
     };
 
-    it("lists mainnet agents only, public fields, named <slug>.universe.eth", async () => {
-      expect(await list()).toEqual(["minara-6888.ai.entity.id", "entityid-31853.ai.entity.id"]);
+    it("lists mainnet agents only, public fields, named <slug>.universe.eth, no store id", async () => {
+      expect(await list()).toEqual(["minara-6888.universe.eth", "entityid-31853.universe.eth"]);
       const body = (await (await app.request("/agents")).json()) as { agents: Record<string, unknown>[] };
       expect(body.agents[0]).toEqual({
         name: "Minara AI",
-        entityId: "minara-6888.ai.entity.id",
         ensName: "minara-6888.universe.eth",
         owner: OWNER.toLowerCase(),
         chainId: 1,
@@ -104,19 +103,21 @@ for (const kind of ["memory", "mongo"] as const) {
     });
 
     it("searches by name or id start, filters by owner in either case", async () => {
-      expect(await list("?q=minara")).toEqual(["minara-6888.ai.entity.id"]);
-      expect(await list("?q=ENTITYID-3")).toEqual(["entityid-31853.ai.entity.id"]);
+      expect(await list("?q=minara")).toEqual(["minara-6888.universe.eth"]);
+      expect(await list("?q=minara-6888.universe.eth")).toEqual(["minara-6888.universe.eth"]);
+      expect(await list("?q=ENTITYID-3")).toEqual(["entityid-31853.universe.eth"]);
       expect(await list("?q=looper")).toEqual([]);
       expect(await list("?q=.*")).toEqual([]);
-      expect(await list(`?owner=${OWNER.toLowerCase()}`)).toEqual(["minara-6888.ai.entity.id", "entityid-31853.ai.entity.id"]);
+      expect(await list(`?owner=${OWNER.toLowerCase()}`)).toEqual(["minara-6888.universe.eth", "entityid-31853.universe.eth"]);
       expect(await list("?owner=0x1111111111111111111111111111111111111111")).toEqual([]);
       expect((await app.request("/agents?owner=nope")).status).toBe(400);
     });
 
-    it("/agents/<name> by ENS name or Entity.ID name; other chains are 404", async () => {
+    it("/agents/<name> by ENS name only; store ids and other chains are 404", async () => {
       const one = async (n: string) => app.request(`/agents/${n}`);
       expect(((await (await one("minara-6888.universe.eth")).json()) as { agentId: string }).agentId).toBe("6888");
-      expect((await one("entityid-31853.ai.entity.id")).status).toBe(200);
+      expect((await one("entityid-31853.universe.eth")).status).toBe(200);
+      expect((await one("entityid-31853.ai.entity.id")).status).toBe(404);
       expect((await one("looper-base-94084.universe.eth")).status).toBe(404);
       expect((await one("acme.public.entity.id")).status).toBe(404);
       expect((await one("nobody.universe.eth")).status).toBe(404);

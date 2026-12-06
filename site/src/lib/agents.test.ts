@@ -6,7 +6,6 @@ describe('toAgent', () => {
   it('keeps public fields and names the agent <slug>.universe.eth', () => {
     const agent = toAgent({
       name: 'Minara AI',
-      entityId: 'agent-6888.ai.entity.id',
       ensName: 'agent-6888.universe.eth',
       owner: '0xB27AfB1741AA9BE0B924d99b26EbF5577054A138',
       chainId: 1,
@@ -16,7 +15,6 @@ describe('toAgent', () => {
     })
     expect(agent).toEqual({
       name: 'Minara AI',
-      entityId: 'agent-6888.ai.entity.id',
       universeName: 'agent-6888.universe.eth',
       owner: '0xB27AfB1741AA9BE0B924d99b26EbF5577054A138',
       chainId: 1,
@@ -27,8 +25,8 @@ describe('toAgent', () => {
   })
 
   it('drops records that are not agents and non-https images', () => {
-    expect(toAgent({ entityId: 'acme.public.entity.id' })).toBeNull()
-    expect(toAgent({ entityId: 'a.ai.entity.id', image: 'ipfs://x' })?.image).toBe('')
+    expect(toAgent({ ensName: 'a.b.universe.eth' })).toBeNull()
+    expect(toAgent({ ensName: 'a.universe.eth', image: 'ipfs://x' })?.image).toBe('')
   })
 })
 

@@ -39,7 +39,8 @@ export function makeApp(deps: AppDeps) {
     docs.map((d) => agentSummary(d, deps.map)).filter((a): a is AgentSummary => a !== null);
 
   app.get("/agents", async (c) => {
-    const q = (c.req.query("q") ?? "").trim().toLowerCase().slice(0, 100);
+    // A search for `<slug>.<label>.eth` looks up the slug.
+    const q = (c.req.query("q") ?? "").trim().toLowerCase().slice(0, 100).replace(new RegExp(`\\.${deps.map.label}\\.eth$`), "");
     const owner = (c.req.query("owner") ?? "").trim();
     const page = Math.min(Math.max(Number.parseInt(c.req.query("page") ?? "0", 10) || 0, 0), 400);
     if (owner && !isAddress(owner, { strict: false })) return c.json({ message: "owner is not an address" }, 400);
@@ -53,14 +54,10 @@ export function makeApp(deps: AppDeps) {
     }
   });
 
-  /** One agent by its ENS name (`<slug>.<label>.eth`) or its store `_id` (`<slug>.ai.entity.id`). */
+  /** One agent by its ENS name, `<slug>.<label>.eth`. */
   app.get("/agents/:name", async (c) => {
     const name = c.req.param("name").trim().toLowerCase();
-    const ids = name.endsWith(`.${deps.map.label}.eth`)
-      ? recordIdsFor(name, deps.map)
-      : deps.map.nameSuffixes.some((s) => name.endsWith(`.${s}`))
-        ? [name]
-        : [];
+    const ids = name.endsWith(`.${deps.map.label}.eth`) ? recordIdsFor(name, deps.map) : [];
     try {
       const doc = ids.length ? await deps.store.getFirst(ids) : null;
       const agent = doc && onChains(doc, chainIds) ? agentSummary(doc, deps.map) : null;

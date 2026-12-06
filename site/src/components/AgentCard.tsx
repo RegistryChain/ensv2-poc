@@ -21,7 +21,7 @@ export function AgentCard({ agent }: { agent: Agent }) {
         <strong>{agent.name}</strong>
         <code>{agent.universeName}</code>
         <small>
-          {agent.chainId ? `${chainLabel(agent.chainId)} · #${agent.agentId ?? '?'}` : 'Entity.ID agent'}
+          {agent.chainId ? `${chainLabel(agent.chainId)} · #${agent.agentId ?? '?'}` : 'Agent'}
         </small>
       </div>
     </Link>
@@ -32,7 +32,7 @@ export function AgentGrid({ agents }: { agents: Agent[] }) {
   return (
     <div className="grid">
       {agents.map((agent) => (
-        <AgentCard agent={agent} key={agent.entityId} />
+        <AgentCard agent={agent} key={agent.universeName} />
       ))}
     </div>
   )

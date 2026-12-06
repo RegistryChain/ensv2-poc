@@ -3,20 +3,19 @@ import { notFound } from 'next/navigation'
 
 import { chainLabel } from '@/lib/chains'
 import { getAgent } from '@/lib/agents'
-import { entityIdOf } from '@/lib/names'
+import { universeName } from '@/lib/names'
 import { OwnerBadge } from './OwnerBadge'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
-  const entityId = entityIdOf(decodeURIComponent((await params).id))
-  const agent = entityId ? await getAgent(entityId).catch(() => null) : null
+  const name = universeName(decodeURIComponent((await params).id))
+  const agent = name ? await getAgent(name).catch(() => null) : null
   if (!agent) {
     notFound()
   }
   const rows: [string, string][] = [
     ['Name', agent.universeName],
-    ['Entity.ID', agent.entityId],
     ['Owner', agent.owner],
     ['Chain', agent.chainId ? chainLabel(agent.chainId) : ''],
     ['ERC-8004 agent ID', agent.agentId ?? ''],
