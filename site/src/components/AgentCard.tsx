@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { chainLabel } from '@/lib/chains'
 import type { Agent } from '@/lib/agents'
@@ -33,12 +34,20 @@ export function AgentCard({ agent }: { agent: Agent }) {
   )
 }
 
-export function AgentGrid({ agents }: { agents: Agent[] }) {
+/** `below` adds something under each card, outside its link (the Claim line on /mine). */
+export function AgentGrid({ agents, below }: { agents: Agent[]; below?: (agent: Agent) => ReactNode }) {
   return (
     <div className="grid">
-      {agents.map((agent) => (
-        <AgentCard agent={agent} key={agent.universeName} />
-      ))}
+      {agents.map((agent) =>
+        below ? (
+          <div className="card-stack" key={agent.universeName}>
+            <AgentCard agent={agent} />
+            {below(agent)}
+          </div>
+        ) : (
+          <AgentCard agent={agent} key={agent.universeName} />
+        ),
+      )}
     </div>
   )
 }

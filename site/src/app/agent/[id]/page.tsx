@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
 import { Avatar } from '@/components/Avatar'
+import { ClaimName } from '@/components/ClaimName'
 import { KycBadge } from '@/components/KycBadge'
 import { HpPill, HumanCheck } from '@/components/HumanMarks'
 import { ScorePill } from '@/components/ScorePill'
@@ -54,6 +55,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       </p>
       {!agent.ownerKyc && kyc && <VerifyOwner owner={agent.owner} settings={kyc} />}
       {!agent.ownerReputationGitcoin && gitcoin && <FetchScore owner={agent.owner} />}
+      <ClaimName agent={{ universeName: agent.universeName, owner: agent.owner, chainId: agent.chainId }} />
       {agent.description && <p>{agent.description}</p>}
       <dl className="record">
         {rows
@@ -73,10 +75,6 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
           <RawEns agentId={agent.agentId} name={agent.universeName} />
         </Suspense>
       </details>
-      <p className="notice">
-        Claim: the owner wallet will turn this name into its own ENSv2 name. Until then it resolves through the
-        universe.eth gateway.
-      </p>
     </>
   )
 }
