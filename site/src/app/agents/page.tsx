@@ -32,7 +32,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Searc
         <p className="totals">
           {total !== null && (
             <>
-              <strong>{total.toLocaleString('en-US')}</strong> agents
+              <strong>{total >= 1000 ? `${(Math.floor(total / 1000) * 1000).toLocaleString('en-US')}+` : total}</strong> agents on universe.eth
             </>
           )}
           {total !== null && withPicture !== null && ' · '}
