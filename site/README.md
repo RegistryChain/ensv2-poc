@@ -9,8 +9,9 @@ Agents on `universe.eth`: ERC-8004 agents on Ethereum mainnet, each with its nam
 | `/` | Mainnet agents, by agent ID, with search by name or ENS name. |
 | `/agent/<agent>.universe.eth` | One agent: its universe name, owner, chain and ERC-8004 agent ID. Says "You own this agent" to the owner. |
 | `/mine` | Log in with a wallet; lists the agents it owns. |
-| `/new` | Create an ERC-8004 agent on Ethereum mainnet from the logged-in wallet, in the Entity.ID `/form-ai` steps (Basics, Services, Capabilities, Profile, Review). One `register(agentURI)` on the Identity Registry `0x8004A169…a432`, the registration file on chain as a `data:` URI, the network fee paid by the creator. The agent index picks new Ethereum agents up every 10 minutes and the gateway then serves `<name>-<agentId>.universe.eth`; the page waits for it before calling the name live. Logic and tests in `src/lib/register.ts`. |
+| `/new` | Create an ERC-8004 agent on Ethereum mainnet from the logged-in wallet, in the Entity.ID `/form-ai` steps (Basics, Services, Capabilities, Profile, Review). One `register(agentURI)` on the Identity Registry `0x8004A169…a432`, the registration file on chain as a `data:` URI, the network fee paid by the creator. The agent index picks new Ethereum agents up every 10 minutes and the gateway then serves `<name>-<agentId>.universe.eth`; the page waits for it before calling the name live. Then **Rent a clean name**: the owner picks `<label>.universe.eth`, a term of 1, 2 or 5 years at the registrar's `price()`, approves USDC and claims through `UniverseRegistrar` (docs/registrar.md). The rent step shows only when `NEXT_PUBLIC_UNIVERSE_REGISTRAR` holds the deployed registrar. Logic and tests in `src/lib/register.ts` and `src/lib/rent.ts`. |
 | `/api/owned?owner=0x…` | The same list as JSON. |
+| `/api/attest` | POST, passes `{ label, agentId, claimer }` to the gateway's `/claim/attest`. |
 
 Every agent is named `<slug>.universe.eth`, see `src/lib/names.ts`.
 

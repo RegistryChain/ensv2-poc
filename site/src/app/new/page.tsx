@@ -20,6 +20,8 @@ import {
 } from '@/lib/register'
 import { short, useWallet } from '@/wallet'
 
+import { RentName } from './RentName'
+
 const STEPS = ['Basics', 'Services', 'Capabilities', 'Profile', 'Review'] as const
 
 /** A sent mint, kept across reloads so a closed tab resumes waiting and never sends a second one. */
@@ -366,6 +368,7 @@ function Created({ sent, status, onRetry, onReset }: { sent: Sent; status: Statu
             You can leave this page; the agent shows under <Link href="/mine">Your agents</Link>.
           </p>
         ))}
+      {sent.agentId && <RentName agentId={sent.agentId} agentName={sent.name} owner={sent.owner} />}
       {status.kind === 'error' && !sent.agentId && (
         <p>
           {/* Check the same transaction again first: starting over while it is still pending would mint twice. */}

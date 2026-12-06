@@ -1,0 +1,205 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { createPublicClient, createWalletClient, custom, erc20Abi, http, labelhash, type Hex } from 'viem'
+import { mainnet } from 'viem/chains'
+
+import {
+  attestationArg,
+  availability,
+  REGISTRAR,
+  registrarAbi,
+  subregistryAbi,
+  suggestedLabel,
+  TERMS,
+  usdc,
+  USDC,
+  validRentLabel,
+  type Attestation,
+} from '@/lib/rent'
+import { useWallet } from '@/wallet'
+
+type State =
+  | { kind: 'idle' }
+  | { kind: 'busy'; note: string }
+  | { kind: 'error'; message: string }
+  | { kind: 'done'; name: string; expires: Date; hash: Hex }
+
+const errorText = (err: unknown) =>
+  err instanceof Error ? ((err as { shortMessage?: string }).shortMessage ?? err.message) : String(err)
+
+/**
+ * After the mint: rent a clean `<label>.universe.eth` for the new agent through UniverseRegistrar, at the
+ * registrar's price. Renders nothing until the registrar is configured.
+ */
+export function RentName({ agentId, agentName, owner }: { agentId: string; agentName: string; owner: string }) {
+  const { address, provider } = useWallet()
+  const [label, setLabel] = useState(() => suggestedLabel(agentName))
+  const [term, setTerm] = useState(TERMS[0]!.seconds)
+  const [price, setPrice] = useState<bigint | null>(null)
+  const [free, setFree] = useState<'checking' | 'free' | 'grace' | 'taken' | null>(null)
+  const [state, setState] = useState<State>({ kind: 'idle' })
+
+  const reader = () => createPublicClient({ chain: mainnet, transport: provider ? custom(provider) : http() })
+
+  useEffect(() => {
+    if (!REGISTRAR) return
+    let live = true
+    reader()
+      .readContract({ address: REGISTRAR, abi: registrarAbi, functionName: 'price', args: [BigInt(term)] })
+      .then((p) => live && setPrice(p))
+      .catch(() => live && setPrice(null))
+    return () => {
+      live = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the reader only changes with the provider
+  }, [term, provider])
+
+  // Is the label free? Read from the subregistry, half a second after typing stops.
+  useEffect(() => {
+    if (!REGISTRAR || !validRentLabel(label)) {
+      setFree(null)
+      return
+    }
+    let live = true
+    setFree('checking')
+    const timer = window.setTimeout(async () => {
+      try {
+        const client = reader()
+        const hash = labelhash(label)
+        const [registry, holder] = await Promise.all([
+          client.readContract({ address: REGISTRAR!, abi: registrarAbi, functionName: 'registry' }),
+          client.readContract({ address: REGISTRAR!, abi: registrarAbi, functionName: 'lastHolder', args: [hash] }),
+        ])
+        const expiry = await client.readContract({ address: registry, abi: subregistryAbi, functionName: 'getExpiry', args: [BigInt(hash)] })
+        if (live) setFree(availability(expiry, holder, owner, Math.floor(Date.now() / 1000)))
+      } catch {
+        if (live) setFree(null)
+      }
+    }, 500)
+    return () => {
+      live = false
+      window.clearTimeout(timer)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the reader only changes with the provider
+  }, [label, owner, provider])
+
+  if (!REGISTRAR) return null
+
+  const isOwner = !!address && address.toLowerCase() === owner.toLowerCase()
+
+  async function rent() {
+    if (!REGISTRAR || !provider || !address || price === null) return
+    try {
+      setState({ kind: 'busy', note: 'Asking universe.eth to approve the name…' })
+      const res = await fetch('/api/attest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label, agentId, claimer: address }),
+      })
+      const body = (await res.json()) as { attestation?: Attestation; message?: string }
+      if (!res.ok || !body.attestation) throw new Error(body.message ?? `The name was refused (${res.status}).`)
+
+      const wallet = createWalletClient({ account: address as Hex, chain: mainnet, transport: custom(provider) })
+      const client = reader()
+      if ((await wallet.getChainId()) !== mainnet.id) await wallet.switchChain({ id: mainnet.id })
+
+      const allowance = await client.readContract({ address: USDC, abi: erc20Abi, functionName: 'allowance', args: [address as Hex, REGISTRAR] })
+      if (allowance < price) {
+        setState({ kind: 'busy', note: `Approve ${usdc(price)} USDC in your wallet…` })
+        const approve = await wallet.writeContract({ address: USDC, abi: erc20Abi, functionName: 'approve', args: [REGISTRAR, price] })
+        setState({ kind: 'busy', note: 'Waiting for the approval to confirm…' })
+        await client.waitForTransactionReceipt({ hash: approve })
+      }
+
+      setState({ kind: 'busy', note: `Confirm the rent of ${label}.universe.eth in your wallet…` })
+      const hash = await wallet.writeContract({
+        address: REGISTRAR,
+        abi: registrarAbi,
+        functionName: 'claim',
+        args: [label, BigInt(term), attestationArg(body.attestation)],
+      })
+      setState({ kind: 'busy', note: 'Waiting for Ethereum to confirm the rent…' })
+      const receipt = await client.waitForTransactionReceipt({ hash })
+      if (receipt.status !== 'success') throw new Error('The rent failed on chain. No USDC was taken.')
+      setState({ kind: 'done', name: `${label}.universe.eth`, expires: new Date(Date.now() + term * 1000), hash })
+    } catch (err) {
+      setState({ kind: 'error', message: errorText(err) })
+    }
+  }
+
+  if (state.kind === 'done') {
+    return (
+      <section className="rent">
+        <h2>{state.name} is yours</h2>
+        <p className="notice">
+          Rented until {state.expires.toISOString().slice(0, 10)}, renewable.{' '}
+          <a href={`https://etherscan.io/tx/${state.hash}`} rel="noreferrer" target="_blank">
+            Transaction
+          </a>
+          {' · '}
+          <a href={`https://app.ens.domains/${state.name}`} rel="noreferrer" target="_blank">
+            Open in the ENS app
+          </a>
+        </p>
+      </section>
+    )
+  }
+
+  const busy = state.kind === 'busy'
+  const ready = isOwner && validRentLabel(label) && free === 'free' && price !== null && !busy
+  return (
+    <section className="rent">
+      <h2>Rent a clean name</h2>
+      <p className="lede">
+        Make it a real ENSv2 name you hold: <code>{validRentLabel(label) ? label : 'your-name'}.universe.eth</code>,
+        paid in USDC, renewable, with a 28-day grace.
+      </p>
+      <div className="form">
+        <label className="field">
+          <span>Name</span>
+          <input
+            maxLength={63}
+            onChange={(e) => setLabel(e.target.value.trim().toLowerCase())}
+            placeholder="my-agent"
+            value={label}
+          />
+          <small>
+            {!label
+              ? '5 to 63 of a-z, 0-9 and -.'
+              : !validRentLabel(label)
+                ? '5 to 63 of a-z, 0-9 and -, with no hyphen at either end.'
+                : free === 'checking'
+                  ? 'Checking…'
+                  : free === 'free'
+                    ? 'Available.'
+                    : free === 'grace'
+                      ? 'Just expired; only its last holder can take it for 28 days.'
+                      : free === 'taken'
+                        ? 'Taken.'
+                        : 'Could not check right now.'}
+          </small>
+        </label>
+        <label className="field">
+          <span>Term</span>
+          <select onChange={(e) => setTerm(Number(e.target.value))} value={term}>
+            {TERMS.map((t) => (
+              <option key={t.years} value={t.seconds}>
+                {t.years} {t.years === 1 ? 'year' : 'years'}
+              </option>
+            ))}
+          </select>
+          <small>{price === null ? 'Reading the price…' : `${usdc(price)} USDC, plus the Ethereum network fee.`}</small>
+        </label>
+      </div>
+      {state.kind === 'busy' && <p className="notice">{state.note}</p>}
+      {state.kind === 'error' && <p className="notice error">{state.message}</p>}
+      {!isOwner && <p className="notice">Log in with the wallet that owns this agent to rent its name.</p>}
+      <p>
+        <button className="btn" disabled={!ready} onClick={() => void rent()} type="button">
+          {price === null ? 'Rent' : `Rent for ${usdc(price)} USDC`}
+        </button>
+      </p>
+    </section>
+  )
+}

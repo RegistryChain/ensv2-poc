@@ -1,0 +1,14 @@
+{
+  "description": "Shared contract <-> gateway claim attestation vector: POST /claim/attest output for UniverseRegistrar.claim. EIP-712 domain UniverseRegistrar/1, chainId, verifyingContract = registrar. Test-only key.",
+  "privateKey": "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a",
+  "signer": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+  "registrar": "0x00000000000000000000000000000000000ca7e5",
+  "now": 1800000000,
+  "label": "luna-trader",
+  "agentId": "56870",
+  "agentChainId": 31337,
+  "claimer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "nonce": "8726583057107487875069708046282071841560672721698603526773997274729820658130",
+  "deadline": 1800000900,
+  "signature": "0x2d1e43c7185d8de4ac9f9cfead4ba93a95ae764c2e5b23670bf374b71ada485549531ed16e4c056763bdeef8cef0c657264d71cefdbc933d534502bff5b1f2bc1b"
+}

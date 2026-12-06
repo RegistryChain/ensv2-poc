@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { getAddress, isAddress, isHex, type Address, type Hex } from "viem";
 import { agentSummary, onChains, type AgentSummary } from "./agents.js";
+import { attest, ClaimRefused, type ClaimSigner } from "./claim.js";
 import { recordIdsFor } from "./names.js";
 import { answer, BadRequest } from "./resolve.js";
 import { signResponse, signerAddress } from "./signer.js";
@@ -13,6 +14,8 @@ export interface AppDeps {
   map: NameMap;
   privateKey: Hex;
   ttlSeconds: number;
+  /** Claim attestations for UniverseRegistrar; `POST /claim/attest` answers 503 without it. */
+  claim?: ClaimSigner;
   /** Seconds since epoch; injectable for tests. */
   now?: () => number;
   log?: (line: Record<string, unknown>) => void;
@@ -65,6 +68,26 @@ export function makeApp(deps: AppDeps) {
       c.header("Cache-Control", "public, max-age=60");
       return c.json(agent);
     } catch (e) {
+      return fail(c, e);
+    }
+  });
+
+  /** Attestation for `UniverseRegistrar.claim` / `renew`: body `{ label, agentId, claimer }`. */
+  app.post("/claim/attest", async (c) => {
+    if (!deps.claim) return c.json({ message: "claims are not open yet" }, 503);
+    let body: Record<string, unknown>;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ message: "body must be JSON { label, agentId, claimer }" }, 400);
+    }
+    try {
+      const out = await attest(body as { label: unknown; agentId: unknown; claimer: unknown }, { signer: deps.claim, store: deps.store, map: deps.map, now: now() });
+      log({ msg: "attest", label: out.label, agentId: out.attestation.agentId, claimer: out.attestation.claimer });
+      c.header("Cache-Control", "no-store");
+      return c.json(out);
+    } catch (e) {
+      if (e instanceof ClaimRefused) return c.json({ message: e.message }, e.status);
       return fail(c, e);
     }
   });

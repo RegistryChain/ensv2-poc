@@ -58,10 +58,19 @@ ownership, so after an agent is sold the old holder cannot renew and the name re
 - `test_claimDigest_matchesEip712` pins the layout. The signer is the universe.eth gateway signer, a key held by the gateway and
   set with `setSigner`; it is not the CCIP-Read gateway key.
 
-**Agent data used.** The gateway builds the attestation from the agent index it already serves
-(`GET /agents/<slug>.universe.eth` gives `owner`, `chainId`, `agentId`): the label is the agent's slug in that
-index, collisions resolved agents first. The signing endpoint itself is a separate issue
-(not in this PR); until it exists, sign with the trusted key directly (see `cast` below).
+**Endpoint.** `POST /claim/attest` on the universe.eth gateway, body `{ label, agentId, claimer }`, answers
+`{ label, attestation: { agentId, agentChainId, claimer, nonce, deadline, signature } }` (`gateway/src/claim.ts`). It
+is off (503) until both `ATTESTATION_SIGNER_PRIVATE_KEY` and `UNIVERSE_REGISTRAR` are set; the key must not be the
+CCIP-Read key, and its address is the registrar's `ATTESTATION_SIGNER`. Nonce: 32 random bytes; deadline: now + 15
+minutes (`ATTESTATION_TTL_SECONDS`).
+
+**Label rule** (Kutaibah, EID-809, 2026-12-06). The owner picks any label the registrar accepts, except one that is
+already another agent's name in the index (`<slug>.universe.eth` of a different agent, on any chain, is 409: agents
+first). An agent's own index name stays rentable by that agent. Ownership is not checked by the endpoint: only agents
+on the registrar's chain are attested, and the registrar checks `ownerOf(agentId) == claimer` on chain itself.
+
+`test/vectors/claim.json` (`pnpm --filter @ensv2-poc/gateway vector:claim`) is an endpoint answer that
+`test_sharedVector_gatewayAttestationClaims` claims with on a registrar deployed at the vector's address.
 
 ## Roles
 
@@ -113,7 +122,7 @@ so it must be renewed past the longest term sold (up to 10 years) before claims 
 REG=<registrar>; LABEL=acme-ops; DURATION=31536000   # 365 days
 cast call $REG "price(uint64)(uint256)" $DURATION --rpc-url "$RPC"
 cast send 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "approve(address,uint256)" $REG 8000000 --rpc-url "$RPC" --account <wallet>
-# ATT = (agentId, agentChainId, claimer, nonce, deadline, signature) from the attestation endpoint
+# ATT = (agentId, agentChainId, claimer, nonce, deadline, signature) from POST <gateway>/claim/attest
 cast send $REG "claim(string,uint64,(uint256,uint256,address,uint256,uint64,bytes))" $LABEL $DURATION "$ATT" \
   --rpc-url "$RPC" --account <wallet>
 ```
@@ -123,6 +132,6 @@ Then `UR.resolve(dnsEncode("acme-ops.universe.eth"), addr/text)` through the Uni
 
 ## Tests
 
-`cd contracts && forge test --match-contract UniverseRegistrar -vvv`: 37 tests against the real
+`cd contracts && forge test --match-contract UniverseRegistrar -vvv`: 38 tests against the real
 `PermissionedRegistry` from ensdomains/contracts-v2@48b3e2d (vendored under `contracts/vendor/`, tests only), with a
 mock USDC and a mock ERC-8004 Identity Registry.

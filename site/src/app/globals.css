@@ -367,3 +367,18 @@ h1 {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.rent {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.field select {
+  font: inherit;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+}

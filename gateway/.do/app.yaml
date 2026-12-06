@@ -26,3 +26,6 @@ services:
       - { key: ENTITY_NAME_SUFFIXES, scope: RUN_TIME, type: SECRET }
       - { key: ENTITY_CHAIN_IDS, scope: RUN_TIME, value: "1" }
       - { key: SIGNATURE_TTL_SECONDS, scope: RUN_TIME, value: "3600" }
+      # Claim attestations: set both once UniverseRegistrar is deployed (docs/registrar.md)
+      - { key: ATTESTATION_SIGNER_PRIVATE_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: UNIVERSE_REGISTRAR, scope: RUN_TIME, value: "" }

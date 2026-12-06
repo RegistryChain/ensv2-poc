@@ -163,7 +163,7 @@ export function agentUri(file: object): string {
 }
 
 /** The agent index's label rule (8004-sync `normalizeLabel`), so the name shown matches the one it gives. */
-function label(name: string): string {
+export function label(name: string): string {
   return name
     .replace(/[()#"',.&/]/g, '')
     .replace(/ /g, '-')

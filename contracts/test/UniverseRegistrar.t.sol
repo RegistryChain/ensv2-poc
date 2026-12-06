@@ -624,6 +624,53 @@ contract UniverseRegistrarTest is Test {
 
     // ------------------------------------------------------------ EIP-712
 
+    /// @dev The gateway's `POST /claim/attest` output (test/vectors/claim.json, `pnpm vector:claim`) claims a name
+    ///      on a registrar deployed at the vector's address: the two sides agree on the EIP-712 layout byte for byte.
+    function test_sharedVector_gatewayAttestationClaims() public {
+        string memory json =
+            vm.readFile(string.concat(vm.projectRoot(), "/../test/vectors/claim.json"));
+        address at = vm.parseJsonAddress(json, ".registrar");
+        address vecSigner = vm.parseJsonAddress(json, ".signer");
+        string memory label = vm.parseJsonString(json, ".label");
+        UniverseRegistrar.Attestation memory att = UniverseRegistrar.Attestation({
+            agentId: vm.parseJsonUint(json, ".agentId"),
+            agentChainId: vm.parseJsonUint(json, ".agentChainId"),
+            claimer: vm.parseJsonAddress(json, ".claimer"),
+            nonce: vm.parseJsonUint(json, ".nonce"),
+            deadline: uint64(vm.parseJsonUint(json, ".deadline")),
+            signature: vm.parseJsonBytes(json, ".signature")
+        });
+        assertEq(vm.addr(vm.parseJsonUint(json, ".privateKey")), vecSigner);
+        assertEq(att.agentChainId, block.chainid);
+
+        deployCodeTo(
+            "UniverseRegistrar.sol:UniverseRegistrar",
+            abi.encode(
+                safe,
+                safe,
+                address(usdc),
+                address(registry),
+                address(agents),
+                resolver,
+                PRICE,
+                _addrs(vecSigner)
+            ),
+            at
+        );
+        vm.prank(nameAdmin);
+        registry.grantRootRoles(RegistryRolesLib.ROLE_REGISTRAR | RegistryRolesLib.ROLE_RENEW, at);
+        agents.setOwner(att.agentId, att.claimer);
+        usdc.mint(att.claimer, PRICE);
+        vm.prank(att.claimer);
+        usdc.approve(at, PRICE);
+        vm.warp(vm.parseJsonUint(json, ".now"));
+
+        vm.prank(att.claimer);
+        UniverseRegistrar(at).claim(label, 365 days, att);
+        assertEq(registry.getOwner(uint256(keccak256(bytes(label)))), att.claimer);
+        assertEq(usdc.balanceOf(safe), PRICE);
+    }
+
     /// @dev Pins the digest layout the gateway's attestation endpoint must reproduce.
     function test_claimDigest_matchesEip712() public view {
         UniverseRegistrar.Attestation memory att = UniverseRegistrar.Attestation({

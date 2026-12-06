@@ -6,7 +6,7 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
   endpoints through any ENS client with CCIP-Read (viem, ethers, the ENS app).
 - **Find your agents.** The site lists the agents, and after a wallet login it shows the ones that wallet owns.
 - **Create one.** `/new` registers a new ERC-8004 agent on Ethereum from your wallet; once indexed it answers as
-  `<name>-<agentId>.universe.eth`.
+  `<name>-<agentId>.universe.eth`, and the owner can rent a clean `<label>.universe.eth` right after.
 - **How it works:** one ENSIP-10 wildcard resolver on `universe.eth` sends every lookup to a signed CCIP-Read
   gateway, which answers from an index of ERC-8004 agents. No agent has to register anything first.
 
@@ -42,8 +42,9 @@ await client.getEnsText({ name: 'minara-ai-6888.universe.eth', key: 'name' }) //
 
 `UniverseRegistrar` lets the owner of an agent rent `<agent>.universe.eth` as a real ENSv2 name: 8 USDC a year,
 paid to the team Safe, renewable, with a 28-day grace. It mints only to the wallet that owns the agent: an
-attestation signed by the universe.eth gateway signer, built from the agent index the gateway already serves
-(`GET /agents/<slug>.universe.eth`), plus an on-chain `ownerOf` check for agents on Ethereum. Not deployed yet; see `docs/registrar.md`.
+attestation signed by the universe.eth gateway signer (`POST /claim/attest`: the owner picks any free label that is
+not another agent's name), plus an on-chain `ownerOf` check for agents on Ethereum. The site's `/new` offers it right
+after creating an agent. Not deployed yet; see `docs/registrar.md`.
 
 ## Build
 
