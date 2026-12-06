@@ -11,7 +11,8 @@
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "vector": "tsx scripts/make-vector.ts > ../test/vectors/sign.json"
+    "vector": "tsx scripts/make-vector.ts > ../test/vectors/sign.json",
+    "vector:claim": "tsx scripts/make-claim-vector.ts > ../test/vectors/claim.json"
   },
   "dependencies": {
     "@hono/node-server": "1.19.6",

@@ -6,7 +6,7 @@ import { universeName } from './names'
  * Reads agents from the universe.eth gateway's `/agents` (public, no key): the same ERC-8004 agents it resolves
  * as `<slug>.universe.eth`, Ethereum mainnet only for now. This site keeps no database of its own.
  */
-const API = (process.env.AGENTS_API_URL || 'https://ensv2-poc-gateway-gmttb.ondigitalocean.app').replace(/\/+$/, '')
+export const API = (process.env.AGENTS_API_URL || 'https://ensv2-poc-gateway-gmttb.ondigitalocean.app').replace(/\/+$/, '')
 
 export const PAGE_SIZE = 24
 

@@ -6,6 +6,8 @@ import { coinbaseConnector, type Connector, discoverInjected, type Provider, wal
 
 type Wallet = {
   address: null | string
+  /** The logged-in wallet's EIP-1193 provider, to send transactions with. */
+  provider: null | Provider
   error: null | string
   /** Opens the wallet picker. */
   connect(): Promise<void>
@@ -22,6 +24,7 @@ const LAST = 'universe.wallet'
  */
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<null | string>(null)
+  const [provider, setProvider] = useState<null | Provider>(null)
   const [error, setError] = useState<null | string>(null)
   const [picking, setPicking] = useState(false)
   const [injected, setInjected] = useState<Connector[]>([])
@@ -54,6 +57,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       },
     }
     setAddress(accounts[0])
+    setProvider(provider)
     localStorage.setItem(LAST, connector.id)
     return true
   }, [])
@@ -95,10 +99,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     void Promise.resolve(current?.provider.disconnect?.()).catch(() => {})
     localStorage.removeItem(LAST)
     setAddress(null)
+    setProvider(null)
   }, [])
 
   return (
-    <Ctx.Provider value={{ address, error, connect, disconnect }}>
+    <Ctx.Provider value={{ address, provider, error, connect, disconnect }}>
       {children}
       {picking && <WalletPicker connectors={all()} onClose={() => setPicking(false)} onPick={(c) => void pick(c)} />}
     </Ctx.Provider>

@@ -1,4 +1,5 @@
-import type { Hex } from "viem";
+import { getAddress, type Hex } from "viem";
+import type { ClaimSigner } from "./claim.js";
 
 /** Gateway settings; values come from the environment only (DigitalOcean app env), never from the repo. */
 export interface Config {
@@ -18,6 +19,8 @@ export interface Config {
   chainIds: number[];
   ttlSeconds: number;
   port: number;
+  /** Claim attestations for UniverseRegistrar; unset until the registrar is deployed. */
+  claim?: ClaimSigner;
 }
 
 function required(env: NodeJS.ProcessEnv, name: string): string {
@@ -56,5 +59,26 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     chainIds,
     ttlSeconds,
     port: Number(env.PORT ?? 8080),
+    claim: loadClaimSigner(env),
   };
+}
+
+/** `POST /claim/attest` is on only with both `ATTESTATION_SIGNER_PRIVATE_KEY` and `UNIVERSE_REGISTRAR`. */
+function loadClaimSigner(env: NodeJS.ProcessEnv): ClaimSigner | undefined {
+  const privateKey = env.ATTESTATION_SIGNER_PRIVATE_KEY?.trim();
+  const registrar = env.UNIVERSE_REGISTRAR?.trim();
+  if (!privateKey && !registrar) return undefined;
+  if (!privateKey || !/^0x[0-9a-fA-F]{64}$/.test(privateKey)) {
+    throw new Error("ATTESTATION_SIGNER_PRIVATE_KEY must be a 0x-prefixed 32-byte hex key when UNIVERSE_REGISTRAR is set");
+  }
+  if (privateKey.toLowerCase() === env.GATEWAY_V2_PRIVATE_KEY?.trim().toLowerCase()) {
+    throw new Error("ATTESTATION_SIGNER_PRIVATE_KEY must not be the CCIP-Read key");
+  }
+  if (!registrar || !/^0x[0-9a-fA-F]{40}$/.test(registrar)) throw new Error("UNIVERSE_REGISTRAR must be a 0x-prefixed 20-byte address");
+  const chainId = Number(env.UNIVERSE_REGISTRAR_CHAIN_ID ?? 1);
+  const ttlSeconds = Number(env.ATTESTATION_TTL_SECONDS ?? 900);
+  if (!Number.isSafeInteger(chainId) || chainId <= 0) throw new Error("UNIVERSE_REGISTRAR_CHAIN_ID must be a chain id");
+  if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) throw new Error("ATTESTATION_TTL_SECONDS must be a positive integer");
+  // Any letter case is accepted; viem refuses a bad checksum at signing time.
+  return { privateKey: privateKey as Hex, registrar: getAddress(registrar.toLowerCase()), chainId, ttlSeconds };
 }
