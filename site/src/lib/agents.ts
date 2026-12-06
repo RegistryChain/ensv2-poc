@@ -12,8 +12,6 @@ export const PAGE_SIZE = 24
 
 export type Agent = {
   name: string
-  /** `<slug>.ai.entity.id` */
-  entityId: string
   /** `<slug>.universe.eth` */
   universeName: string
   owner: string
@@ -29,16 +27,14 @@ const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
 /** One gateway agent as an Agent; null when it is not an agent with a universe name. */
 export function toAgent(record: Record<string, unknown>): Agent | null {
-  const entityId = text(record.entityId).toLowerCase()
-  const name = universeName(entityId)
+  const name = universeName(text(record.ensName))
   if (!name) {
     return null
   }
   const chainId = Number(record.chainId)
   const image = text(record.image)
   return {
-    name: text(record.name) || entityId,
-    entityId,
+    name: text(record.name) || name,
     universeName: name,
     owner: text(record.owner),
     chainId: Number.isInteger(chainId) && chainId > 0 ? chainId : null,
@@ -89,8 +85,8 @@ export function agentsOwnedBy(wallet: string, page = 0): Promise<AgentPage> {
   return fetchPage(listUrl({ owner: wallet, page }), page)
 }
 
-/** One agent by its Entity.ID name; null when the gateway does not serve it (not an agent, or not on mainnet). */
-export async function getAgent(entityId: string): Promise<Agent | null> {
-  const body = await getJson(`${API}/agents/${encodeURIComponent(entityId)}`)
+/** One agent by its `<slug>.universe.eth` name; null when the gateway does not serve it (not an agent, or not on mainnet). */
+export async function getAgent(name: string): Promise<Agent | null> {
+  const body = await getJson(`${API}/agents/${encodeURIComponent(name)}`)
   return body ? toAgent(body) : null
 }

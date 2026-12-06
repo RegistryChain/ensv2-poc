@@ -26,9 +26,7 @@ export function agentKeyPrefixes(chainIds: readonly number[]): RegExp[] {
 /** One agent as `/agents` serves it: public fields only, named the way the gateway resolves it. */
 export interface AgentSummary {
   name: string;
-  /** `<slug>.ai.entity.id`, the store `_id` */
-  entityId: string;
-  /** `<slug>.<label>.eth` */
+  /** `<slug>.<label>.eth`; the store `_id` is never served (EID-805: the project shows only universe.eth names). */
   ensName: string;
   owner: string;
   chainId: number;
@@ -44,8 +42,7 @@ export function agentSummary(doc: EntityDocument, map: NameMap): AgentSummary | 
   if (ensName === doc._id) return null;
   const avatar = text(doc, "avatar");
   return {
-    name: text(doc, "name") || doc._id,
-    entityId: doc._id,
+    name: text(doc, "name") || ensName,
     ensName,
     owner: text(doc, "owner"),
     chainId: key.chainId,
