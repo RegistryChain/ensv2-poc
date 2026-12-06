@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { VerifyOwner } from '@/app/agent/[id]/VerifyOwner'
 import { AgentGrid } from '@/components/AgentCard'
+import { ClaimName } from '@/components/ClaimName'
 import { KycBadge } from '@/components/KycBadge'
 import type { Agent, AgentPage, KycSettings } from '@/lib/agents'
 import { short, useWallet } from '@/wallet'
@@ -87,7 +88,7 @@ export default function YourAgentsPage() {
               <code>.universe.eth</code> name starts resolving after the next index sync (about 15 minutes).
             </p>
           )}
-          <AgentGrid agents={result.agents} />
+          <AgentGrid agents={result.agents} below={(agent) => <ClaimName agent={agent} compact />} />
         </>
       )}
     </>
