@@ -8,3 +8,4 @@ allowBuilds:
   sharp: false
   esbuild: true
   mongodb-memory-server: false
+  '@reown/appkit': false
