@@ -1,0 +1,6 @@
+// The one mixin the directory styles use (demo-ui src/css/queries.scss).
+@mixin mid-break {
+  @media (max-width: 1024px) {
+    @content;
+  }
+}

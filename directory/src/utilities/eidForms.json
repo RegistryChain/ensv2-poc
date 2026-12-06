@@ -1,0 +1,181 @@
+{
+ "version": "0.1",
+ "date": "2026-11-22",
+ "forms": [
+  {
+   "code": "EIDF-DG01",
+   "name": "Token-governed DAO, Governor with role-based timelock (OpenZeppelin)",
+   "shortName": "Token vote, timelock (OpenZeppelin)"
+  },
+  {
+   "code": "EIDF-DG02",
+   "name": "Token-governed DAO, Governor with Compound-style timelock (OpenZeppelin)",
+   "shortName": "Token vote, Compound timelock (OpenZeppelin)"
+  },
+  {
+   "code": "EIDF-DG03",
+   "name": "Token-governed DAO, Governor without timelock (OpenZeppelin)",
+   "shortName": "Token vote, no timelock (OpenZeppelin)"
+  },
+  {
+   "code": "EIDF-DG04",
+   "name": "Token-governed DAO, Governor Bravo with timelock (Compound)",
+   "shortName": "Token vote, timelock (Governor Bravo)"
+  },
+  {
+   "code": "EIDF-DG05",
+   "name": "Token-governed DAO, Governor Alpha with timelock and guardian (Compound)",
+   "shortName": "Token vote, timelock, guardian (Governor Alpha)"
+  },
+  {
+   "code": "EIDF-DG06",
+   "name": "NFT-governed DAO, governor with vetoer, fork and client rewards (Nouns DAO V3 and V4)",
+   "shortName": "NFT vote, vetoer, fork (Nouns V3/V4)"
+  },
+  {
+   "code": "EIDF-DG07",
+   "name": "NFT-governed DAO, governor with vetoer (Nouns DAO V1 and V2, and forks)",
+   "shortName": "NFT vote, vetoer (Nouns V1/V2)"
+  },
+  {
+   "code": "EIDF-DG08",
+   "name": "Token-governed DAO, Governor with manager and proposal types (Agora)",
+   "shortName": "Token vote, manager (Agora)"
+  },
+  {
+   "code": "EIDF-DB01",
+   "name": "Token-governed DAO with a citizens' house, Governor with manager and proposal types (Optimism governance)",
+   "shortName": "Optimism governance"
+  },
+  {
+   "code": "EIDF-DB02",
+   "name": "Token-governed DAO, core and treasury Governors with cross-chain timelocks and a security council (Arbitrum governance)",
+   "shortName": "Arbitrum governance"
+  },
+  {
+   "code": "EIDF-DB03",
+   "name": "Token-governed DAO, cross-chain voting with payload executors and guardians (Aave Governance v3)",
+   "shortName": "Aave Governance v3"
+  },
+  {
+   "code": "EIDF-DB04",
+   "name": "Token-governed DAO, approval voting on executive spells with a delayed pause (Sky governance, DS-Chief)",
+   "shortName": "Sky governance"
+  },
+  {
+   "code": "EIDF-DB05",
+   "name": "Token-governed DAO, vote-escrow voting with ownership and parameter votes (Curve governance, Aragon v1)",
+   "shortName": "Curve governance"
+  },
+  {
+   "code": "EIDF-DB06",
+   "name": "Token-governed DAO, voting with objection phase, staker veto and optimistic motions (Lido governance, Aragon v1)",
+   "shortName": "Lido governance"
+  },
+  {
+   "code": "EIDF-D888",
+   "name": "Other DAO form (named in words)",
+   "shortName": "Other DAO form"
+  },
+  {
+   "code": "EIDF-DS01",
+   "name": "Offchain-voting DAO, signalling only (Snapshot space)",
+   "shortName": "Offchain vote only"
+  },
+  {
+   "code": "EIDF-DS02",
+   "name": "Offchain-voting DAO, executed by a multisig (Snapshot space with a Safe)",
+   "shortName": "Offchain vote, multisig executes"
+  },
+  {
+   "code": "EIDF-DS03",
+   "name": "Offchain-voting DAO, optimistic onchain execution (Snapshot space with a Safe and oSnap)",
+   "shortName": "Offchain vote, optimistic execution"
+  },
+  {
+   "code": "EIDF-DS04",
+   "name": "Offchain-voting DAO, oracle-confirmed onchain execution (Snapshot space with a Safe and the Reality module)",
+   "shortName": "Offchain vote, oracle execution"
+  },
+  {
+   "code": "EIDF-DK01",
+   "name": "Signer-governed DAO, multisig council (Safe)",
+   "shortName": "Multisig council (Safe)"
+  },
+  {
+   "code": "EIDF-DZ01",
+   "name": "Token-governed DAO, voting module on a multisig (Decent Azorius on Safe)",
+   "shortName": "Token vote on a Safe (Decent)"
+  },
+  {
+   "code": "EIDF-DZ02",
+   "name": "Signer-governed sub-DAO under a parent, with freeze and clawback (Decent on Safe)",
+   "shortName": "Multisig sub-DAO (Decent)"
+  },
+  {
+   "code": "EIDF-DA01",
+   "name": "Token-governed DAO, token voting plugin (Aragon OSx)",
+   "shortName": "Token vote (Aragon OSx)"
+  },
+  {
+   "code": "EIDF-DA02",
+   "name": "Signer-governed DAO, multisig plugin (Aragon OSx)",
+   "shortName": "Multisig (Aragon OSx)"
+  },
+  {
+   "code": "EIDF-DA03",
+   "name": "Admin-run DAO, admin plugin (Aragon OSx)",
+   "shortName": "Admin-run (Aragon OSx)"
+  },
+  {
+   "code": "EIDF-DA04",
+   "name": "Multi-body DAO, staged proposal processor (Aragon OSx)",
+   "shortName": "Staged governance (Aragon OSx)"
+  },
+  {
+   "code": "EIDF-DA05",
+   "name": "Token-governed DAO, lock-to-vote plugin (Aragon OSx)",
+   "shortName": "Lock-to-vote (Aragon OSx)"
+  },
+  {
+   "code": "EIDF-DV01",
+   "name": "Token-governed DAO, Voting and Agent apps (Aragon v1)",
+   "shortName": "Token vote (Aragon v1)"
+  },
+  {
+   "code": "EIDF-DM01",
+   "name": "Member-governed DAO, shares with ragequit and a guild bank (Moloch v2)",
+   "shortName": "Member shares, ragequit (Moloch v2)"
+  },
+  {
+   "code": "EIDF-DM02",
+   "name": "Member-governed DAO, shares with ragequit, shamans and a Safe treasury (Moloch v3 Baal)",
+   "shortName": "Member shares, ragequit (Moloch v3)"
+  },
+  {
+   "code": "EIDF-DN01",
+   "name": "NFT-governed DAO, auction-funded with founders and vetoer (Nouns Builder)",
+   "shortName": "NFT vote, auction-funded (Nouns Builder)"
+  },
+  {
+   "code": "EIDF-DX01",
+   "name": "Token-governed DAO, onchain voting space (Snapshot X)",
+   "shortName": "Onchain voting space (Snapshot X)"
+  },
+  {
+   "code": "EIDF-DC01",
+   "name": "Reputation-governed DAO, domains and motions (Colony)",
+   "shortName": "Reputation vote (Colony)"
+  },
+  {
+   "code": "EIDF-DQ01",
+   "name": "Token-governed club, signature voting (XDAO)",
+   "shortName": "Signature vote (XDAO)"
+  },
+  {
+   "code": "EIDF-DR01",
+   "name": "Token-governed DAO, community and council tokens (Solana Realms)",
+   "shortName": "Token vote (Solana Realms)"
+  }
+ ]
+}

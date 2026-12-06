@@ -1,0 +1,1292 @@
+{
+ "version": "0.1",
+ "date": "2026-11-22",
+ "roles": [
+  {
+   "code": "EIDR-D001",
+   "form": "EIDF-DG01",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D002",
+   "form": "EIDF-DG01",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D003",
+   "form": "EIDF-DG01",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D004",
+   "form": "EIDF-DG01",
+   "name": "PROPOSER_ROLE",
+   "label": "Timelock proposer (the governor)",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D005",
+   "form": "EIDF-DG01",
+   "name": "EXECUTOR_ROLE",
+   "label": "Timelock execution role",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D006",
+   "form": "EIDF-DG01",
+   "name": "CANCELLER_ROLE",
+   "label": "Timelock canceller",
+   "family": "guardian",
+   "optional": true
+  },
+  {
+   "code": "EIDR-D007",
+   "form": "EIDF-DG01",
+   "name": "DEFAULT_ADMIN_ROLE",
+   "label": "Timelock admin",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D008",
+   "form": "EIDF-DG01",
+   "name": "executor (timelock)",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D009",
+   "form": "EIDF-DG01",
+   "name": "proposalGuardian",
+   "label": "Proposal guardian",
+   "family": "guardian",
+   "optional": true
+  },
+  {
+   "code": "EIDR-D010",
+   "form": "EIDF-DG02",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D011",
+   "form": "EIDF-DG02",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D012",
+   "form": "EIDF-DG02",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D013",
+   "form": "EIDF-DG02",
+   "name": "executor (timelock)",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D014",
+   "form": "EIDF-DG02",
+   "name": "admin (of the Timelock)",
+   "label": "Timelock admin (the governor)",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D015",
+   "form": "EIDF-DG02",
+   "name": "pendingAdmin",
+   "label": "Pending timelock admin",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D016",
+   "form": "EIDF-DG02",
+   "name": "whitelistGuardian",
+   "label": "Whitelist guardian",
+   "family": "guardian",
+   "optional": true
+  },
+  {
+   "code": "EIDR-D017",
+   "form": "EIDF-DG02",
+   "name": "proposalGuardian",
+   "label": "Proposal guardian",
+   "family": "guardian",
+   "optional": true
+  },
+  {
+   "code": "EIDR-D018",
+   "form": "EIDF-DG03",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D019",
+   "form": "EIDF-DG03",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D020",
+   "form": "EIDF-DG03",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D021",
+   "form": "EIDF-DG03",
+   "name": "executor",
+   "label": "Executor (the governor)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D022",
+   "form": "EIDF-DG04",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D023",
+   "form": "EIDF-DG04",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D024",
+   "form": "EIDF-DG04",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D025",
+   "form": "EIDF-DG04",
+   "name": "admin",
+   "label": "Admin",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D026",
+   "form": "EIDF-DG04",
+   "name": "pendingAdmin",
+   "label": "Pending admin",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D027",
+   "form": "EIDF-DG04",
+   "name": "timelock",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D028",
+   "form": "EIDF-DG04",
+   "name": "whitelistGuardian",
+   "label": "Whitelist guardian",
+   "family": "guardian",
+   "optional": true
+  },
+  {
+   "code": "EIDR-D029",
+   "form": "EIDF-DG05",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D030",
+   "form": "EIDF-DG05",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D031",
+   "form": "EIDF-DG05",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D032",
+   "form": "EIDF-DG05",
+   "name": "guardian",
+   "label": "Guardian",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D033",
+   "form": "EIDF-DG05",
+   "name": "timelock",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D034",
+   "form": "EIDF-DG06",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D035",
+   "form": "EIDF-DG06",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D036",
+   "form": "EIDF-DG06",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D037",
+   "form": "EIDF-DG06",
+   "name": "co-signer",
+   "label": "Co-signer of a proposal",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D038",
+   "form": "EIDF-DG06",
+   "name": "admin",
+   "label": "Admin",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D039",
+   "form": "EIDF-DG06",
+   "name": "vetoer",
+   "label": "Vetoer",
+   "family": "vetoer"
+  },
+  {
+   "code": "EIDR-D040",
+   "form": "EIDF-DG06",
+   "name": "timelock",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D041",
+   "form": "EIDF-DG06",
+   "name": "fork joiner",
+   "label": "Fork joiner",
+   "family": "exit"
+  },
+  {
+   "code": "EIDR-D042",
+   "form": "EIDF-DG06",
+   "name": "client",
+   "label": "Client (rewarded app)",
+   "family": "other"
+  },
+  {
+   "code": "EIDR-D043",
+   "form": "EIDF-DG07",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D245",
+   "form": "EIDF-DG07",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D044",
+   "form": "EIDF-DG07",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D045",
+   "form": "EIDF-DG07",
+   "name": "admin",
+   "label": "Admin",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D046",
+   "form": "EIDF-DG07",
+   "name": "vetoer",
+   "label": "Vetoer",
+   "family": "vetoer"
+  },
+  {
+   "code": "EIDR-D047",
+   "form": "EIDF-DG07",
+   "name": "timelock",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D048",
+   "form": "EIDF-DG08",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D049",
+   "form": "EIDF-DG08",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D050",
+   "form": "EIDF-DG08",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D051",
+   "form": "EIDF-DG08",
+   "name": "admin",
+   "label": "Admin",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D052",
+   "form": "EIDF-DG08",
+   "name": "manager",
+   "label": "Manager",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D053",
+   "form": "EIDF-DG08",
+   "name": "proposal types configurator",
+   "label": "Proposal types contract",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D054",
+   "form": "EIDF-DG08",
+   "name": "executor (timelock)",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D055",
+   "form": "EIDF-DB01",
+   "name": "manager",
+   "label": "Manager",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D056",
+   "form": "EIDF-DB01",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D057",
+   "form": "EIDF-DB01",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D058",
+   "form": "EIDF-DB01",
+   "name": "alligator",
+   "label": "Sub-delegation contract",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D059",
+   "form": "EIDF-DB01",
+   "name": "proposal types configurator",
+   "label": "Proposal types contract",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D060",
+   "form": "EIDF-DB01",
+   "name": "executor (timelock)",
+   "label": "Executor (timelock)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D061",
+   "form": "EIDF-DB01",
+   "name": "citizen",
+   "label": "Citizen (member of the Citizens' House)",
+   "family": "member"
+  },
+  {
+   "code": "EIDR-D062",
+   "form": "EIDF-DB02",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D063",
+   "form": "EIDF-DB02",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D064",
+   "form": "EIDF-DB02",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D065",
+   "form": "EIDF-DB02",
+   "name": "owner (UpgradeExecutor)",
+   "label": "Owner of the upgrade executor",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D066",
+   "form": "EIDF-DB02",
+   "name": "EXECUTOR_ROLE on UpgradeExecutor",
+   "label": "Upgrade executor",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D067",
+   "form": "EIDF-DB02",
+   "name": "Security Council (emergency)",
+   "label": "Security Council (emergency)",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D068",
+   "form": "EIDF-DB02",
+   "name": "constitution hash owner",
+   "label": "Owner of the constitution hash",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D069",
+   "form": "EIDF-DB03",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D070",
+   "form": "EIDF-DB03",
+   "name": "delegate",
+   "label": "Delegate",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D071",
+   "form": "EIDF-DB03",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D072",
+   "form": "EIDF-DB03",
+   "name": "guardian",
+   "label": "Guardian",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D073",
+   "form": "EIDF-DB03",
+   "name": "owner",
+   "label": "Owner",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D074",
+   "form": "EIDF-DB03",
+   "name": "executor",
+   "label": "Executors (level 1 and level 2)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D075",
+   "form": "EIDF-DB03",
+   "name": "representative",
+   "label": "Representative (votes for a contract holder on another chain)",
+   "family": "delegate"
+  },
+  {
+   "code": "EIDR-D076",
+   "form": "EIDF-DB04",
+   "name": "voter",
+   "label": "Voter (locks SKY in the Chief)",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D077",
+   "form": "EIDF-DB04",
+   "name": "authority",
+   "label": "Authority over the pause (the Chief)",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D078",
+   "form": "EIDF-DB04",
+   "name": "pause proxy",
+   "label": "Executor (pause proxy)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D079",
+   "form": "EIDF-DB05",
+   "name": "voter",
+   "label": "Voter (veCRV holder)",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D080",
+   "form": "EIDF-DB05",
+   "name": "CREATE_VOTES_ROLE",
+   "label": "Vote creator",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D081",
+   "form": "EIDF-DB05",
+   "name": "permission manager",
+   "label": "Permission manager",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D082",
+   "form": "EIDF-DB05",
+   "name": "agent",
+   "label": "Executor (Agent)",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D083",
+   "form": "EIDF-DB05",
+   "name": "smart_wallet_checker",
+   "label": "Smart-wallet whitelist",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D084",
+   "form": "EIDF-DB06",
+   "name": "voter",
+   "label": "Voter (LDO holder)",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D085",
+   "form": "EIDF-DB06",
+   "name": "CREATE_VOTES_ROLE",
+   "label": "Vote creator",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D086",
+   "form": "EIDF-DB06",
+   "name": "proposer (Dual Governance)",
+   "label": "Proposer to Dual Governance",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D087",
+   "form": "EIDF-DB06",
+   "name": "proposals canceller",
+   "label": "Proposals canceller",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D088",
+   "form": "EIDF-DB06",
+   "name": "vetoer",
+   "label": "Vetoer (stETH holder in escrow)",
+   "family": "vetoer"
+  },
+  {
+   "code": "EIDR-D089",
+   "form": "EIDF-DB06",
+   "name": "emergency activation committee",
+   "label": "Emergency activation committee",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D090",
+   "form": "EIDF-DB06",
+   "name": "emergency execution committee",
+   "label": "Emergency execution committee",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D091",
+   "form": "EIDF-DB06",
+   "name": "reseal committee",
+   "label": "Reseal committee",
+   "family": "guardian"
+  },
+  {
+   "code": "EIDR-D092",
+   "form": "EIDF-DB06",
+   "name": "tiebreaker committee",
+   "label": "Tiebreaker committee",
+   "family": "arbiter"
+  },
+  {
+   "code": "EIDR-D093",
+   "form": "EIDF-DB06",
+   "name": "Easy Track motion creator",
+   "label": "Easy Track motion creator",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D094",
+   "form": "EIDF-DB06",
+   "name": "Easy Track objector",
+   "label": "Easy Track objector",
+   "family": "vetoer"
+  },
+  {
+   "code": "EIDR-D095",
+   "form": "EIDF-DS01",
+   "name": "controller",
+   "label": "Space controller",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D096",
+   "form": "EIDF-DS01",
+   "name": "admins",
+   "label": "Space admins",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D097",
+   "form": "EIDF-DS01",
+   "name": "moderators",
+   "label": "Space moderators",
+   "family": "organiser"
+  },
+  {
+   "code": "EIDR-D098",
+   "form": "EIDF-DS01",
+   "name": "authors",
+   "label": "Authors",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D099",
+   "form": "EIDF-DS01",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D100",
+   "form": "EIDF-DS01",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D101",
+   "form": "EIDF-DS02",
+   "name": "controller",
+   "label": "Space controller",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D102",
+   "form": "EIDF-DS02",
+   "name": "admins",
+   "label": "Space admins",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D103",
+   "form": "EIDF-DS02",
+   "name": "moderators",
+   "label": "Space moderators",
+   "family": "organiser"
+  },
+  {
+   "code": "EIDR-D104",
+   "form": "EIDF-DS02",
+   "name": "authors",
+   "label": "Authors",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D105",
+   "form": "EIDF-DS02",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D106",
+   "form": "EIDF-DS02",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D107",
+   "form": "EIDF-DS02",
+   "name": "owners",
+   "label": "Safe signers",
+   "family": "signer"
+  },
+  {
+   "code": "EIDR-D108",
+   "form": "EIDF-DS02",
+   "name": "modules",
+   "label": "Safe modules",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D109",
+   "form": "EIDF-DS02",
+   "name": "guard",
+   "label": "Safe guard",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D110",
+   "form": "EIDF-DS03",
+   "name": "controller",
+   "label": "Space controller",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D111",
+   "form": "EIDF-DS03",
+   "name": "admins",
+   "label": "Space admins",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D112",
+   "form": "EIDF-DS03",
+   "name": "moderators",
+   "label": "Space moderators",
+   "family": "organiser"
+  },
+  {
+   "code": "EIDR-D113",
+   "form": "EIDF-DS03",
+   "name": "authors",
+   "label": "Authors",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D114",
+   "form": "EIDF-DS03",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D115",
+   "form": "EIDF-DS03",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D116",
+   "form": "EIDF-DS03",
+   "name": "owners",
+   "label": "Safe signers",
+   "family": "signer"
+  },
+  {
+   "code": "EIDR-D117",
+   "form": "EIDF-DS03",
+   "name": "modules",
+   "label": "Safe modules",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D118",
+   "form": "EIDF-DS03",
+   "name": "guard",
+   "label": "Safe guard",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D119",
+   "form": "EIDF-DS03",
+   "name": "module owner",
+   "label": "Owner of the execution module",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D120",
+   "form": "EIDF-DS03",
+   "name": "avatar",
+   "label": "Executing Safe",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D121",
+   "form": "EIDF-DS03",
+   "name": "proposer (execution module)",
+   "label": "Execution proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D122",
+   "form": "EIDF-DS03",
+   "name": "disputer",
+   "label": "Disputer",
+   "family": "vetoer"
+  },
+  {
+   "code": "EIDR-D123",
+   "form": "EIDF-DS03",
+   "name": "escalationManager",
+   "label": "Escalation manager",
+   "family": "arbiter"
+  },
+  {
+   "code": "EIDR-D124",
+   "form": "EIDF-DS04",
+   "name": "controller",
+   "label": "Space controller",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D125",
+   "form": "EIDF-DS04",
+   "name": "admins",
+   "label": "Space admins",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D126",
+   "form": "EIDF-DS04",
+   "name": "moderators",
+   "label": "Space moderators",
+   "family": "organiser"
+  },
+  {
+   "code": "EIDR-D127",
+   "form": "EIDF-DS04",
+   "name": "authors",
+   "label": "Authors",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D128",
+   "form": "EIDF-DS04",
+   "name": "proposer",
+   "label": "Proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D129",
+   "form": "EIDF-DS04",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  },
+  {
+   "code": "EIDR-D130",
+   "form": "EIDF-DS04",
+   "name": "owners",
+   "label": "Safe signers",
+   "family": "signer"
+  },
+  {
+   "code": "EIDR-D131",
+   "form": "EIDF-DS04",
+   "name": "modules",
+   "label": "Safe modules",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D132",
+   "form": "EIDF-DS04",
+   "name": "guard",
+   "label": "Safe guard",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D133",
+   "form": "EIDF-DS04",
+   "name": "module owner",
+   "label": "Owner of the execution module",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D134",
+   "form": "EIDF-DS04",
+   "name": "oracle",
+   "label": "Oracle contract",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D135",
+   "form": "EIDF-DS04",
+   "name": "arbitrator",
+   "label": "Arbitrator",
+   "family": "arbiter"
+  },
+  {
+   "code": "EIDR-D136",
+   "form": "EIDF-DS04",
+   "name": "proposer (execution module)",
+   "label": "Execution proposer",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D137",
+   "form": "EIDF-DS04",
+   "name": "answerer",
+   "label": "Answerer",
+   "family": "other"
+  },
+  {
+   "code": "EIDR-D154",
+   "form": "EIDF-DA01",
+   "name": "ROOT_PERMISSION",
+   "label": "Root permission (grants every other permission)",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D155",
+   "form": "EIDF-DA01",
+   "name": "EXECUTE_PERMISSION",
+   "label": "May make the DAO act",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D156",
+   "form": "EIDF-DA01",
+   "name": "UPGRADE_DAO_PERMISSION",
+   "label": "May upgrade the DAO contract",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D157",
+   "form": "EIDF-DA01",
+   "name": "SET_METADATA_PERMISSION",
+   "label": "May set the name and links of the DAO",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D158",
+   "form": "EIDF-DA01",
+   "name": "plugin",
+   "label": "Installed plugin",
+   "family": "module"
+  },
+  {
+   "code": "EIDR-D159",
+   "form": "EIDF-DA01",
+   "name": "UPDATE_VOTING_SETTINGS_PERMISSION",
+   "label": "May change the voting settings",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D160",
+   "form": "EIDF-DA01",
+   "name": "CREATE_PROPOSAL_PERMISSION",
+   "label": "May create proposals",
+   "family": "proposer"
+  },
+  {
+   "code": "EIDR-D161",
+   "form": "EIDF-DA01",
+   "name": "EXECUTE_PROPOSAL_PERMISSION",
+   "label": "May trigger a passed proposal",
+   "family": "executor"
+  },
+  {
+   "code": "EIDR-D162",
+   "form": "EIDF-DA01",
+   "name": "MINT_PERMISSION",
+   "label": "May mint the governance asset",
+   "family": "admin"
+  },
+  {
+   "code": "EIDR-D163",
+   "form": "EIDF-DA01",
+   "name": "voter",
+   "label": "Voter",
+   "family": "voter"
+  }
+ ],
+ "registers": [
+  {
+   "code": "EIDA-0001",
+   "name": "ENS registry",
+   "shortName": "ENS name"
+  },
+  {
+   "code": "EIDA-0101",
+   "name": "Aragon OSx DAO Registry",
+   "shortName": "Aragon DAO Registry (Ethereum)"
+  },
+  {
+   "code": "EIDA-0102",
+   "name": "Aragon OSx DAO Registry",
+   "shortName": "Aragon DAO Registry (Polygon)"
+  },
+  {
+   "code": "EIDA-0103",
+   "name": "Aragon OSx DAO Registry",
+   "shortName": "Aragon DAO Registry (Arbitrum One)"
+  },
+  {
+   "code": "EIDA-0104",
+   "name": "Aragon OSx DAO Registry",
+   "shortName": "Aragon DAO Registry (Optimism)"
+  },
+  {
+   "code": "EIDA-0105",
+   "name": "Aragon OSx DAO Registry",
+   "shortName": "Aragon DAO Registry (Base)"
+  },
+  {
+   "code": "EIDA-0106",
+   "name": "Aragon OSx DAO Registry",
+   "shortName": "Aragon DAO Registry (BNB Smart Chain)"
+  },
+  {
+   "code": "EIDA-1001",
+   "name": "Ethereum: contract accounts",
+   "shortName": "Ethereum",
+   "chainId": 1
+  },
+  {
+   "code": "EIDA-1002",
+   "name": "Optimism: contract accounts",
+   "shortName": "Optimism",
+   "chainId": 10
+  },
+  {
+   "code": "EIDA-1003",
+   "name": "BNB Smart Chain: contract accounts",
+   "shortName": "BNB Smart Chain",
+   "chainId": 56
+  },
+  {
+   "code": "EIDA-1004",
+   "name": "Gnosis: contract accounts",
+   "shortName": "Gnosis",
+   "chainId": 100
+  },
+  {
+   "code": "EIDA-1005",
+   "name": "Polygon: contract accounts",
+   "shortName": "Polygon",
+   "chainId": 137
+  },
+  {
+   "code": "EIDA-1006",
+   "name": "Base: contract accounts",
+   "shortName": "Base",
+   "chainId": 8453
+  },
+  {
+   "code": "EIDA-1007",
+   "name": "Arbitrum One: contract accounts",
+   "shortName": "Arbitrum One",
+   "chainId": 42161
+  },
+  {
+   "code": "EIDA-1008",
+   "name": "Avalanche: contract accounts",
+   "shortName": "Avalanche",
+   "chainId": 43114
+  },
+  {
+   "code": "EIDA-1009",
+   "name": "Celo: contract accounts",
+   "shortName": "Celo",
+   "chainId": 42220
+  },
+  {
+   "code": "EIDA-1010",
+   "name": "Linea: contract accounts",
+   "shortName": "Linea",
+   "chainId": 59144
+  },
+  {
+   "code": "EIDA-1011",
+   "name": "Mantle: contract accounts",
+   "shortName": "Mantle",
+   "chainId": 5000
+  },
+  {
+   "code": "EIDA-1012",
+   "name": "Metis: contract accounts",
+   "shortName": "Metis",
+   "chainId": 1088
+  },
+  {
+   "code": "EIDA-1013",
+   "name": "Fantom: contract accounts",
+   "shortName": "Fantom",
+   "chainId": 250
+  },
+  {
+   "code": "EIDA-1014",
+   "name": "Sonic: contract accounts",
+   "shortName": "Sonic",
+   "chainId": 146
+  },
+  {
+   "code": "EIDA-1015",
+   "name": "Moonbeam: contract accounts",
+   "shortName": "Moonbeam",
+   "chainId": 1284
+  },
+  {
+   "code": "EIDA-1016",
+   "name": "Moonriver: contract accounts",
+   "shortName": "Moonriver",
+   "chainId": 1285
+  },
+  {
+   "code": "EIDA-1017",
+   "name": "Fraxtal: contract accounts",
+   "shortName": "Fraxtal",
+   "chainId": 252
+  },
+  {
+   "code": "EIDA-1018",
+   "name": "Kaia: contract accounts",
+   "shortName": "Kaia",
+   "chainId": 8217
+  },
+  {
+   "code": "EIDA-1019",
+   "name": "SX Network: contract accounts",
+   "shortName": "SX Network",
+   "chainId": 416
+  },
+  {
+   "code": "EIDA-1020",
+   "name": "Beam: contract accounts",
+   "shortName": "Beam",
+   "chainId": 4337
+  },
+  {
+   "code": "EIDA-1021",
+   "name": "Astar: contract accounts",
+   "shortName": "Astar",
+   "chainId": 592
+  },
+  {
+   "code": "EIDA-1022",
+   "name": "Blast: contract accounts",
+   "shortName": "Blast",
+   "chainId": 81457
+  },
+  {
+   "code": "EIDA-1023",
+   "name": "Harmony: contract accounts",
+   "shortName": "Harmony",
+   "chainId": 1666600000
+  },
+  {
+   "code": "EIDA-1024",
+   "name": "AirDAO: contract accounts",
+   "shortName": "AirDAO",
+   "chainId": 16718
+  },
+  {
+   "code": "EIDA-1025",
+   "name": "Cronos: contract accounts",
+   "shortName": "Cronos",
+   "chainId": 25
+  },
+  {
+   "code": "EIDA-1026",
+   "name": "DFK Chain: contract accounts",
+   "shortName": "DFK Chain",
+   "chainId": 53935
+  },
+  {
+   "code": "EIDA-1027",
+   "name": "Exosama: contract accounts",
+   "shortName": "Exosama",
+   "chainId": 2109
+  },
+  {
+   "code": "EIDA-1028",
+   "name": "Smart Bitcoin Cash: contract accounts",
+   "shortName": "Smart Bitcoin Cash",
+   "chainId": 10000
+  },
+  {
+   "code": "EIDA-1029",
+   "name": "Fuse: contract accounts",
+   "shortName": "Fuse",
+   "chainId": 122
+  },
+  {
+   "code": "EIDA-1030",
+   "name": "Ink: contract accounts",
+   "shortName": "Ink",
+   "chainId": 57073
+  },
+  {
+   "code": "EIDA-1031",
+   "name": "Orderly: contract accounts",
+   "shortName": "Orderly",
+   "chainId": 291
+  },
+  {
+   "code": "EIDA-1032",
+   "name": "ZKsync Era: contract accounts",
+   "shortName": "ZKsync Era",
+   "chainId": 324
+  },
+  {
+   "code": "EIDA-1033",
+   "name": "Core: contract accounts",
+   "shortName": "Core",
+   "chainId": 1116
+  },
+  {
+   "code": "EIDA-8888",
+   "name": "Register not yet on this list",
+   "shortName": "Register not listed yet"
+  },
+  {
+   "code": "EIDA-9999",
+   "name": "No onchain register",
+   "shortName": "No onchain register"
+  }
+ ]
+}

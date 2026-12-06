@@ -1,0 +1,85 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: #0b1220;
+  background: #fff;
+}
+
+a {
+  color: inherit;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #e6e8ee;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+.site-header nav a {
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.site-header .brand {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.wallet-button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 14px;
+  border: 1px solid #0b1220;
+  border-radius: 999px;
+  background: #0b1220;
+  color: #fff;
+  cursor: pointer;
+}
+
+.wallet-button[data-connected] {
+  background: #fff;
+  color: #0b1220;
+}
+
+.notice {
+  padding: 16px;
+  border: 1px solid #e6e8ee;
+  border-radius: 12px;
+  color: #4a5160;
+}
+
+.record dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+}
+
+.record dt {
+  color: #6b7280;
+}
+
+.record dd {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  word-break: break-all;
+}

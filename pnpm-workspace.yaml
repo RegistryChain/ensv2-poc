@@ -1,7 +1,9 @@
 packages:
   - contracts
+  - directory
   - gateway
   - scripts
 allowBuilds:
+  '@parcel/watcher': false
   esbuild: true
   mongodb-memory-server: false

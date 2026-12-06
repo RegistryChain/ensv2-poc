@@ -1,0 +1,31 @@
+{
+  "name": "@ensv2-poc/directory",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Entity.ID Directory front end, cloned from demo-ui for the ENSv2 POC (EID-805)",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "mongoose": "9.13.1",
+    "next": "16.4.6",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "server-only": "0.0.1",
+    "viem": "2.58.10",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "sass": "1.94.2",
+    "typescript": "5.9.3",
+    "vitest": "4.0.14"
+  }
+}
