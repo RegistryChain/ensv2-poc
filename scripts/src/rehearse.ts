@@ -47,7 +47,7 @@ const ANVIL_PORT = 8547;
 const GATEWAY_PORT = 8788;
 const FORK = `http://127.0.0.1:${ANVIL_PORT}`;
 const LABEL = "uni";
-const map = { label: LABEL, rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id", "public.entity.id", "dao.entity.id"] };
+const map = { label: LABEL, rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id"] };
 const ANVIL_KEY_0 = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80" as Hex; // Anvil default, local only
 
 const anvil = spawn("anvil", ["--fork-url", rpcUrl(), "--port", String(ANVIL_PORT), "--silent"], { stdio: "inherit" });

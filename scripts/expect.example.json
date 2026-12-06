@@ -7,7 +7,7 @@
       "addr": "<addr[\"60\"] of POC_ROOT_RECORD, if set>"
     },
     "<slug>.uni.eth": {
-      "text": { "name": "<text(name) of <slug>.public.entity.id>", "id.entity": "<slug>.uni.eth" }
+      "text": { "name": "<text(name) of <slug>.ai.entity.id>", "id.entity": "<slug>.uni.eth" }
     }
   }
 }

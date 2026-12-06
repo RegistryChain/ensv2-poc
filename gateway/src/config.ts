@@ -22,8 +22,8 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
-/** Short names, agents first (Kutaibah, EID-799, 2026-12-06): ERC-8004 agents, then companies, then DAOs. */
-export const DEFAULT_NAME_SUFFIXES = "ai.entity.id,public.entity.id,dao.entity.id";
+/** Short names over ERC-8004 agents only for now (Kutaibah, EID-804, 2026-12-06); add suffixes to the list to serve more. */
+export const DEFAULT_NAME_SUFFIXES = "ai.entity.id";
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const privateKey = required(env, "GATEWAY_V2_PRIVATE_KEY");

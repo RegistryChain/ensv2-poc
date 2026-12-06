@@ -23,5 +23,5 @@ services:
       - { key: ENTITY_STORE_COLLECTION, scope: RUN_TIME, value: entities }
       - { key: POC_LABEL, scope: RUN_TIME, value: uni }
       - { key: POC_ROOT_RECORD, scope: RUN_TIME, value: uniswap.dao.entity.id }
-      - { key: ENTITY_NAME_SUFFIXES, scope: RUN_TIME, value: "ai.entity.id,public.entity.id,dao.entity.id" }
+      - { key: ENTITY_NAME_SUFFIXES, scope: RUN_TIME, value: ai.entity.id }
       - { key: SIGNATURE_TTL_SECONDS, scope: RUN_TIME, value: "3600" }
