@@ -167,3 +167,26 @@ M2 calldata: `0xbc7b6d6262e8085dc65e4391951b180361573ff45f4355815c056727aa4846eb
   `addr` `0x6719…bF96`; `agent-6888.universe.eth` → `Minara AI`, `addr` `0xB27A…A138`. `id.entity` is presented as `<slug>.universe.eth`.
 - Not served (empty): `<slug>.ai.universe.eth`, companies (`acme-robotics.universe.eth`).
 - Side effect: the gateway serves one label, so Sepolia `uni.eth` now answers empty records.
+
+### Sepolia `entities` refreshed from mainnet (2026-12-06, Kutaibah: "update the sepolia.entities to latest")
+
+The Sepolia `EntityId.entities` was a one-off backfill of 2026-12-03 (54,145 Ethereum agents, no `agent-wallet` key), so
+`<slug>.universe.eth` served three-day-old agents. Ops mirrored the Ethereum-mainnet agents from the mainnet `entities`
+(current: the `entity-migrate tail --network mainnet` container on the 8004-sync droplet) with
+`scripts/ops/sync-sepolia-agents.mjs`, run on the droplet with the existing `entity-migrate` writer credentials.
+
+| | Before | Dry run | After (re-run of the dry run) |
+|---|---|---|---|
+| Ethereum agents on Sepolia | 54,145 | 2,717 new, 3,618 renamed, 50,527 changed, 0 Sepolia-only, 0 claimed | 56,862, identical to mainnet (0 differences) |
+| Agents with `agent-wallet` | 0 | | 25,615 |
+
+- Backup of every replaced or deleted document: droplet `/opt/8004/backups/eid-802/sepolia-entities-agents-before-2026-12-06T08-55-47-044Z.json` (54,145 docs, 96 MB).
+- Non-agent Sepolia records (`uniswap.dao.entity.id`, public test records) untouched.
+- `addr["60"]` = agent wallet, else owner (8004-sync writer rule; mainnet: 25,615 wallet, 31,247 owner, 0 exceptions), so
+  `<slug>.universe.eth` resolves to the agent wallet with the owner as fallback; no gateway change.
+- Renamed agents now resolve under their named id only, e.g. `minara-ai-6888.universe.eth` (was `agent-6888`).
+- Mainnet check at block 26,570,244 through both Universal Resolvers: `silverback-13026.universe.eth` → wallet
+  `0xD344…1794` (owner `0x3273…80f7`); `agent-9999.universe.eth` (no wallet) → owner `0xdDf9…DE26`;
+  `normie-5295-dope-56859.universe.eth` (newest agent) → `0xde15…D336`; `agent-6888.universe.eth` → empty.
+- It is a snapshot: new mainnet agents reach Sepolia only when the script runs again.
+
