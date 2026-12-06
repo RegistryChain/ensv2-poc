@@ -1,4 +1,5 @@
-import { isAddress } from 'viem'
+import { createPublicClient, http, isAddress } from 'viem'
+import { mainnet } from 'viem/chains'
 
 import { universeName } from './names'
 
@@ -131,5 +132,27 @@ export async function gitcoinScoreOn(): Promise<boolean> {
     return res.ok
   } catch {
     return false
+  }
+}
+
+/** ERC-7930 form of the mainnet Identity Registry, as the gateway keys its ENSIP-25 `agent-registration` record. */
+const REGISTRY_7930 = '0x000100000101148004a169fb4a3325136eb29fa0ceb6d2e539a432'
+
+/**
+ * The agent's ENS records as any ENS client reads them: viem through the Universal Resolver, which follows the
+ * gateway's CCIP-Read. Null when the read fails, so the page can say so instead of breaking.
+ */
+export async function ensRecords(name: string, agentId: null | string): Promise<null | Record<string, unknown>> {
+  const keys = ['name', 'description', 'avatar', 'url', 'agent-uri', 'agent-wallet', 'agent-endpoint[mcp]', 'agent-endpoint[a2a]', 'agent-context']
+  if (agentId) keys.push(`agent-registration[${REGISTRY_7930}][${agentId}]`)
+  const client = createPublicClient({ chain: mainnet, transport: http('https://ethereum-rpc.publicnode.com', { timeout: 10_000 }) })
+  try {
+    const [address, ...values] = await Promise.all([
+      client.getEnsAddress({ name }),
+      ...keys.map((key) => client.getEnsText({ name, key })),
+    ])
+    return { address, text: Object.fromEntries(keys.map((k, i) => [k, values[i]])) }
+  } catch {
+    return null
   }
 }

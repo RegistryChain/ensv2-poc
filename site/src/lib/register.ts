@@ -20,6 +20,16 @@ export const identityRegistryAbi = [
     outputs: [{ name: 'agentId', type: 'uint256' }],
   },
   {
+    type: 'function',
+    name: 'setAgentURI',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'agentId', type: 'uint256' },
+      { name: 'newURI', type: 'string' },
+    ],
+    outputs: [],
+  },
+  {
     type: 'event',
     name: 'Registered',
     inputs: [
@@ -123,8 +133,11 @@ export function formError(form: AgentForm): null | string {
 
 type Service = { name: string; endpoint: string; mcpTools?: string[]; a2aSkills?: string[] }
 
-/** The EIP-8004 registration file, in /form-ai's order: profile links, then endpoints; empty fields left out. */
-export function registrationFile(form: AgentForm) {
+/**
+ * The EIP-8004 registration file, in /form-ai's order: profile links, then endpoints; empty fields left out. With
+ * `ens` (known only after the mint) it also names the agent's ENS name and its own registry entry (ENSIP-25 link back).
+ */
+export function registrationFile(form: AgentForm, ens?: { name: string; agentId: string }) {
   const t = (v: string) => v.trim()
   const services: Service[] = []
   if (t(form.website)) services.push({ name: 'web', endpoint: t(form.website) })
@@ -139,13 +152,15 @@ export function registrationFile(form: AgentForm) {
     const skills = list(form.a2aSkills)
     services.push({ name: 'A2A', endpoint: t(form.a2a), ...(skills.length ? { a2aSkills: skills } : {}) })
   }
+  if (ens) services.push({ name: 'ENS', endpoint: ens.name })
+  const registrations = ens ? [{ agentId: Number(ens.agentId), agentRegistry: `eip155:1:${IDENTITY_REGISTRY}` }] : []
   return {
     type: REGISTRATION_TYPE,
     name: t(form.name),
     description: t(form.description),
     image: t(form.image),
     services,
-    registrations: [],
+    registrations,
     supportedTrusts: TRUSTS.map((x) => x.type).filter((x) => form.trusts.includes(x)),
     active: true,
     x402support: form.x402,
