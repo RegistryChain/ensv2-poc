@@ -7,11 +7,12 @@ Agents on `universe.eth`: ERC-8004 agents on Ethereum mainnet, each with its nam
 | Page | What |
 |---|---|
 | `/` | Mainnet agents, by agent ID, with search by name or ENS name. |
-| `/agent/<agent>.universe.eth` | One agent: its universe name, owner, chain and ERC-8004 agent ID. Says "You own this agent" to the owner. |
+| `/agent/<agent>.universe.eth` | One agent: its universe name, owner, chain and ERC-8004 agent ID. Says "You own this agent" to the owner. "Owner verified · zkPassport" when the owner wallet passed zkPassport (also on the cards); until then the logged-in owner gets the "Verify with ZKPassport" button, with the settings the gateway gives at `GET /kyc/zkpassport`. |
 | `/mine` | Log in with a wallet; lists the agents it owns. |
 | `/new` | Create an ERC-8004 agent on Ethereum mainnet from the logged-in wallet, in the Entity.ID `/form-ai` steps (Basics, Services, Capabilities, Profile, Review). One `register(agentURI)` on the Identity Registry `0x8004A169…a432`, the registration file on chain as a `data:` URI, the network fee paid by the creator. The agent index picks new Ethereum agents up every 10 minutes and the gateway then serves `<name>-<agentId>.universe.eth`; the page waits for it before calling the name live. Then **Rent a clean name**: the owner picks `<label>.universe.eth`, a term of 1, 2 or 5 years at the registrar's `price()`, approves USDC and claims through `UniverseRegistrar` (docs/registrar.md). The rent step shows only when `NEXT_PUBLIC_UNIVERSE_REGISTRAR` holds the deployed registrar. Logic and tests in `src/lib/register.ts` and `src/lib/rent.ts`. |
 | `/api/owned?owner=0x…` | The same list as JSON. |
 | `/api/attest` | POST, passes `{ label, agentId, claimer }` to the gateway's `/claim/attest`. |
+| `/api/kyc` | POST, passes the owner's zkPassport proof `{ wallet, proofs, queryResult }` to the gateway's `/kyc/zkpassport`. |
 
 Every agent is named `<slug>.universe.eth`, see `src/lib/names.ts`.
 
@@ -22,4 +23,4 @@ pnpm dev                                    # http://localhost:3000
 pnpm test && pnpm typecheck && pnpm build
 ```
 
-Next: Claim (the owner mints `<agent>.universe.eth` as an ENSv2 name through a registrar under `universe.eth`) and the owner's KYC receipt.
+Next: Claim (the owner mints `<agent>.universe.eth` as an ENSv2 name through a registrar under `universe.eth`).

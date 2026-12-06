@@ -12,6 +12,7 @@ describe('toAgent', () => {
       agentId: '6888',
       image: 'https://example.com/a.png',
       description: '',
+      ownerKyc: 'zkpassport',
     })
     expect(agent).toEqual({
       name: 'Minara AI',
@@ -21,7 +22,13 @@ describe('toAgent', () => {
       agentId: '6888',
       image: 'https://example.com/a.png',
       description: '',
+      ownerKyc: 'zkpassport',
     })
+  })
+
+  it('takes ownerKyc only when it is zkpassport', () => {
+    expect(toAgent({ ensName: 'a.universe.eth' })?.ownerKyc).toBe('')
+    expect(toAgent({ ensName: 'a.universe.eth', ownerKyc: 'other' })?.ownerKyc).toBe('')
   })
 
   it('drops records that are not agents and non-https images', () => {

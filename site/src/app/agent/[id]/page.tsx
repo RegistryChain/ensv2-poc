@@ -1,16 +1,18 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { KycBadge } from '@/components/KycBadge'
 import { chainLabel } from '@/lib/chains'
-import { getAgent } from '@/lib/agents'
+import { getAgent, getKycSettings } from '@/lib/agents'
 import { universeName } from '@/lib/names'
 import { OwnerBadge } from './OwnerBadge'
+import { VerifyOwner } from './VerifyOwner'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AgentPage({ params }: { params: Promise<{ id: string }> }) {
   const name = universeName(decodeURIComponent((await params).id))
-  const agent = name ? await getAgent(name).catch(() => null) : null
+  const [agent, kyc] = await Promise.all([name ? getAgent(name).catch(() => null) : null, getKycSettings()])
   if (!agent) {
     notFound()
   }
@@ -27,8 +29,9 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       </p>
       <h1>{agent.name}</h1>
       <p className="lede">
-        <code>{agent.universeName}</code> <OwnerBadge owner={agent.owner} />
+        <code>{agent.universeName}</code> <OwnerBadge owner={agent.owner} /> <KycBadge ownerKyc={agent.ownerKyc} />
       </p>
+      {!agent.ownerKyc && kyc && <VerifyOwner owner={agent.owner} settings={kyc} />}
       {agent.description && <p>{agent.description}</p>}
       <dl className="record">
         {rows

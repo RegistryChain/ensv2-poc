@@ -13,6 +13,7 @@ import { onChains } from "./agents.js";
 import { text } from "./record/codec.js";
 import { parseKey } from "./record/keys.js";
 import { dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
+import { verifiedOwners, type ReputationStore } from "./reputation.js";
 import type { EntityDocument, EntityStore } from "./store.js";
 
 export const resolverAbi = parseAbi([
@@ -102,12 +103,48 @@ export async function rootDoc(store: EntityStore, map: NameMap): Promise<EntityD
   return { ...(doc ?? { _id: "" }), addr };
 }
 
+/** Text key of the owner's KYC label: `zkpassport` when the agent's `owner` passed zkPassport, else `""`. */
+export const OWNER_KYC = "owner-kyc";
+
+/** Text keys a profile call asks for: `text`, also inside `multicall`. */
+function textKeys(call: Hex): string[] {
+  try {
+    const decoded = decodeFunctionData({ abi: resolverAbi, data: call });
+    if (decoded.functionName === "text") return [decoded.args[1]];
+    if (decoded.functionName === "multicall") return decoded.args[0].flatMap(textKeys);
+  } catch {
+    // answerProfile reports malformed calls
+  }
+  return [];
+}
+
+export interface AnswerOptions {
+  reputation?: ReputationStore;
+  log?: (line: Record<string, unknown>) => void;
+}
+
+/**
+ * `owner-kyc` comes from the reputation store only, never from the agent index (a stored value is replaced):
+ * overlaid on a copy of the record, looked up only when the call asks for it.
+ */
+async function withOwnerKyc(doc: EntityDocument | null, call: Hex, options: AnswerOptions): Promise<EntityDocument | null> {
+  if (!doc || !textKeys(call).includes(OWNER_KYC)) return doc;
+  const owner = typeof doc.owner === "string" ? doc.owner.toLowerCase() : "";
+  const verified = owner ? (await verifiedOwners(options.reputation, [owner], options.log)).has(owner) : false;
+  return { ...doc, [OWNER_KYC]: verified ? "zkpassport" : "" };
+}
+
 /**
  * Answer the exact calldata from an OffchainLookup: `resolve(name, data)` (ENSIP-10) or a bare legacy
  * getter (`addr`, `text`, `contenthash`) for clients without ENSIP-10. A bare getter only carries a node,
  * so it is answered for `<label>.eth` itself and empty for anything else.
  */
-export async function answer(request: Hex, store: EntityStore, map: NameMap): Promise<{ name: string | null; result: Hex }> {
+export async function answer(
+  request: Hex,
+  store: EntityStore,
+  map: NameMap,
+  options: AnswerOptions = {},
+): Promise<{ name: string | null; result: Hex }> {
   let decoded;
   try {
     decoded = decodeFunctionData({ abi: resolverAbi, data: request });
@@ -130,12 +167,12 @@ export async function answer(request: Hex, store: EntityStore, map: NameMap): Pr
       // Agents on another chain resolve empty, as if they were not in the store (mainnet only for now).
       if (doc && !onChains(doc, map.chainIds)) doc = null;
     }
-    return { name, result: answerProfile(inner, doc, map) };
+    return { name, result: answerProfile(inner, await withOwnerKyc(doc, inner, options), map) };
   }
   if (decoded.functionName === "multicall") throw new BadRequest("multicall must be wrapped in resolve(name, data)");
   const node = decoded.args[0];
   const root = `${map.label}.eth`;
   const doc = node === namehash(root) ? await rootDoc(store, map) : null;
-  return { name: doc ? root : null, result: answerProfile(request, doc, map) };
+  return { name: doc ? root : null, result: answerProfile(request, await withOwnerKyc(doc, request, options), map) };
 }
 

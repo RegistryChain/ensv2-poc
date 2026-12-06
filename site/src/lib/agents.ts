@@ -19,6 +19,8 @@ export type Agent = {
   agentId: null | string
   image: string
   description: string
+  /** `zkpassport` when the owner wallet passed zkPassport (the gateway's `owner-kyc` record), else `''`. */
+  ownerKyc: 'zkpassport' | ''
 }
 
 export type AgentPage = { agents: Agent[]; page: number }
@@ -41,6 +43,7 @@ export function toAgent(record: Record<string, unknown>): Agent | null {
     agentId: text(String(record.agentId ?? '')) || null,
     image: image.startsWith('https://') ? image : '',
     description: text(record.description).slice(0, 280),
+    ownerKyc: record.ownerKyc === 'zkpassport' ? 'zkpassport' : '',
   }
 }
 
@@ -89,4 +92,22 @@ export function agentsOwnedBy(wallet: string, page = 0): Promise<AgentPage> {
 export async function getAgent(name: string): Promise<Agent | null> {
   const body = await getJson(`${API}/agents/${encodeURIComponent(name)}`)
   return body ? toAgent(body) : null
+}
+
+/** The gateway's zkPassport settings; the owner's verify button must use the same ones for its proof to pass. */
+export type KycSettings = { domain: string; scope: string; devMode: boolean }
+
+/** null when the gateway has zkPassport verification off (or does not answer). */
+export async function getKycSettings(): Promise<KycSettings | null> {
+  try {
+    const res = await fetch(`${API}/kyc/zkpassport`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(10_000) })
+    if (!res.ok) {
+      return null
+    }
+    const body = (await res.json()) as Record<string, unknown>
+    const domain = text(body.domain)
+    return domain ? { domain, scope: text(body.scope), devMode: body.devMode === true } : null
+  } catch {
+    return null
+  }
 }
