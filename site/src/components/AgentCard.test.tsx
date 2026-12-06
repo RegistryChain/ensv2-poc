@@ -65,3 +65,18 @@ describe('owner Human Passport score pill', () => {
     expect(renderToStaticMarkup(<ScorePill score="" />)).toBe('')
   })
 })
+
+describe('human marks next to the name', () => {
+  it('shows a blue check and the score for a verified, scored owner', () => {
+    const html = renderToStaticMarkup(<AgentCard agent={{ ...AGENT, ownerKyc: 'zkpassport', ownerReputationGitcoin: '32.5' }} />)
+    expect(html).toContain('hcheck hcheck-on')
+    expect(html).toContain('HP 32.5')
+  })
+
+  it('shows an outlined check and "HP –" for every other agent', () => {
+    const html = renderToStaticMarkup(<AgentCard agent={AGENT} />)
+    expect(html).toContain('No verified human yet')
+    expect(html).toContain('HP –')
+    expect(html).not.toContain('hcheck-on')
+  })
+})

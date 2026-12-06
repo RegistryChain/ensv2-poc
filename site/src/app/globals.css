@@ -598,3 +598,63 @@ h1 {
     font-size: 28px;
   }
 }
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name-row strong {
+  min-width: 0;
+}
+
+.hcheck {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.hcheck polygon {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 5;
+  opacity: 0.6;
+}
+
+.hcheck path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+
+.hcheck-on polygon {
+  fill: #1d9bf0;
+  stroke: none;
+  opacity: 1;
+}
+
+.hcheck-on path {
+  stroke: #fff;
+  opacity: 1;
+}
+
+.hp {
+  flex: none;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font: 600 11px var(--font-mono), ui-monospace, monospace;
+  line-height: 18px;
+}
+
+.hp-on {
+  border-color: rgb(46 230 168 / 70%);
+  background: rgb(46 230 168 / 12%);
+  color: var(--mint);
+}
