@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </span>
             </Link>
             <nav>
-              <Link href="/">Agents</Link>
+              <Link href="/agents">Agents</Link>
               <Link href="/mine">Your agents</Link>
               <Link href="/new">Create agent</Link>
             </nav>
