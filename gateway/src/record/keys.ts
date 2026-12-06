@@ -1,15 +1,15 @@
-// Vendored from RegistryChain RC-MCP packages/schema/src/record/keys.ts (main, commit f0c0cba).
-// Do not edit here: change the schema package and re-vendor. entity.schema.json is checked by SHA-256 in test/record.test.ts.
+// Text-record key rules: which keys exist, how parameterized keys nest, and which are public.
+// Adapted from our team's existing record-schema package (written before the hackathon), trimmed to what the gateway
+// needs. entity.schema.json is pinned by SHA-256 in test/record.test.ts.
 import schemaJson from "./entity.schema.json" with { type: "json" };
 
 export type Visibility = "public" | "private" | "registrar";
-export type EntityKind = "company" | "super-entity" | "agent" | "dao";
 export type ParameterType = "array" | "map";
 
-/** One JSON Schema entry of entity.schema.json, with the ENSIP-27 and Entity.ID annotations it carries. */
+/** One JSON Schema entry of entity.schema.json, with the ENSIP-27 annotations it carries. */
 export interface KeyDefinition {
   type: "string";
-  description: string;
+  description?: string;
   pattern?: string;
   format?: string;
   enum?: string[];
@@ -20,7 +20,6 @@ export interface KeyDefinition {
   "x-parameterTypes"?: ParameterType[];
   "x-index-of"?: string;
   "x-visibility": string;
-  "x-kinds": EntityKind[];
   "x-source"?: string;
   "x-leaf-only"?: boolean;
   /** On a list anchor: the most items the list may hold (its last array parameter runs 0 to n-1). */
@@ -38,15 +37,14 @@ export interface EntityJsonSchema {
   required: string[];
   properties: Record<string, KeyDefinition>;
   patternProperties: Record<string, KeyDefinition>;
-  "x-folded": { key: string; why: string }[];
   [annotation: string]: unknown;
 }
 
-/** entity.schema.json 1.1.0-draft, the one contract for Entity.ID records. */
+/** entity.schema.json 1.1.0-draft: the record keys the gateway serves. */
 export const entitySchema = schemaJson as unknown as EntityJsonSchema;
 export const ENTITY_SCHEMA_ID = entitySchema.$id;
 export const ENTITY_SCHEMA_VERSION = ENTITY_SCHEMA_ID.split("/").pop()!;
-/** Entity.ID names are hostnames (EID-315): every label 1 to 63 of [a-z0-9-], no hyphen at either end. */
+/** Record names are hostnames: every label 1 to 63 of [a-z0-9-], no hyphen at either end. */
 export const ENTITY_ID_PATTERN = new RegExp(
   entitySchema.properties["id.entity"]!.pattern!,
 );
@@ -95,7 +93,6 @@ export interface KeySpec {
   visibility: Visibility;
   /** The full `x-visibility` text, when it says more than the level. */
   visibilityNote?: string;
-  kinds: EntityKind[];
   recordType: "text" | "data";
   /** True for a dotted key that never has children (indexed by readers). */
   leafOnly: boolean;
@@ -150,10 +147,9 @@ function specOf(
       : {}),
     visibility,
     ...(note !== visibility ? { visibilityNote: note } : {}),
-    kinds: definition["x-kinds"],
     recordType: definition.recordType === "data" ? "data" : "text",
     leafOnly: definition["x-leaf-only"] === true,
-    description: definition.description,
+    description: definition.description ?? "",
     ...(definition["x-source"] ? { source: definition["x-source"] } : {}),
     definition,
   };

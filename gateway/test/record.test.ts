@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { text } from "../src/record/codec.js";
 import { fixtureDocs } from "./helpers.js";
 
-describe("vendored record codec", () => {
-  it("entity.schema.json is the RC-MCP copy (main f0c0cba)", () => {
+describe("record codec", () => {
+  it("entity.schema.json is the pinned copy", () => {
     const file = readFileSync(new URL("../src/record/entity.schema.json", import.meta.url));
     expect(createHash("sha256").update(file).digest("hex")).toBe(
-      "a6a5de73c99efce22e79ca642e8f25850511c5da718f4e7e8cb4f57cdd81dea9",
+      "7867fd9406539f590b19fb7fa00648aae46678f3e59183e5f450b012b758b334",
     );
   });
 
@@ -16,7 +16,7 @@ describe("vendored record codec", () => {
     const [dao] = fixtureDocs();
     expect(text(dao!, "name")).toBe("Uniswap");
     expect(text(dao!, "dao-role-label[0]")).toBe("UNI holders");
-    expect(text(dao!, "id.entity")).toBe("uniswap.dao.entity.id");
+    expect(text(dao!, "id.entity")).toBe("uniswap.dao.registry.test");
     expect(text(dao!, "id.entity.source-record-id")).toBe(""); // private
     expect(text(dao!, "not-a-key")).toBe("");
   });
