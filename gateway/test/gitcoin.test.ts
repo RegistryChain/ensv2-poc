@@ -151,6 +151,11 @@ describe("POST /reputation/gitcoin", () => {
     fetchFn.mockResolvedValue(hpAnswer("12"));
     expect(await (await post({ wallet: OWNER })).json()).toMatchObject({ ownerReputationGitcoin: "12" });
     expect(fetchFn).toHaveBeenCalledTimes(1);
+    // A 0 from today is fetched again: the owner may have just added stamps.
+    await reputation.setGitcoin(OWNER, { score: 0, fetchedAt: "2026-12-06" });
+    fetchFn.mockResolvedValue(hpAnswer("21.4"));
+    expect(await (await post({ wallet: OWNER })).json()).toMatchObject({ ownerReputationGitcoin: "21.4" });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the zkPassport status of the row", async () => {
