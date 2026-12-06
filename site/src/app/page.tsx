@@ -2,14 +2,22 @@ import Link from 'next/link'
 
 import { AgentGrid } from '@/components/AgentCard'
 import { FeatureCards } from '@/components/FeatureCards'
-import { listAgents } from '@/lib/agents'
+import { getAgent, listAgents, type Agent } from '@/lib/agents'
 
 export const dynamic = 'force-dynamic'
 
 const FEATURED = 6
+/** The team's own agents lead the featured row; without an image of their own they show the universe.eth logo. */
+const PINNED = ['ethglobal.universe.eth', 'ensv2-agentid.universe.eth']
+const LOGO = '/universe-logo.png'
 
 export default async function HomePage() {
-  const featured = await listAgents().catch(() => null)
+  const [featured, ...pinned] = await Promise.all([
+    listAgents().catch(() => null),
+    ...PINNED.map((n) => getAgent(n).catch(() => null)),
+  ])
+  const ours = pinned.filter((a): a is Agent => a !== null).map((a) => ({ ...a, image: a.image || LOGO }))
+  const ourIds = new Set(ours.map((a) => a.agentId))
 
   return (
     <>
@@ -25,7 +33,7 @@ export default async function HomePage() {
       {!featured ? (
         <p className="notice">The agent list is not answering right now. Try again in a moment.</p>
       ) : (
-        <AgentGrid agents={featured.agents.slice(0, FEATURED)} />
+        <AgentGrid agents={[...ours, ...featured.agents.filter((a) => !ourIds.has(a.agentId))].slice(0, FEATURED)} />
       )}
     </>
   )
