@@ -4,6 +4,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { makeApp } from "../src/app.js";
 import { validLabel } from "../src/claim.js";
 import { loadConfig } from "../src/config.js";
+import { loadReserved, parseReserved } from "../src/reserved.js";
 import { MemoryEntityStore, type EntityDocument } from "../src/store.js";
 
 const CCIP_KEY = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d" as Hex; // test-only (Anvil #1)
@@ -29,6 +30,7 @@ const app = (claim = true) =>
     now: () => NOW,
     log: () => {},
     ...(claim ? { claim: { privateKey: CLAIM_KEY, registrar: REGISTRAR, chainId: 1, ttlSeconds: 900 } } : {}),
+    reserved: parseReserved("# test\nuniswap\tdao\nlinkedin\tbrand\ngermany\tprotected\n"),
   });
 
 const post = (body: unknown, a = app()) =>
@@ -81,11 +83,10 @@ describe("POST /claim/attest", () => {
     expect(await one()).not.toBe(await one());
   });
 
-  it("keeps an agent's index name for that agent (agents first)", async () => {
+  it("rents any label to the owner of agentId, another agent's index name included", async () => {
     expect((await post({ label: "minara-6888", agentId: "6888", claimer: ALICE })).status).toBe(200);
-    expect((await post({ label: "minara-6888", agentId: "7", claimer: ALICE })).status).toBe(409);
-    // Another chain's agent holds its name too; a record that is not an agent holds nothing.
-    expect((await post({ label: "looper", agentId: "94084", claimer: ALICE })).status).toBe(409);
+    expect((await post({ label: "minara-6888", agentId: "7", claimer: ALICE })).status).toBe(200);
+    expect((await post({ label: "looper", agentId: "94084", claimer: ALICE })).status).toBe(200);
     expect((await post({ label: "plain", agentId: "7", claimer: ALICE })).status).toBe(200);
   });
 
@@ -102,13 +103,27 @@ describe("POST /claim/attest", () => {
     expect((await post({ label: "plain", claimer: ALICE })).status).toBe(404);
   });
 
+  it("refuses reserved names, and says so before the claim", async () => {
+    for (const [label, words] of [["uniswap", "DAO's own address"], ["linkedin", "DNS verification"], ["germany", "cannot be claimed"]] as const) {
+      const res = await post({ label, agentId: "6888", claimer: ALICE });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as { message: string }).message).toContain(words);
+    }
+    expect(await (await app().request("/claim/reserved/LinkedIn")).json()).toMatchObject({ label: "linkedin", reserved: "brand" });
+    expect(await (await app().request("/claim/reserved/minara")).json()).toMatchObject({ reserved: null, message: null });
+  });
+
+  it("ships a reserved list with brands, DAOs and protected names", () => {
+    const list = loadReserved();
+    expect(list.size).toBeGreaterThan(90_000);
+    expect([list.get("linkedin"), list.get("uniswap"), list.get("germany"), list.get("ethglobal")]).toEqual(["brand", "dao", "protected", undefined]);
+  });
+
   it("claims by the short name the site shows (`minara` for `minara-6888`)", async () => {
     const res = await post({ label: "minara", claimer: ALICE });
     expect(res.status).toBe(200);
     expect(((await res.json()) as { attestation: { agentId: string } }).attestation.agentId).toBe("6888");
     expect((await post({ label: "minara", claimer: BOB })).status).toBe(403);
-    // Agents first holds for the short name too.
-    expect((await post({ label: "minara", agentId: "7", claimer: ALICE })).status).toBe(409);
   });
 
   it("refuses what the registrar would refuse, and answers 503 until claims are open", async () => {

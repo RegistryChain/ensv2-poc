@@ -52,7 +52,7 @@ export default async function AgentPage({ params }: { params: Promise<{ id: stri
       </p>
       {!agent.ownerKyc && kyc && <VerifyOwner owner={agent.owner} settings={kyc} />}
       {!agent.ownerReputationGitcoin && gitcoin && <FetchScore owner={agent.owner} />}
-      <ClaimName agent={{ universeName: agent.universeName, owner: agent.owner, chainId: agent.chainId }} />
+      <ClaimName agent={{ universeName: agent.universeName, owner: agent.owner, chainId: agent.chainId, agentId: agent.agentId }} />
       {agent.description && <p>{agent.description}</p>}
       <dl className="record">
         {rows

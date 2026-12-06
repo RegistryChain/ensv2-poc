@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import { makeApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { MongoReputationStore } from "./reputation.js";
+import { loadReserved } from "./reserved.js";
 import { signerAddress } from "./signer.js";
 import { MongoEntityStore } from "./store.js";
 
@@ -14,6 +15,7 @@ const app = makeApp({
   privateKey: config.privateKey,
   ttlSeconds: config.ttlSeconds,
   claim: config.claim,
+  reserved: loadReserved(),
   reputation,
   zkpassport: config.zkpassport,
   gitcoin: config.gitcoin,

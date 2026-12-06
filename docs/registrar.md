@@ -88,8 +88,13 @@ minutes (`ATTESTATION_TTL_SECONDS`). Two bodies:
   signs its `agentId` only when `claimer` is the agent's owner in the index. 404 when no agent has that name, 403
   when `claimer` is not its owner, 409 when the agent is on another chain than the registrar.
 - **Rent a clean name** (Kutaibah, EID-809, 2026-12-06), body `{ label, agentId, claimer }`: the owner picks any
-  label the registrar accepts, except one that is already another agent's name in the index (`<slug>.universe.eth`
-  of a different agent, on any chain, is 409: agents first). An agent's own index name stays rentable by that agent.
+  label the registrar accepts, another agent's index name included (owner's call, 2026-12-06: first to claim gets
+  it). The site's agent page and `/new` both use this path.
+- **Reserved names** (both ways in): the gateway never signs a label in `gateway/data/reserved.tsv` (409 with the
+  reason; `GET /claim/reserved/<label>` tells the site before the claim). `dao` (about 1,000, from our DAO list) waits
+  for a claim from the DAO's own address, `brand` (about 87,000, Tranco top-100k sites) for DNS verification of the
+  brand's domain; both are planned. `protected` (about 9,300: countries, organisations, regulated words, system names)
+  is never claimable. Rebuild with `gateway/scripts/build-reserved.py` (sources in its header).
   The endpoint does not check ownership here, because a just-created agent may not be in the index yet.
 
 Either way only agents on the registrar's chain are attested, and the registrar checks `ownerOf(agentId) == claimer`

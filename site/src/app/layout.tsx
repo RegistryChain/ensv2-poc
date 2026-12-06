@@ -32,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/agents">Agents</Link>
               <Link href="/mine">Your agents</Link>
               <Link href="/new">Create agent</Link>
+              <Link href="/trust">Trust</Link>
             </nav>
             <WalletButton />
           </header>
