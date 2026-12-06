@@ -177,6 +177,76 @@ h1 {
   transform: translateY(-2px);
 }
 
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+/* A capability, not a link: the CTA inside is what moves, so the card itself does not lift. */
+.feature-card:hover {
+  border-color: var(--line);
+  transform: none;
+}
+
+.feature-card:focus-within {
+  border-color: var(--accent);
+}
+
+.feature-card h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.feature-card h3 code,
+.feature-card .card-desc code {
+  color: var(--accent);
+}
+
+.feature-card .card-desc {
+  -webkit-line-clamp: unset;
+}
+
+.feature-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.section-head a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .card-head {
   display: flex;
   align-items: center;

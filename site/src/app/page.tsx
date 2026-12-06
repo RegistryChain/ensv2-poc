@@ -1,45 +1,31 @@
 import Link from 'next/link'
 
 import { AgentGrid } from '@/components/AgentCard'
-import { listAgents, PAGE_SIZE } from '@/lib/agents'
+import { FeatureCards } from '@/components/FeatureCards'
+import { listAgents } from '@/lib/agents'
 
 export const dynamic = 'force-dynamic'
 
-type Search = Promise<{ q?: string; page?: string }>
+const FEATURED = 6
 
-export default async function AgentsPage({ searchParams }: { searchParams: Search }) {
-  const { q = '', page: rawPage } = await searchParams
-  const page = Math.max(0, Math.min(Number.parseInt(rawPage ?? '0', 10) || 0, 400))
-  const result = await listAgents(q.trim(), page).catch(() => null)
-  const href = (p: number) => `/?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`
+export default async function HomePage() {
+  const featured = await listAgents().catch(() => null)
 
   return (
     <>
-      <h1>Every agent already has a name.</h1>
+      <h1>Give your agent a name, a verified owner, and a reputation.</h1>
       <p className="lede">
-        ERC-8004 agents on Ethereum, each with <code>&lt;agent&gt;.universe.eth</code>. Log in with the wallet that
-        owns an agent to see yours.
+        ERC-8004 agents on Ethereum, each one a real <code>universe.eth</code> name.
       </p>
-      <form action="/" className="search">
-        <input defaultValue={q} name="q" placeholder="Search agents by name or ID" type="search" />
-        <button className="btn" type="submit">
-          Search
-        </button>
-      </form>
-      {!result ? (
+      <FeatureCards />
+      <div className="section-head">
+        <h2>Featured agents</h2>
+        <Link href="/agents">Browse all agents →</Link>
+      </div>
+      {!featured ? (
         <p className="notice">The agent list is not answering right now. Try again in a moment.</p>
-      ) : result.agents.length === 0 ? (
-        <p className="notice">No agent matches “{q}”.</p>
       ) : (
-        <>
-          {!q && <p className="hint">Showing agents with a profile picture. Search to find any agent by name or ID.</p>}
-          <AgentGrid agents={result.agents} />
-          <div className="pager">
-            {page > 0 ? <Link href={href(page - 1)}>← Previous</Link> : <span />}
-            <span>Page {page + 1}</span>
-            {result.agents.length === PAGE_SIZE ? <Link href={href(page + 1)}>Next →</Link> : <span />}
-          </div>
-        </>
+        <AgentGrid agents={featured.agents.slice(0, FEATURED)} />
       )}
     </>
   )
