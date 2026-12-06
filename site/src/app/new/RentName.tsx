@@ -90,8 +90,8 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
     const timer = window.setTimeout(async () => {
       try {
         // Brands, DAOs and protected names are refused by the gateway; say so before the chain is read.
-        const res = (await (await fetch(`/api/reserved/${label}`)).json().catch(() => ({}))) as { message?: null | string }
-        if (res.message) {
+        const res = (await (await fetch(`/api/reserved/${label}`)).json().catch(() => ({}))) as { reserved?: null | string; message?: null | string }
+        if (res.reserved && res.message) {
           if (live) setFree({ reserved: res.message })
           return
         }
