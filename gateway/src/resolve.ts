@@ -1,0 +1,113 @@
+import {
+  decodeFunctionData,
+  encodeAbiParameters,
+  getAddress,
+  isAddress,
+  isHex,
+  namehash,
+  parseAbi,
+  zeroAddress,
+  type Hex,
+} from "viem";
+import { text } from "./record/codec.js";
+import { dnsDecode, recordIdFor, type NameMap } from "./names.js";
+import type { EntityDocument, EntityStore } from "./store.js";
+
+export const resolverAbi = parseAbi([
+  "function resolve(bytes name, bytes data) view returns (bytes)",
+  "function addr(bytes32 node) view returns (address)",
+  "function addr(bytes32 node, uint256 coinType) view returns (bytes)",
+  "function text(bytes32 node, string key) view returns (string)",
+  "function contenthash(bytes32 node) view returns (bytes)",
+  "function multicall(bytes[] data) returns (bytes[] results)",
+]);
+
+/** A request the gateway cannot answer (unknown selector, malformed calldata): HTTP 400. */
+export class BadRequest extends Error {}
+
+const ETH_COIN_TYPE = 60n;
+
+/** `addr` is stored as `{ "<coinType>": "0x…" }` (8004-sync agent-entity.ts addrOf; coin type 60 = ETH). */
+function storedAddr(doc: EntityDocument | null, coinType: bigint): Hex | null {
+  const map = doc?.addr;
+  if (!map || typeof map !== "object") return null;
+  const value = (map as Record<string, unknown>)[coinType.toString()];
+  return typeof value === "string" && isHex(value) && value.length > 2 ? (value.toLowerCase() as Hex) : null;
+}
+
+function storedContenthash(doc: EntityDocument | null): Hex {
+  const value = doc?.contenthash;
+  return typeof value === "string" && isHex(value) ? (value.toLowerCase() as Hex) : "0x";
+}
+
+/** ABI-encoded return value of one profile call against one record (null record = every value empty). */
+export function answerProfile(call: Hex, doc: EntityDocument | null): Hex {
+  let decoded;
+  try {
+    decoded = decodeFunctionData({ abi: resolverAbi, data: call });
+  } catch {
+    throw new BadRequest(`unsupported or malformed call ${call.slice(0, 10)}`);
+  }
+  switch (decoded.functionName) {
+    case "addr": {
+      if (decoded.args.length === 1) {
+        const a = storedAddr(doc, ETH_COIN_TYPE);
+        return encodeAbiParameters([{ type: "address" }], [a && isAddress(a) ? getAddress(a) : zeroAddress]);
+      }
+      const [, coinType] = decoded.args;
+      return encodeAbiParameters([{ type: "bytes" }], [storedAddr(doc, coinType) ?? "0x"]);
+    }
+    case "text": {
+      const [, key] = decoded.args;
+      return encodeAbiParameters([{ type: "string" }], [doc ? text(doc, key) : ""]);
+    }
+    case "contenthash":
+      return encodeAbiParameters([{ type: "bytes" }], [storedContenthash(doc)]);
+    case "multicall": {
+      const [calls] = decoded.args;
+      const results = calls.map((c) => {
+        try {
+          return answerProfile(c, doc);
+        } catch (e) {
+          if (e instanceof BadRequest) return "0x" as Hex;
+          throw e;
+        }
+      });
+      return encodeAbiParameters([{ type: "bytes[]" }], [results]);
+    }
+    default:
+      throw new BadRequest(`unsupported call ${decoded.functionName}`);
+  }
+}
+
+/**
+ * Answer the exact calldata from an OffchainLookup: `resolve(name, data)` (ENSIP-10) or a bare legacy
+ * getter (`addr`, `text`, `contenthash`) for clients without ENSIP-10. A bare getter only carries a node,
+ * so it is answered for `<label>.eth` itself and empty for anything else.
+ */
+export async function answer(request: Hex, store: EntityStore, map: NameMap): Promise<{ name: string | null; result: Hex }> {
+  let decoded;
+  try {
+    decoded = decodeFunctionData({ abi: resolverAbi, data: request });
+  } catch {
+    throw new BadRequest(`unsupported or malformed call ${request.slice(0, 10)}`);
+  }
+  if (decoded.functionName === "resolve") {
+    const [dnsName, inner] = decoded.args;
+    let name: string;
+    try {
+      name = dnsDecode(dnsName);
+    } catch (e) {
+      throw new BadRequest(`bad DNS-encoded name: ${(e as Error).message}`);
+    }
+    const id = recordIdFor(name, map);
+    const doc = id ? await store.get(id) : null;
+    return { name, result: answerProfile(inner, doc) };
+  }
+  if (decoded.functionName === "multicall") throw new BadRequest("multicall must be wrapped in resolve(name, data)");
+  const node = decoded.args[0];
+  const root = `${map.label}.eth`;
+  const doc = node === namehash(root) ? await store.get(map.rootRecord) : null;
+  return { name: doc ? root : null, result: answerProfile(request, doc) };
+}
+

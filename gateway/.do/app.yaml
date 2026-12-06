@@ -1,0 +1,27 @@
+# DigitalOcean App Platform spec for the ENSv2 PoC gateway (EID-801). NOT applied yet: creating the app
+# costs money and needs Kutaibah's approval. Secrets are set as encrypted env values in DO, not here.
+#   doctl apps create --spec gateway/.do/app.yaml
+name: ensv2-poc-gateway
+region: fra
+services:
+  - name: gateway
+    github:
+      repo: RegistryChain/ensv2-poc
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    dockerfile_path: gateway/Dockerfile
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /health
+    envs:
+      - { key: GATEWAY_V2_PRIVATE_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: ENTITY_STORE_URL, scope: RUN_TIME, type: SECRET }
+      - { key: ENTITY_STORE_DB, scope: RUN_TIME, value: EntityId }
+      - { key: ENTITY_STORE_COLLECTION, scope: RUN_TIME, value: entities }
+      - { key: POC_LABEL, scope: RUN_TIME, value: uni }
+      - { key: POC_ROOT_RECORD, scope: RUN_TIME, value: uniswap.dao.entity.id }
+      - { key: ENTITY_NAME_SUFFIX, scope: RUN_TIME, value: public.entity.id }
+      - { key: SIGNATURE_TTL_SECONDS, scope: RUN_TIME, value: "3600" }

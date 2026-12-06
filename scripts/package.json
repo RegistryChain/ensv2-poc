@@ -1,0 +1,19 @@
+{
+  "name": "@ensv2-poc/scripts",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sepolia scripts for the ENSv2 PoC: V1 regression check (EID-801); deploy and e2e follow (EID-802, EID-803)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "v1-check": "tsx src/v1-check.ts"
+  },
+  "dependencies": {
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}
