@@ -134,7 +134,7 @@ used to gate anything.
 (`entities`), `POC_LABEL` (`universe`), `POC_ROOT_ADDR`, `POC_ROOT_RECORD` (optional), `ENTITY_NAME_SUFFIXES`,
 `ENTITY_CHAIN_IDS` (`1`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080), `REPUTATION_STORE_URL` (readWrite on the
 reputation collection only; unset = read through `ENTITY_STORE_URL`), `REPUTATION_COLLECTION` (`agent-reputation`),
-`ZKPASSPORT_DOMAIN` (the site's domain; unset = verification off), `ZKPASSPORT_SCOPE` (`universe.eth`),
+`ZKPASSPORT_DOMAIN` (the site's domains, comma separated, main one first; unset = verification off), `ZKPASSPORT_SCOPE` (`universe.eth`),
 `ZKPASSPORT_DEV_MODE` (`false`), `HUMAN_PASSPORT_API_KEY` (secret) and `HUMAN_PASSPORT_SCORER_ID` (both unset = score
 fetch off; need `REPUTATION_STORE_URL`), `REPUTATION_MAX_AGE_DAYS` (30). See `gateway/.env.example`.
 

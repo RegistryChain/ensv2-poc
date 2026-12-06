@@ -146,11 +146,11 @@ export function makeApp(deps: AppDeps) {
   /** The zkPassport settings the site's verify button must use, so its proofs match `POST /kyc/zkpassport`. */
   app.get("/kyc/zkpassport", (c) => {
     if (!deps.zkpassport || !deps.reputation) return c.json({ message: "zkPassport verification is off" }, 503);
-    const { domain, scope, devMode } = deps.zkpassport;
-    return c.json({ domain, scope, devMode, uniqueIdentifierType: "non-salted" });
+    const { domain, domains = [domain], scope, devMode } = deps.zkpassport;
+    return c.json({ domain, domains, scope, devMode, uniqueIdentifierType: "non-salted" });
   });
 
-  /** Verify an owner's zkPassport proof and record the wallet as verified: body `{ wallet, proofs, queryResult }`. */
+  /** Verify an owner's zkPassport proof and record the wallet as verified: body `{ wallet, proofs, queryResult, domain? }`. */
   app.post(
     "/kyc/zkpassport",
     bodyLimit({ maxSize: 4 * 1024 * 1024, onError: (c) => c.json({ message: "body too large" }, 413) }),

@@ -26,8 +26,8 @@ const sdk = vi.hoisted(() => {
       };
       return builder;
     }
-    verify(args: unknown) {
-      return verify(args);
+    verify(args: Record<string, unknown>) {
+      return verify({ ...args, domain: this.domain });
     }
   }
   return { verify, module: { ZKPassport, NullifierType: { NON_SALTED: 0 } } };
@@ -122,6 +122,18 @@ describe("POST /kyc/zkpassport", () => {
     expect(((await (await app.request("/agents/acme-ops.uni.eth")).json()) as { ownerKyc: string }).ownerKyc).toBe("zkpassport");
   });
 
+  it("verifies on any of the site's domains, the main one by default, and refuses others", async () => {
+    sdk.verify.mockResolvedValue({ verified: true, uniqueIdentifier: "1", uniqueIdentifierType: 0 });
+    const two = makeApp({ store: new MemoryEntityStore(fixtureDocs()), map: MAP, privateKey: KEY, ttlSeconds: 3600, reputation, zkpassport: { ...ZK, domains: ["universe.example", "alias.example"] }, now: () => NOW, log: () => {} });
+    expect(await (await two.request("/kyc/zkpassport")).json()).toMatchObject({ domain: "universe.example", domains: ["universe.example", "alias.example"] });
+    expect((await post({ ...proof(OWNER), domain: "Alias.Example" }, two)).status).toBe(200);
+    expect(sdk.verify.mock.calls[0]![0]).toMatchObject({ domain: "alias.example" });
+    expect((await post(proof(OWNER), two)).status).toBe(200);
+    expect(sdk.verify.mock.calls[1]![0]).toMatchObject({ domain: "universe.example" });
+    expect((await post({ ...proof(OWNER), domain: "evil.example" }, two)).status).toBe(400);
+    expect(sdk.verify).toHaveBeenCalledTimes(2);
+  });
+
   it("stores nothing when the proof does not verify", async () => {
     sdk.verify.mockResolvedValue({ verified: false, uniqueIdentifier: undefined, uniqueIdentifierType: undefined });
     expect((await post(proof(OWNER))).status).toBe(403);
@@ -152,7 +164,7 @@ describe("POST /kyc/zkpassport", () => {
   });
 
   it("GET gives the settings the button must use; both answer 503 when verification is off", async () => {
-    expect(await (await app.request("/kyc/zkpassport")).json()).toEqual({ ...ZK, uniqueIdentifierType: "non-salted" });
+    expect(await (await app.request("/kyc/zkpassport")).json()).toEqual({ ...ZK, domains: ["universe.example"], uniqueIdentifierType: "non-salted" });
     const off = makeApp({ store: new MemoryEntityStore(), map: MAP, privateKey: KEY, ttlSeconds: 3600, reputation, log: () => {} });
     expect((await off.request("/kyc/zkpassport")).status).toBe(503);
     expect((await post(proof(OWNER), off)).status).toBe(503);
@@ -168,6 +180,8 @@ describe("config", () => {
     const on = loadConfig({ ...ENV, REPUTATION_STORE_URL: "mongodb://writer@x/y", REPUTATION_COLLECTION: "rep", ZKPASSPORT_DOMAIN: "Universe.Example", ZKPASSPORT_DEV_MODE: "true" });
     expect(on.reputation).toEqual({ url: "mongodb://writer@x/y", collection: "rep", maxAgeDays: 30 });
     expect(on.zkpassport).toEqual({ domain: "universe.example", scope: "universe.eth", devMode: true });
+    const both = loadConfig({ ...ENV, REPUTATION_STORE_URL: "mongodb://writer@x/y", ZKPASSPORT_DOMAIN: "universe.example, Alias.Example" });
+    expect(both.zkpassport).toMatchObject({ domain: "universe.example", domains: ["universe.example", "alias.example"] });
   });
 
   it("refuses zkPassport without a write connection, and junk values", () => {

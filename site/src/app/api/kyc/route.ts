@@ -16,12 +16,12 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ message: 'body must be JSON { wallet, proofs, queryResult }' }, { status: 400 })
   }
-  const { wallet, proofs, queryResult } = (body ?? {}) as Record<string, unknown>
+  const { wallet, proofs, queryResult, domain } = (body ?? {}) as Record<string, unknown>
   try {
     const res = await fetch(`${API}/kyc/zkpassport`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ wallet, proofs, queryResult }),
+      body: JSON.stringify({ wallet, proofs, queryResult, domain }),
       cache: 'no-store',
       signal: AbortSignal.timeout(60_000),
     })

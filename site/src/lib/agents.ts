@@ -149,7 +149,7 @@ export async function getAgent(name: string): Promise<Agent | null> {
 }
 
 /** The gateway's zkPassport settings; the owner's verify button must use the same ones for its proof to pass. */
-export type KycSettings = { domain: string; scope: string; devMode: boolean }
+export type KycSettings = { domain: string; domains: string[]; scope: string; devMode: boolean }
 
 /** null when the gateway has zkPassport verification off (or does not answer). */
 export async function getKycSettings(): Promise<KycSettings | null> {
@@ -160,7 +160,8 @@ export async function getKycSettings(): Promise<KycSettings | null> {
     }
     const body = (await res.json()) as Record<string, unknown>
     const domain = text(body.domain)
-    return domain ? { domain, scope: text(body.scope), devMode: body.devMode === true } : null
+    const domains = Array.isArray(body.domains) ? body.domains.map(text).filter(Boolean) : [domain]
+    return domain ? { domain, domains, scope: text(body.scope), devMode: body.devMode === true } : null
   } catch {
     return null
   }
