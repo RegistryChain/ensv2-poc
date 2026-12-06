@@ -1,0 +1,13 @@
+{
+  "name": "uni.eth",
+  "subname": "<slug>.uni.eth",
+  "records": {
+    "uni.eth": {
+      "text": { "name": "<text(name) of POC_ROOT_RECORD>", "url": "<…>" },
+      "addr": "<addr[\"60\"] of POC_ROOT_RECORD, if set>"
+    },
+    "<slug>.uni.eth": {
+      "text": { "name": "<text(name) of <slug>.public.entity.id>" }
+    }
+  }
+}

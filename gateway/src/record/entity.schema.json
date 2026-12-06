@@ -1,0 +1,3334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://entity.id/schemas/entity/1.1.0-draft",
+  "title": "Entity",
+  "description": "One record on the Entity.ID registry: a company imported from GLEIF, a Super Entity, an AI agent or a DAO. class (ENSIP-27) is Org or Agent; entity-kind says which of the four it is, and x-kinds on each key says which kinds use it. GLEIF fields keep their LEI-CDF 3.1 meaning, ERC-8004 fields use ENS keys (ENSIP-25, ENSIP-26, profile, addr) where one exists, and Super Entity fields follow the RC-MCP canonical schema. Draft of 2026-11-18 (EID-163).",
+  "type": "object",
+  "properties": {
+    "class": {
+      "type": "string",
+      "description": "ENSIP-27 class of this name.",
+      "enum": [
+        "Org",
+        "Agent"
+      ],
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "schema": {
+      "type": "string",
+      "description": "ENSIP-27 pointer to this JSON Schema.",
+      "pattern": "^(ipfs://|https://|cbor:)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "ENSIP-18 description, at most 160 characters.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "avatar": {
+      "type": "string",
+      "description": "ENSIP-5 and ENSIP-12 logo or image.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "header": {
+      "type": "string",
+      "description": "Header (banner) image, like a LinkedIn profile banner. ENSIP-18 draft key, kept for a later feature.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "url": {
+      "type": "string",
+      "description": "ENSIP-5 website of the entity. Official contact of the entity, never a personal one.",
+      "format": "uri",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "email": {
+      "type": "string",
+      "description": "ENSIP-5 email address of the entity. Official contact of the entity, never a personal one.",
+      "format": "email",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "phone": {
+      "type": "string",
+      "description": "ENSIP-5 phone number of the entity as E.164. Official contact of the entity, never a personal one.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "location": {
+      "type": "string",
+      "description": "ENSIP-5 generic location, computed as \"<city>, <country>\".",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "description": "ENSIP-18 two-letter ISO 639-1 code, derived from GLEIF Entity.LegalName.xmllang (primary subtag; for a company).",
+      "pattern": "^[a-z]{2}$",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "ENSIP-18 tz database name.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "notice": {
+      "type": "string",
+      "description": "ENSIP-5 notice about this name, such as \"LEI lapsed\".",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "mail": {
+      "type": "string",
+      "description": "ENSIP-5 physical mailing address, such as the registered agent address of a Delaware company. Not the location.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "accounts-chains": {
+      "type": "string",
+      "description": "ENSIP-28 chains this name lists accounts on. Data record.",
+      "recordType": "data",
+      "x-source": "ENSIP-28",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "description": "Ethereum address that owns the record, in the plain ENS address form (0x followed by 40 hex characters).",
+      "pattern": "^0x[0-9a-fA-F]{40}$",
+      "x-source": "owner (ENS address form)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei": {
+      "type": "string",
+      "description": "Legal Entity Identifier, 20 characters.",
+      "pattern": "^[A-Z0-9]{18}[0-9]{2}$",
+      "x-source": "GLEIF LEI-CDF 3.1 LEI",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "legal-address-language": {
+      "type": "string",
+      "description": "Legal address: language of the address (BCP-47).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.xmllang",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-first-line": {
+      "type": "string",
+      "description": "Legal address: first address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.FirstAddressLine",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-number": {
+      "type": "string",
+      "description": "Legal address: house number.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.AddressNumber",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-number-within-building": {
+      "type": "string",
+      "description": "Legal address: number within the building.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.AddressNumberWithinBuilding",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-mail-routing": {
+      "type": "string",
+      "description": "Legal address: mail routing, such as c/o.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.MailRouting",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-city": {
+      "type": "string",
+      "description": "Legal address: city.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.City",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-region": {
+      "type": "string",
+      "description": "Legal address: region as ISO 3166-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.Region",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-country": {
+      "type": "string",
+      "description": "Legal address: country as ISO 3166-1 alpha-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.Country",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "legal-address-postal-code": {
+      "type": "string",
+      "description": "Legal address: postal code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.PostalCode",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-language": {
+      "type": "string",
+      "description": "Headquarters address: language of the address (BCP-47).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.xmllang",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-first-line": {
+      "type": "string",
+      "description": "Headquarters address: first address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.FirstAddressLine",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-number": {
+      "type": "string",
+      "description": "Headquarters address: house number.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.AddressNumber",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-number-within-building": {
+      "type": "string",
+      "description": "Headquarters address: number within the building.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.AddressNumberWithinBuilding",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-mail-routing": {
+      "type": "string",
+      "description": "Headquarters address: mail routing, such as c/o.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.MailRouting",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-city": {
+      "type": "string",
+      "description": "Headquarters address: city.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.City",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-region": {
+      "type": "string",
+      "description": "Headquarters address: region as ISO 3166-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.Region",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-country": {
+      "type": "string",
+      "description": "Headquarters address: country as ISO 3166-1 alpha-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.Country",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "headquarters-address-postal-code": {
+      "type": "string",
+      "description": "Headquarters address: postal code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.PostalCode",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "registration-authority-id": {
+      "type": "string",
+      "description": "The register the entity is in, one field for every kind: a GLEIF RA code for a legal entity (RA000602 is Delaware), an Entity.ID registry chain code for an internal entity (RC0000001), 8004:<chainId> for an ERC-8004 agent, an Entity.ID DAO register EIDA- plus 4 characters for a DAO (a chain or a registry contract; EIDA-9999 = none, the DAO only votes offchain).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.RegistrationAuthority.RegistrationAuthorityID",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19",
+      "examples": [
+        "RA000602",
+        "RC0000001",
+        "8004:8453",
+        "EIDA-1001"
+      ]
+    },
+    "registration-authority-other": {
+      "type": "string",
+      "description": "Register name when it has no RA code. \"Entity.ID\" for a Super Entity before deployment.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.RegistrationAuthority.OtherRegistrationAuthorityID",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "registration-authority-entity-id": {
+      "type": "string",
+      "description": "The entity's number in that register: the state file number, the Entity.ID name, the ERC-8004 agent id, or for a DAO its governing contract as CAIP-10 (eip155:1:0x…), or its voting space with EIDA-9999.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.RegistrationAuthority.RegistrationAuthorityEntityID",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "legal-jurisdiction": {
+      "type": "string",
+      "description": "Jurisdiction of formation, ISO 3166-1 or 3166-2.",
+      "examples": [
+        "US-DE",
+        "DE"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalJurisdiction",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "entity-category": {
+      "type": "string",
+      "description": "Entity category.",
+      "examples": [
+        "GENERAL",
+        "FUND",
+        "BRANCH",
+        "SOLE_PROPRIETOR",
+        "RESIDENT_GOVERNMENT_ENTITY",
+        "INTERNATIONAL_ORGANIZATION"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.EntityCategory",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "entity-sub-category": {
+      "type": "string",
+      "description": "Entity sub-category.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.EntitySubCategory",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "legal-form-code": {
+      "type": "string",
+      "description": "Legal form: an ISO 20275 ELF code (8888 = other), one of the Entity.ID categories SUPER_ENTITY and AGENT_ENTITY, or an Entity.ID DAO form EIDF- plus 4 characters (EIDF-D888 = other, the form in words is legal-form-other).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalForm.EntityLegalFormCode",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19",
+      "examples": [
+        "HZEH",
+        "8888",
+        "SUPER_ENTITY",
+        "AGENT_ENTITY",
+        "EIDF-DG04"
+      ],
+      "x-decision-dao": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "legal-form-other": {
+      "type": "string",
+      "description": "Legal form in words when no ELF code fits (ELF 8888), or no DAO form fits (EIDF-D888).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalForm.OtherLegalForm",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "dao"
+      ]
+    },
+    "associated-entity-type": {
+      "type": "string",
+      "description": "Type of the associated entity. Empty in all GLEIF records on 2026-11-18.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.AssociatedEntity.type",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "associated-entity-lei": {
+      "type": "string",
+      "description": "LEI of the associated entity. Empty in all GLEIF records on 2026-11-18.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.AssociatedEntity.AssociatedLEI",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "associated-entity-name": {
+      "type": "string",
+      "description": "Name of the associated entity. Empty in all GLEIF records on 2026-11-18.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.AssociatedEntity.AssociatedEntityName",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "associated-entity-name-language": {
+      "type": "string",
+      "description": "Language of that name. Empty in all GLEIF records on 2026-11-18.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.AssociatedEntity.AssociatedEntityName.xmllang",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "entity-status": {
+      "type": "string",
+      "description": "GLEIF entity status. For a DAO, its activity: ACTIVE = a proposal in the 180 days before the import, DORMANT = none.",
+      "examples": [
+        "ACTIVE",
+        "INACTIVE",
+        "NULL",
+        "DORMANT"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.EntityStatus",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "dao"
+      ],
+      "x-decision-dao": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "entity-creation-date": {
+      "type": "string",
+      "description": "Date the entity was formed; for an agent, when it was registered on ERC-8004.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.EntityCreationDate",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "entity-expiration-date": {
+      "type": "string",
+      "description": "Date the entity ceased. Also used for a dissolved Super Entity.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.EntityExpirationDate",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "entity-expiration-reason": {
+      "type": "string",
+      "description": "Why the entity ceased.",
+      "examples": [
+        "DISSOLVED",
+        "CORPORATE_ACTION",
+        "OTHER"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.EntityExpirationReason",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "validation-authority-id": {
+      "type": "string",
+      "description": "Register used to check the data, as an RA code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.ValidationAuthority.ValidationAuthorityID",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "validation-authority-other": {
+      "type": "string",
+      "description": "Its name when it has no RA code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.ValidationAuthority.OtherValidationAuthorityID",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "validation-authority-entity-id": {
+      "type": "string",
+      "description": "Number of the entity in that register.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.ValidationAuthority.ValidationAuthorityEntityID",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "opencorporates-id": {
+      "type": "string",
+      "description": "OpenCorporates company id, such as us_de/4348344.",
+      "x-source": "GLEIF API ocid",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "qcc-id": {
+      "type": "string",
+      "description": "QCC (Qichacha) company code, such as QKYS4PT7M2. GLEIF maps it for companies of every country, not only China.",
+      "x-source": "GLEIF API qcc",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "gem-id": {
+      "type": "string",
+      "description": "Global Energy Monitor (GEM) entity id, such as E100000001155: the owner id in GEM's Global Energy Ownership Tracker.",
+      "pattern": "^E[0-9]{12}$",
+      "x-source": "GLEIF API gem",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-decision": "EID-707 2026-12-04: GLEIF identifier mappings"
+    },
+    "isin-count": {
+      "type": "string",
+      "description": "Number of ISINs GLEIF maps to the entity. isin[i] holds at most the first 10, sorted; the full list is on GLEIF.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "GLEIF API isins (count)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-decision": "EID-707 2026-12-04: GLEIF identifier mappings"
+    },
+    "model": {
+      "type": "string",
+      "description": "Entity.ID model, such as super-entity@2.0.0.",
+      "x-source": "model",
+      "x-visibility": "public",
+      "x-kinds": [
+        "super-entity"
+      ]
+    },
+    "registered-agent-name": {
+      "type": "string",
+      "description": "Registered agent of the deployed company.",
+      "x-source": "Dashboard entity__registered__agent__name (not in the canonical schema yet)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "alias-of": {
+      "type": "string",
+      "description": "On a Premium name or E-Mark pointer: the Entity.ID name it answers for.",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+entity\\.id$",
+      "x-source": "names[] type ALIAS",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision": "schema review 2026-11-19",
+      "x-id-rule": "EID-315 (2026-11-20): every label a valid hostname label"
+    },
+    "agent-context": {
+      "type": "string",
+      "description": "ENSIP-26 agent context: the full ERC-8004 description, endpoints and registrations, in Markdown.",
+      "x-source": "ENSIP-26",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "agent-uri": {
+      "type": "string",
+      "description": "URI of the ERC-8004 registration file.",
+      "x-source": "ERC-8004 agentURI (tokenURI)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "agent-did": {
+      "type": "string",
+      "description": "DID of the agent.",
+      "pattern": "^did:",
+      "x-source": "ERC-8004 services[name=DID].endpoint",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "agent-ens-name": {
+      "type": "string",
+      "description": "ENS name the agent claims in its registration file.",
+      "x-source": "ERC-8004 services[name=ENS].endpoint",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "agent-x402-support": {
+      "type": "string",
+      "description": "Whether the agent accepts x402 payments.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "ERC-8004 x402Support",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "agent-active": {
+      "type": "string",
+      "description": "Whether the agent says it is active (self-declared; not the lifecycle status).",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "ERC-8004 active",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "agent-model": {
+      "type": "string",
+      "description": "AI model the agent runs on.",
+      "x-source": "Dashboard agent form",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "id.entity": {
+      "type": "string",
+      "description": "The record's own Entity.ID name, such as acme-robotics.public.entity.id. Also published as a text record, so a stored, exported or alias-resolved record says whose it is.",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+entity\\.id$",
+      "x-source": "entityid (today) / id (canonical)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "entity-id",
+      "x-decision": "schema review 2026-11-19",
+      "x-id-rule": "EID-315 (2026-11-20): every label a valid hostname label"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the entity. For a company, its GLEIF legal name (Entity.LegalName); for a Super Entity or agent, its name.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalName",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "legal-name",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.status": {
+      "type": "string",
+      "description": "Record status: where the record is in its life on Entity.ID.",
+      "enum": [
+        "FORMING",
+        "ACTIVE",
+        "PAUSED",
+        "SUSPENDED",
+        "DISSOLVED",
+        "UNKNOWN"
+      ],
+      "x-source": "status",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "status",
+      "x-decision": "schema review 2026-11-19",
+      "x-leaf-only": true
+    },
+    "id.entity.claimed-at": {
+      "type": "string",
+      "description": "When the owner claimed an imported record.",
+      "format": "date-time",
+      "x-source": "provenance.claim.claimedAt",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "claimed-at",
+      "x-decision": "schema review 2026-11-19",
+      "x-leaf-only": true
+    },
+    "id.entity.source": {
+      "type": "string",
+      "description": "Where the record came from.",
+      "examples": [
+        "GLEIF_IMPORT",
+        "ENTITY_ID_FORMATION",
+        "REGISTRY_IMPORT",
+        "ERC8004_INDEX",
+        "ENTITY_ID_AGENT_FORM",
+        "MCP",
+        "DAO_IMPORT"
+      ],
+      "x-source": "provenance.source",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "source",
+      "x-decision": "schema review 2026-11-19",
+      "x-leaf-only": true,
+      "x-decision-dao": "EID-470 2026-11-25: add DAO keys to the schema (EID-478); DAO_IMPORT is entity.id/dao-import (EID-372)"
+    },
+    "id.entity.source-record-id": {
+      "type": "string",
+      "description": "Id of the record in its source, such as the LEI, <chainId>:<agentId>, or a DAO's key in the import (its voting space, or <chainId>:<governor address>).",
+      "x-source": "provenance.sourceRecordId",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "source-record-id",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.imported-at": {
+      "type": "string",
+      "description": "When the source data was last read.",
+      "format": "date-time",
+      "x-source": "provenance.importedAt",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-renamed-from": "imported-at",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.formation-status": {
+      "type": "string",
+      "description": "Formation step, while status is FORMING.",
+      "enum": [
+        "PENDING_SIGNATURES",
+        "PENDING_VERIFICATION",
+        "COMPLETE",
+        "UNKNOWN"
+      ],
+      "x-source": "formation.status",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "formation-status",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.constitution.capital-model": {
+      "type": "string",
+      "description": "How ownership is counted.",
+      "enum": [
+        "SHARES",
+        "QUOTAS",
+        "MEMBERSHIP_UNITS",
+        "TOKENS",
+        "NONE"
+      ],
+      "x-source": "capital.model",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "capital-model",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.constitution.authorized-units": {
+      "type": "string",
+      "description": "Authorized shares, quotas or units.",
+      "pattern": "^\\d+$",
+      "x-source": "Dashboard form (not in the canonical schema yet)",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "authorized-units",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.constitution.par-value": {
+      "type": "string",
+      "description": "Par value per share.",
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "x-source": "Dashboard form (not in the canonical schema yet)",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "par-value",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.constitution.capital-currency": {
+      "type": "string",
+      "description": "ISO 4217 currency of capital-amount.",
+      "pattern": "^[A-Z]{3}$",
+      "x-source": "not in the canonical schema yet",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "capital-currency",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.constitution.capital-amount": {
+      "type": "string",
+      "description": "Subscribed capital.",
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "x-source": "Dashboard form (not in the canonical schema yet)",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "capital-amount",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "id.entity.constitution.hash": {
+      "type": "string",
+      "description": "keccak256 of the current constitution document. Its versions are event-*[i] entries.",
+      "pattern": "^0x[0-9a-f]{64}$",
+      "x-source": "constitution.current.contentHash",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "constitution-hash",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei-registration-status": {
+      "type": "string",
+      "description": "LEI registration status.",
+      "examples": [
+        "ISSUED",
+        "LAPSED",
+        "RETIRED",
+        "DUPLICATE",
+        "ANNULLED",
+        "PENDING_TRANSFER",
+        "PENDING_ARCHIVAL"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.RegistrationStatus",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-renamed-from": "registration-status",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei-initial-registration-date": {
+      "type": "string",
+      "description": "When the LEI was first issued.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.InitialRegistrationDate",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-renamed-from": "initial-registration-date",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei-last-update-date": {
+      "type": "string",
+      "description": "When the LEI record last changed.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.LastUpdateDate",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-renamed-from": "last-update-date",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei-next-renewal-date": {
+      "type": "string",
+      "description": "When the LEI must be renewed.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.NextRenewalDate",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-renamed-from": "next-renewal-date",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei-managing-lou": {
+      "type": "string",
+      "description": "LEI of the issuer managing the record.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.ManagingLOU",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-renamed-from": "managing-lou",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "lei-validation-sources": {
+      "type": "string",
+      "description": "How well the data was checked. Also used for Super Entity records.",
+      "examples": [
+        "FULLY_CORROBORATED",
+        "PARTIALLY_CORROBORATED",
+        "ENTITY_SUPPLIED_ONLY",
+        "PENDING"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.ValidationSources",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-renamed-from": "validation-sources",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-wallet": {
+      "type": "string",
+      "description": "Where the agent is paid (ERC-8004 agentWallet, initially the owner). The same address the addr record serves.",
+      "pattern": "^0x[0-9a-fA-F]{40}$",
+      "x-source": "ERC-8004 getAgentWallet(agentId)",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-reputation-count": {
+      "type": "string",
+      "description": "Number of active ratings the agent received.",
+      "pattern": "^\\d+$",
+      "x-source": "8004-sync reputation rollup ratings.count",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-reputation-reviewers": {
+      "type": "string",
+      "description": "Number of distinct wallets that rated the agent.",
+      "pattern": "^\\d+$",
+      "x-source": "8004-sync reputation rollup ratings.uniqueReviewers",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-reputation-average": {
+      "type": "string",
+      "description": "Average rating, one voice per wallet (the mean of each wallet's own average).",
+      "pattern": "^-?\\d+(\\.\\d+)?$",
+      "x-source": "8004-sync reputation rollup ratings.walletAvg",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-reputation-ranked": {
+      "type": "string",
+      "description": "Whether enough independent wallets rated the agent, without one wallet dominating, for it to be ranked. ERC-8004 warns that summaries not filtered by reviewer can be gamed; this is the filter.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "8004-sync reputation rollup trust.ranked",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-validation-requests": {
+      "type": "string",
+      "description": "Number of validation requests for the agent (ERC-8004 Validation Registry).",
+      "pattern": "^\\d+$",
+      "x-source": "8004-sync reputation rollup validations.requests",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-validation-average": {
+      "type": "string",
+      "description": "Average validation response, 0 to 100.",
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "x-source": "8004-sync reputation rollup validations.avgResponse",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "agent-reputation-as-of": {
+      "type": "string",
+      "description": "When the reputation and validation figures were computed.",
+      "format": "date-time",
+      "x-source": "8004-sync reputation rollup computedAt",
+      "x-visibility": "public",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-decision": "schema review 2026-11-19"
+    },
+    "dao-chain-id": {
+      "type": "string",
+      "description": "Chain id of the DAO's governing contract; for an offchain DAO, the chain its voting power is read from.",
+      "pattern": "^[1-9][0-9]*$",
+      "x-source": "DAO import dao__chainId",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-votes-where": {
+      "type": "string",
+      "description": "Where the DAO's binding votes happen. Absent when the contract in force, or its rules, are not known.",
+      "enum": [
+        "onchain",
+        "offchain"
+      ],
+      "x-source": "DAO import dao__constitution.votesWhere",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-signals-offchain-first": {
+      "type": "string",
+      "description": "Whether the DAO signals offchain before it votes onchain. Only ever true; absent otherwise.",
+      "enum": [
+        "true"
+      ],
+      "x-source": "DAO import dao__constitution.signalsOffchainFirst",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-voting-unit": {
+      "type": "string",
+      "description": "What carries voting power.",
+      "enum": [
+        "token",
+        "delegated-token",
+        "nft",
+        "staking-or-custom",
+        "address-list",
+        "offchain-score"
+      ],
+      "x-source": "DAO import dao__constitution.votingUnit",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-execution-delay-seconds": {
+      "type": "string",
+      "description": "Delay in seconds between a passed vote and its execution (the timelock). Never 0.",
+      "pattern": "^[1-9][0-9]*$",
+      "x-source": "DAO import dao__constitution.executionDelaySeconds",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-governor-in-force": {
+      "type": "string",
+      "description": "Whether the scanned Governor is the contract in force. Present only for a DAO with a scanned Governor; false comes only with EIDF-D888.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "DAO import dao__constitution.inForce",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-voting-asset": {
+      "type": "string",
+      "description": "The token a scanned Governor itself names, as CAIP-10 (eip155:<chainId>:<address>).",
+      "pattern": "^eip155:[1-9][0-9]*:0x[0-9a-f]{40}$",
+      "x-source": "DAO import dao__votingAsset.chainId + dao__votingAsset.address",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-voting-asset-symbol": {
+      "type": "string",
+      "description": "Symbol of that token.",
+      "x-source": "DAO import dao__votingAsset.symbol",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-voting-asset-standard": {
+      "type": "string",
+      "description": "Token standard of that token.",
+      "enum": [
+        "ERC-20",
+        "ERC-721",
+        "ERC-1155"
+      ],
+      "x-source": "DAO import dao__votingAsset.standard",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-proposal-count": {
+      "type": "string",
+      "description": "Number of proposals.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "DAO import dao__proposals",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-proposal-count-12m": {
+      "type": "string",
+      "description": "Number of proposals in the 12 months before the import.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "DAO import dao__proposals12m",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-vote-count": {
+      "type": "string",
+      "description": "Number of votes cast.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "DAO import dao__votes",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-voter-count": {
+      "type": "string",
+      "description": "Number of distinct voters.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "DAO import dao__voters",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-last-proposal-date": {
+      "type": "string",
+      "description": "When the last proposal was made.",
+      "format": "date-time",
+      "x-source": "DAO import dao__lastProposal",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-activity-from": {
+      "type": "string",
+      "description": "Set only for an onchain DAO whose binding votes were not read: the activity figures are those of its offchain polls.",
+      "enum": [
+        "offchain-poll"
+      ],
+      "x-source": "DAO import dao__activityFrom",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-space": {
+      "type": "string",
+      "description": "The DAO's voting space (its Snapshot name, such as uniswapgovernance.eth).",
+      "x-source": "DAO import dao__space",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "dao-space-created": {
+      "type": "string",
+      "description": "When the voting space opened.",
+      "format": "date-time",
+      "x-source": "DAO import dao__spaceCreated",
+      "x-visibility": "public",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    }
+  },
+  "patternProperties": {
+    "^[a-z0-9-]+(\\.[a-z0-9-]+)+$": {
+      "type": "string",
+      "description": "ENSIP-5 service key in reverse-dot notation, such as com.twitter, com.github, com.linkedin, org.telegram.",
+      "x-visibility": "public",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "^accounts\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "ENSIP-28 accounts this name controls on an EVM chain, abi-encoded addresses. Data record.",
+      "recordType": "data",
+      "x-source": "ENSIP-28",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "accounts[<chain-id>]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "^accounts\\[[^\\[\\]]+\\]\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "ENSIP-28 consent proof for one listed account: abi.encode(expiresAt, signature). Data record.",
+      "recordType": "data",
+      "x-source": "ENSIP-28",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "accounts[<chain-id>][<account>]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ]
+    },
+    "^other-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other name: previous, trading or other-language name.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherEntityNames.OtherEntityName.{n}",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "other-name[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ]
+    },
+    "^other-name-language\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Language of that other name.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherEntityNames.OtherEntityName.{n}.xmllang",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-name-language[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-index-of": "other-name[i]"
+    },
+    "^other-name-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Kind of that other name.",
+      "examples": [
+        "PREVIOUS_LEGAL_NAME",
+        "TRADING_OR_OPERATING_NAME",
+        "ALTERNATIVE_LANGUAGE_LEGAL_NAME"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherEntityNames.OtherEntityName.{n}.type",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-name-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-index-of": "other-name[i]"
+    },
+    "^transliterated-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name transliterated into Latin script.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherEntityNames.TransliteratedOtherEntityName.{n}",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "transliterated-name[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^transliterated-name-language\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Language of that transliterated name.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherEntityNames.TransliteratedOtherEntityName.{n}.xmllang",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-name-language[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-name[i]"
+    },
+    "^transliterated-name-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Kind of that transliterated name.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherEntityNames.TransliteratedOtherEntityName.{n}.type",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-name-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-name[i]"
+    },
+    "^legal-address-additional-line\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Legal address: additional address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalAddress.AdditionalAddressLine.{n}",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "legal-address-additional-line[j]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "^headquarters-address-additional-line\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Headquarters address: additional address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.HeadquartersAddress.AdditionalAddressLine.{n}",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "headquarters-address-additional-line[j]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "^other-address-language\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: language of the address (BCP-47).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.xmllang",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-language[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: kind of address.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.type",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-first-line\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: first address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.FirstAddressLine",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "other-address-first-line[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^other-address-number\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: house number.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.AddressNumber",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-number[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-number-within-building\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: number within the building.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.AddressNumberWithinBuilding",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-number-within-building[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-mail-routing\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: mail routing, such as c/o.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.MailRouting",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-mail-routing[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-additional-line\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: additional address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.AdditionalAddressLine.{n}",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-additional-line[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-city\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: city.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.City",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-city[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-region\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: region as ISO 3166-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.Region",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-region[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-country\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: country as ISO 3166-1 alpha-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.Country",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-country[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^other-address-postal-code\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Other address: postal code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.OtherAddresses.OtherAddress.{n}.PostalCode",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-address-postal-code[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-address-first-line[i]"
+    },
+    "^transliterated-address-language\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: language of the address (BCP-47).",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.xmllang",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-language[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: kind of address.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.type",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-first-line\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: first address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.FirstAddressLine",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "transliterated-address-first-line[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^transliterated-address-number\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: house number.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.AddressNumber",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-number[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-number-within-building\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: number within the building.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.AddressNumberWithinBuilding",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-number-within-building[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-mail-routing\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: mail routing, such as c/o.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.MailRouting",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-mail-routing[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-additional-line\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: additional address line.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.AdditionalAddressLine.{n}",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-additional-line[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-city\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: city.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.City",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-city[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-region\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: region as ISO 3166-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.Region",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-region[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-country\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: country as ISO 3166-1 alpha-2.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.Country",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-country[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^transliterated-address-postal-code\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Transliterated address: postal code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.TransliteratedOtherAddresses.TransliteratedOtherAddress.{n}.PostalCode",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "transliterated-address-postal-code[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "transliterated-address-first-line[i]"
+    },
+    "^successor-entity-lei\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "LEI of a successor entity.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.SuccessorEntity.{n}.SuccessorLEI",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "successor-entity-lei[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "successor-entity[i]"
+    },
+    "^successor-entity-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name of a successor entity.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.SuccessorEntity.{n}.SuccessorEntityName",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "successor-entity-name[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "successor-entity[i]"
+    },
+    "^successor-entity-name-language\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Language of that name.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.SuccessorEntity.{n}.SuccessorEntity.xmllang",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "successor-entity-name-language[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "successor-entity[i]"
+    },
+    "^event-group-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Event group type.",
+      "examples": [
+        "STANDALONE",
+        "CHANGE_LEGAL_FORM_AND_NAME"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.group_type",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-group-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-status\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Event status. For a constitution: IN_PROGRESS = proposed, COMPLETED = adopted, WITHDRAWN_CANCELLED = rejected.",
+      "examples": [
+        "IN_PROGRESS",
+        "COMPLETED",
+        "WITHDRAWN_CANCELLED"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.event_status",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-status[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-group-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Id of the event group.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.group_id",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-group-id[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-group-sequence-no\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Position of the event in its group.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.group_sequence_no",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-group-sequence-no[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Event type: GLEIF types plus CONSTITUTION_ADOPTED and CONSTITUTION_AMENDED for a Super Entity constitution version.",
+      "examples": [
+        "CHANGE_LEGAL_NAME",
+        "CHANGE_LEGAL_ADDRESS",
+        "CHANGE_HQ_ADDRESS",
+        "CHANGE_LEGAL_FORM",
+        "DISSOLUTION",
+        "LIQUIDATION",
+        "MERGERS_AND_ACQUISITIONS",
+        "CONSTITUTION_ADOPTED",
+        "CONSTITUTION_AMENDED"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.LegalEntityEventType",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "event-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^event-effective-date\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "When the event took effect. For a constitution: when it was adopted.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.LegalEntityEventEffectiveDate",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-effective-date[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-recorded-date\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "When the event was recorded. For a constitution: when it was proposed.",
+      "format": "date-time",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.LegalEntityEventRecordedDate",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-recorded-date[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-validation-documents\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Kind of document that backs the event.",
+      "examples": [
+        "ACCOUNTS_FILING",
+        "SUPPORTING_DOCUMENTS",
+        "OTHER_OFFICIAL_DOCUMENTS",
+        "REGULATORY_FILING",
+        "CONTRACTS"
+      ],
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.ValidationDocuments",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-validation-documents[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-validation-reference\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Reference or URL of that document. For a constitution: the document URI.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.ValidationReference",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-validation-reference[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-affected-field\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Field changed by the event.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.AffectedFields.{n}.AffectedField",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-affected-field[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "event-type[i]"
+    },
+    "^event-affected-field-xpath\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "XPath of that field.",
+      "x-source": "GLEIF LEI-CDF 3.1 Entity.LegalEntityEvents.LegalEntityEvent.{n}.AffectedFields.{n}.field_xpath",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "event-affected-field-xpath[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "event-affected-field[i][j]"
+    },
+    "^other-validation-authority-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Further register used to check the data, as an RA code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.OtherValidationAuthorities.OtherValidationAuthority.{n}.ValidationAuthorityID",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "other-validation-authority-id[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^other-validation-authority-other\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Its name when it has no RA code.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.OtherValidationAuthorities.OtherValidationAuthority.{n}.OtherValidationAuthorityID",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-validation-authority-other[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-validation-authority-id[i]"
+    },
+    "^other-validation-authority-entity-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Number of the entity in that register.",
+      "x-source": "GLEIF LEI-CDF 3.1 Registration.OtherValidationAuthorities.OtherValidationAuthority.{n}.ValidationAuthorityEntityID",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "other-validation-authority-entity-id[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "other-validation-authority-id[i]"
+    },
+    "^successor-entity\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Anchor of the successor list: the successor LEI, or its name when GLEIF gives no LEI.",
+      "x-source": "GLEIF Entity.SuccessorEntity.{n} (computed)",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "successor-entity[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^relationship-end-node-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "The other end of the relationship: an LEI (GLEIF) or an Entity.ID name.",
+      "x-source": "GLEIF RR Relationship.EndNode.NodeID",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-end-node-id[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-index-of": "relationship-type[i]",
+      "x-pattern-if": {
+        "key": "relationship-end-node-id-type[i]",
+        "equals": "ENTITY_ID",
+        "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+entity\\.id$"
+      },
+      "x-id-rule": "EID-315 (2026-11-20): an ENTITY_ID end node follows the hostname rule"
+    },
+    "^relationship-end-node-id-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Type of relationship-end-node-id.",
+      "enum": [
+        "LEI",
+        "ENTITY_ID"
+      ],
+      "x-source": "GLEIF RR Relationship.EndNode.NodeIDType",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-end-node-id-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^relationship-end-node-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name of the other side: its legal-name (or alias), copied from its record. GLEIF RR carries only the LEI, so this is computed.",
+      "x-source": "computed from the end node record (GLEIF LEI-CDF Entity.LegalName for an LEI)",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-end-node-name[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^relationship-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Relationship type: the six GLEIF types plus DEPLOYMENT_OF, OPERATED_BY and ACTS_FOR, and for a DAO SERVED_BY (a foundation or association that serves it) and DEPLOYED_AS (the legal wrapper it is deployed as).",
+      "enum": [
+        "IS_DIRECTLY_CONSOLIDATED_BY",
+        "IS_ULTIMATELY_CONSOLIDATED_BY",
+        "IS_INTERNATIONAL_BRANCH_OF",
+        "IS_FUND-MANAGED_BY",
+        "IS_SUBFUND_OF",
+        "IS_FEEDER_TO",
+        "DEPLOYMENT_OF",
+        "OPERATED_BY",
+        "ACTS_FOR",
+        "SERVED_BY",
+        "DEPLOYED_AS"
+      ],
+      "x-source": "GLEIF RR Relationship.RelationshipType",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "relationship-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-decision-dao": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^relationship-status\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Relationship status.",
+      "examples": [
+        "ACTIVE",
+        "INACTIVE",
+        "NULL"
+      ],
+      "x-source": "GLEIF RR Relationship.RelationshipStatus",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-status[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^relationship-period-start-date\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Start of a period of the relationship.",
+      "format": "date-time",
+      "x-source": "GLEIF RR Relationship.Period.{n}.startDate",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-period-start-date[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^relationship-period-end-date\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "End of a period of the relationship.",
+      "format": "date-time",
+      "x-source": "GLEIF RR Relationship.Period.{n}.endDate",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-period-end-date[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "relationship-period-start-date[i][j]"
+    },
+    "^relationship-period-type\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Type of that period.",
+      "examples": [
+        "RELATIONSHIP_PERIOD",
+        "ACCOUNTING_PERIOD",
+        "DOCUMENT_FILING_PERIOD"
+      ],
+      "x-source": "GLEIF RR Relationship.Period.{n}.periodType",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-period-type[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent",
+        "dao"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "relationship-period-start-date[i][j]"
+    },
+    "^relationship-qualifier-dimension\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Qualifier dimension of the relationship.",
+      "examples": [
+        "ACCOUNTING_STANDARD"
+      ],
+      "x-source": "GLEIF RR Relationship.Qualifiers.{n}.QualifierDimension",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-qualifier-dimension[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^relationship-qualifier-category\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Qualifier category.",
+      "examples": [
+        "IFRS",
+        "US_GAAP",
+        "OTHER_ACCOUNTING_STANDARD"
+      ],
+      "x-source": "GLEIF RR Relationship.Qualifiers.{n}.QualifierCategory",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-qualifier-category[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "relationship-qualifier-dimension[i][j]"
+    },
+    "^relationship-quantifier-measurement-method\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "How the quantifier was measured.",
+      "examples": [
+        "ACCOUNTING_CONSOLIDATION"
+      ],
+      "x-source": "GLEIF RR Relationship.Quantifiers.{n}.MeasurementMethod",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-quantifier-measurement-method[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "relationship-quantifier-amount[i][j]"
+    },
+    "^relationship-quantifier-amount\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Quantifier amount, such as 100.00.",
+      "x-source": "GLEIF RR Relationship.Quantifiers.{n}.QuantifierAmount",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-quantifier-amount[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^relationship-quantifier-units\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Unit of the amount.",
+      "examples": [
+        "PERCENTAGE"
+      ],
+      "x-source": "GLEIF RR Relationship.Quantifiers.{n}.QuantifierUnits",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-quantifier-units[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "relationship-quantifier-amount[i][j]"
+    },
+    "^reporting-exception-reason\\[(direct-accounting-consolidation-parent|ultimate-accounting-consolidation-parent)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Why no parent is reported in that category.",
+      "examples": [
+        "NATURAL_PERSONS",
+        "NON_CONSOLIDATING",
+        "NO_KNOWN_PERSON",
+        "NO_LEI",
+        "NON_PUBLIC"
+      ],
+      "x-source": "GLEIF REPEX Exception.Category + Exception.Reason.{n}",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "reporting-exception-reason[<direct-accounting-consolidation-parent|ultimate-accounting-consolidation-parent>][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ]
+    },
+    "^reporting-exception-reference\\[(direct-accounting-consolidation-parent|ultimate-accounting-consolidation-parent)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Reference for that exception.",
+      "x-source": "GLEIF REPEX Exception.Reference.{n}",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "reporting-exception-reference[<direct-accounting-consolidation-parent|ultimate-accounting-consolidation-parent>][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "reporting-exception-reason[<direct-accounting-consolidation-parent|ultimate-accounting-consolidation-parent>][j]"
+    },
+    "^bic\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "SWIFT BIC code.",
+      "x-source": "GLEIF API bic",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "bic[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^mic\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Market Identifier Code.",
+      "x-source": "GLEIF API mic",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "mic[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^isin\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "ISIN of a security the entity issued; at most 10, sorted (isin-count has the total).",
+      "pattern": "^[A-Z]{2}[A-Z0-9]{9}[0-9]$",
+      "x-source": "GLEIF API isins",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "isin[i]",
+      "x-max-items": 10,
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-decision": "EID-707 2026-12-04: GLEIF identifier mappings"
+    },
+    "^spglobal-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "S&P Global company id.",
+      "x-source": "GLEIF API spglobal",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "spglobal-id[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ]
+    },
+    "^member-party-type\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Member type.",
+      "enum": [
+        "PERSON",
+        "ENTITY",
+        "AGENT"
+      ],
+      "x-source": "constituents[i].party.type",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "member-party-type[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ]
+    },
+    "^member-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name of the member: for a company or agent member, its legal-name or alias copied from its record; for a person, the name the person gave.",
+      "x-source": "constituents[i].party.displayName",
+      "x-visibility": "public (owner decision 2026-11-10, gateway PUBLIC_PARTNER_FIELDS; the RC-MCP canonical schema still says registrar)",
+      "parameterType": "map",
+      "x-key": "member-name[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-entity-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Entity.ID name of a member that is a company or agent.",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+entity\\.id$",
+      "x-source": "constituents[i].party.entityId",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-entity-id[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ],
+      "x-index-of": "member-party-type[i]",
+      "x-id-rule": "EID-315 (2026-11-20): every label a valid hostname label"
+    },
+    "^member-role\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Role of the member.",
+      "enum": [
+        "MEMBER",
+        "MANAGER",
+        "DIRECTOR",
+        "OFFICER",
+        "SHAREHOLDER",
+        "QUOTAHOLDER",
+        "ADMINISTRATOR",
+        "ORGANIZER",
+        "INCORPORATOR",
+        "REGISTERED_AGENT",
+        "REPRESENTATIVE",
+        "PRINCIPAL",
+        "AGENT_OPERATOR",
+        "LIQUIDATOR",
+        "RECEIVER",
+        "TRUSTEE",
+        "SIGNER",
+        "UNKNOWN"
+      ],
+      "x-source": "constituents[i].roles[j].type",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-role[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-verification-status\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Identity-check status of the member.",
+      "x-source": "constituents[i].verification.status",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-verification-status[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-verification-tier\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Identity-check tier.",
+      "enum": [
+        "1",
+        "2",
+        "3"
+      ],
+      "x-source": "constituents[i].verification.tier",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-verification-tier[i]",
+      "x-kinds": [
+        "company",
+        "super-entity",
+        "agent"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-account\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Signing account of the member, as CAIP-10.",
+      "pattern": "^eip155:[0-9]+:0x[0-9a-fA-F]{40}$",
+      "x-source": "constituents[i].party.wallets[0]",
+      "x-visibility": "public (owner decision 2026-11-10, gateway PUBLIC_PARTNER_FIELDS; the RC-MCP canonical schema still says registrar)",
+      "parameterType": "map",
+      "x-key": "member-account[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-role-title\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Title of that role, such as Chief Executive Officer.",
+      "x-source": "constituents[i].roles[j].title",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-role-title[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "member-role[i][j]"
+    },
+    "^member-role-code\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Official role code of that role: ISO 5009, or an Entity.ID role code EIDR- plus 4 characters.",
+      "pattern": "^([A-Z0-9]{6}|EIDR-[A-Z0-9]{4})$",
+      "x-source": "constituents[i].roles[j].official",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-role-code[i][j]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ],
+      "x-index-of": "member-role[i][j]",
+      "x-decision-dao": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^member-founder\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Whether the member founded the entity.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "constituents[i].founder",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-founder[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-status\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Membership status.",
+      "enum": [
+        "INVITED",
+        "ACCEPTED",
+        "DECLINED",
+        "ACTIVE",
+        "SUSPENDED",
+        "RESIGNED",
+        "REMOVED",
+        "DECEASED",
+        "UNKNOWN"
+      ],
+      "x-source": "constituents[i].membershipStatus",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-status[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-unit-class\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Unit class the member holds (a unit-class-id).",
+      "x-source": "constituents[i].holdings[0].unitClassId",
+      "x-visibility": "registrar",
+      "parameterType": "map",
+      "x-key": "member-unit-class[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-units\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Units or shares held.",
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "x-source": "constituents[i].holdings[0].units",
+      "x-visibility": "public (owner decision 2026-11-10, gateway PUBLIC_PARTNER_FIELDS; the RC-MCP canonical schema still says registrar)",
+      "parameterType": "map",
+      "x-key": "member-units[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-ownership-share\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Ownership percent, 0 to 100.",
+      "pattern": "^\\d{1,3}(\\.\\d+)?$",
+      "x-source": "constituents[i].interests[].share.exact",
+      "x-visibility": "public (owner decision 2026-11-10, gateway PUBLIC_PARTNER_FIELDS; the RC-MCP canonical schema still says registrar)",
+      "parameterType": "map",
+      "x-key": "member-ownership-share[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-effective-from\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Date the member joined.",
+      "format": "date",
+      "x-source": "constituents[i].effectiveFrom",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-effective-from[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^member-effective-to\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Date the member left.",
+      "format": "date",
+      "x-source": "constituents[i].effectiveTo",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "member-effective-to[i]",
+      "x-kinds": [
+        "company",
+        "super-entity"
+      ],
+      "x-index-of": "member-party-type[i]"
+    },
+    "^agent-endpoint\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "ENSIP-26 endpoint URL per protocol (mcp, a2a, web, oasf and other ERC-8004 service names, lower case).",
+      "format": "uri",
+      "x-source": "ERC-8004 services[].endpoint",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "agent-endpoint[<protocol>]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-registration\\[[^\\[\\]]+\\]\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "ENSIP-25 proof that this name belongs to the agent. <registry> is the ERC-7930 address of the registry. Value \"1\".",
+      "enum": [
+        "1"
+      ],
+      "x-source": "ERC-8004 agentRegistry + agentId",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "agent-registration[<registry>][<agent-id>]",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "map"
+      ]
+    },
+    "^agent-registry\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Registry of each ERC-8004 registration, as eip155:<chainId>:<address>. Lets a reader find the ENSIP-25 keys from the name.",
+      "pattern": "^eip155:[0-9]+:0x[0-9a-fA-F]{40}$",
+      "x-source": "ERC-8004 registrations[].agentRegistry",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "agent-registry[i]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Agent id in agent-registry[i].",
+      "pattern": "^\\d+$",
+      "x-source": "ERC-8004 registrations[].agentId",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "agent-id[i]",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-index-of": "agent-registry[i]"
+    },
+    "^agent-metadata\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "On-chain metadata set with setMetadata: UTF-8 text when valid, otherwise 0x hex.",
+      "x-source": "ERC-8004 getMetadata(agentId, key)",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "agent-metadata[<key>]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-endpoint-version\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "Version of that endpoint protocol.",
+      "x-source": "ERC-8004 services[].version",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "agent-endpoint-version[<protocol>]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-skill\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "OASF skill.",
+      "x-source": "ERC-8004 services[name=OASF].skills[]",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "agent-skill[i]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-domain\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "OASF domain.",
+      "x-source": "ERC-8004 services[name=OASF].domains[]",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "agent-domain[i]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-supported-trust\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Trust model the agent supports.",
+      "examples": [
+        "reputation",
+        "crypto-economic",
+        "tee-attestation"
+      ],
+      "x-source": "ERC-8004 supportedTrust[]",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "agent-supported-trust[i]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^agent-endpoint-verified\\[[^\\[\\]]+\\]$": {
+      "type": "string",
+      "description": "Whether the endpoint domain publishes /.well-known/agent-registration.json matching this agent (computed).",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "ERC-8004 Endpoint Domain Verification",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "agent-endpoint-verified[<protocol>]",
+      "x-kinds": [
+        "agent"
+      ]
+    },
+    "^relationship-capacity\\[(0|[1-9][0-9]*)\\]\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "What the agent may do under an ACTS_FOR mandate.",
+      "enum": [
+        "VOTE",
+        "SIGN",
+        "MANAGE",
+        "REPRESENT",
+        "EXECUTE_TREASURY",
+        "AMEND_CONSTITUTION",
+        "ADMIT_CONSTITUENTS",
+        "RECEIVE_SERVICE",
+        "ATTEST",
+        "ACT_FOR_ENTITY",
+        "TRANSACT"
+      ],
+      "x-source": "agent.mandate.capacities",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "relationship-capacity[i][j]",
+      "x-kinds": [
+        "agent"
+      ],
+      "x-parameterTypes": [
+        "map",
+        "array"
+      ],
+      "x-index-of": "relationship-type[i]"
+    },
+    "^id\\.entity\\.formation-requirement\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "What is still missing before formation completes.",
+      "enum": [
+        "signature_missing",
+        "verification_missing",
+        "verification_tier_too_low",
+        "min_constituents_not_met",
+        "constitution_not_adopted"
+      ],
+      "x-source": "formation.requirements[].code",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "parameterType": "array",
+      "x-key": "id.entity.formation-requirement[i]",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "formation-requirement[i]",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "^id\\.entity\\.constitution\\.unit-class-id\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Id of a unit class.",
+      "x-source": "capital.unitClasses[i].id",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "parameterType": "array",
+      "x-key": "id.entity.constitution.unit-class-id[i]",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "unit-class-id[i]",
+      "x-decision": "schema review 2026-11-19"
+    },
+    "^id\\.entity\\.constitution\\.unit-class-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name of that class, such as Common.",
+      "x-source": "capital.unitClasses[i].name",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "parameterType": "map",
+      "x-key": "id.entity.constitution.unit-class-name[i]",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "unit-class-name[i]",
+      "x-decision": "schema review 2026-11-19",
+      "x-index-of": "id.entity.constitution.unit-class-id[i]"
+    },
+    "^id\\.entity\\.constitution\\.unit-class-voting-rights\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Whether the class votes.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "capital.unitClasses[i].votingRights",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "parameterType": "map",
+      "x-key": "id.entity.constitution.unit-class-voting-rights[i]",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "unit-class-voting-rights[i]",
+      "x-decision": "schema review 2026-11-19",
+      "x-index-of": "id.entity.constitution.unit-class-id[i]"
+    },
+    "^id\\.entity\\.constitution\\.unit-class-economic-rights\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Whether the class has economic rights.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "capital.unitClasses[i].economicRights",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "parameterType": "map",
+      "x-key": "id.entity.constitution.unit-class-economic-rights[i]",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "unit-class-economic-rights[i]",
+      "x-decision": "schema review 2026-11-19",
+      "x-index-of": "id.entity.constitution.unit-class-id[i]"
+    },
+    "^id\\.entity\\.constitution\\.unit-class-transferable\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Whether units of the class can be transferred.",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "x-source": "capital.unitClasses[i].transferable",
+      "x-visibility": "private (off-chain, not served by the resolver; meeting 2026-11-19)",
+      "parameterType": "map",
+      "x-key": "id.entity.constitution.unit-class-transferable[i]",
+      "x-kinds": [
+        "super-entity"
+      ],
+      "x-renamed-from": "unit-class-transferable[i]",
+      "x-decision": "schema review 2026-11-19",
+      "x-index-of": "id.entity.constitution.unit-class-id[i]"
+    },
+    "^dao-role-code\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Anchor of the DAO role list: the Entity.ID role code, in the order of the form's roles.",
+      "pattern": "^EIDR-[A-Z0-9]{4}$",
+      "x-source": "DAO import dao__roles[].code",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "dao-role-code[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-role-holder-kind\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Who holds the role.",
+      "enum": [
+        "address",
+        "contract",
+        "class",
+        "open"
+      ],
+      "x-source": "DAO import dao__roles[].holderKind",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-role-holder-kind[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-role-code[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-role-holder\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Account that holds the role, as CAIP-10; its chain can differ from dao-chain-id.",
+      "pattern": "^eip155:[1-9][0-9]*:0x[0-9a-f]{40}$",
+      "x-source": "DAO import dao__roles[].holder",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-role-holder[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-role-code[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-role-label\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "The holder in words, such as \"UNI holders\" or \"3 of 5 signers\".",
+      "x-source": "DAO import dao__roles[].label",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-role-label[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-role-code[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-role-count\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Number of holders.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "DAO import dao__roles[].count",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-role-count[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-role-code[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-role-threshold\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Number of holders needed to act, for a multisig.",
+      "pattern": "^[1-9][0-9]*$",
+      "x-source": "DAO import dao__roles[].threshold",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-role-threshold[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-role-code[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-contract\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Anchor of the DAO contract list: a contract of the DAO, as CAIP-10.",
+      "pattern": "^eip155:[1-9][0-9]*:0x[0-9a-f]{40}$",
+      "x-source": "DAO import dao__contracts[].chainId + dao__contracts[].address",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "dao-contract[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-contract-role\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "What the contract does.",
+      "enum": [
+        "governor",
+        "timelock",
+        "token",
+        "strategy",
+        "safe",
+        "module"
+      ],
+      "x-source": "DAO import dao__contracts[].role",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-contract-role[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-contract[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-contract-label\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name of the contract.",
+      "x-source": "DAO import dao__contracts[].label",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-contract-label[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-contract[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-contract-retired\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Set when the DAO no longer uses the contract. Only ever true; absent otherwise.",
+      "enum": [
+        "true"
+      ],
+      "x-source": "DAO import dao__contracts[].retired",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-contract-retired[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-contract[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-treasury\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Anchor of the treasury list: a treasury account, as CAIP-10.",
+      "pattern": "^eip155:[1-9][0-9]*:0x[0-9a-f]{40}$",
+      "x-source": "DAO import dao__treasuries[].chainId + dao__treasuries[].address",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "dao-treasury[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-treasury-name\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Name of the treasury.",
+      "x-source": "DAO import dao__treasuries[].name",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-treasury-name[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-treasury[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-treasury-basis\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Why it is a treasury: executor = the timelock, read on chain; declared = named by the DAO.",
+      "enum": [
+        "executor",
+        "declared"
+      ],
+      "x-source": "DAO import dao__treasuries[].basis",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-treasury-basis[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-treasury[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-recent-proposal-title\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Anchor of the recent-proposal list (at most 6, newest first): the proposal's title.",
+      "x-source": "DAO import dao__proposalsRecent[].title",
+      "x-visibility": "public",
+      "parameterType": "array",
+      "x-key": "dao-recent-proposal-title[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-recent-proposal-state\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "State of the proposal.",
+      "enum": [
+        "active",
+        "pending",
+        "closed",
+        "onchain"
+      ],
+      "x-source": "DAO import dao__proposalsRecent[].state",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-recent-proposal-state[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-recent-proposal-title[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-recent-proposal-date\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "When the proposal was made.",
+      "format": "date-time",
+      "x-source": "DAO import dao__proposalsRecent[].date",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-recent-proposal-date[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-recent-proposal-title[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-recent-proposal-url\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Link to the proposal.",
+      "pattern": "^https://",
+      "x-source": "DAO import dao__proposalsRecent[].url",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-recent-proposal-url[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-recent-proposal-title[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    },
+    "^dao-recent-proposal-votes\\[(0|[1-9][0-9]*)\\]$": {
+      "type": "string",
+      "description": "Number of votes on the proposal.",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "x-source": "DAO import dao__proposalsRecent[].votes",
+      "x-visibility": "public",
+      "parameterType": "map",
+      "x-key": "dao-recent-proposal-votes[i]",
+      "x-kinds": [
+        "dao"
+      ],
+      "x-index-of": "dao-recent-proposal-title[i]",
+      "x-decision": "EID-470 2026-11-25: add DAO keys to the schema (EID-478)"
+    }
+  },
+  "required": [
+    "class",
+    "id.entity"
+  ],
+  "x-folded": [
+    {
+      "key": "alias",
+      "why": "distinction from the legal name unclear; revisit later"
+    },
+    {
+      "key": "primary-contact",
+      "why": "ENSIP-18 draft field without a use case"
+    },
+    {
+      "key": "keywords",
+      "why": "no clear source"
+    },
+    {
+      "key": "entity-kind",
+      "why": "duplicates class and legal-form-code"
+    },
+    {
+      "key": "registrar",
+      "why": "computed duplicate of the namespace; the register is registration-authority-id"
+    },
+    {
+      "key": "trademark-of",
+      "why": "same function as alias-of for Premium names"
+    },
+    {
+      "key": "legal-name-language",
+      "why": "language is derived from it; one key"
+    },
+    {
+      "key": "registered-agent-address",
+      "why": "the mailing address goes in mail"
+    },
+    {
+      "key": "conformity-flag",
+      "why": "GLEIF's Policy Conformity Flag; GLEIF says it is not a data quality indicator, so the record does not carry it (2026-12-02)"
+    },
+    {
+      "key": "standing",
+      "why": "not computed yet; it comes back with the check that computes it (2026-12-02)"
+    },
+    {
+      "key": "standing-as-of",
+      "why": "folded with standing (2026-12-02)"
+    }
+  ],
+  "$comment": "Text records only. ENS records that are not text keys: addr (ENSIP-9/11; for agents the ERC-8004 agentWallet, falling back to the owner), contenthash, pubkey, abi. Off the record: personal data, governance clauses, ERC-8004 feedback and validation entries, GLEIF relationship registration data.",
+  "x-storage": "Stored document (EID-163 plan D1): _id is id.entity; dotted keys nest; a dotted key that has children keeps its own value in the reserved leaf \"_\"; key[i] are arrays (null where an item has no value); key[<param>] are objects. Keys marked x-leaf-only never have children. Internal fields start with _, and addr, contenthash, pubkey and abi are reserved."
+}
