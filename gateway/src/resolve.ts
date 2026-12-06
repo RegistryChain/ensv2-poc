@@ -10,6 +10,7 @@ import {
   type Hex,
 } from "viem";
 import { onChains } from "./agents.js";
+import { shortNameDoc } from "./short.js";
 import { text } from "./record/codec.js";
 import { parseKey } from "./record/keys.js";
 import { dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
@@ -186,6 +187,8 @@ export async function answer(
     else {
       const ids = recordIdsFor(name, map);
       doc = ids.length ? await store.getFirst(ids) : null;
+      // `jeff-zyfai.universe.eth`: the short name of the first agent the index named `jeff-zyfai-<id>`.
+      if (!doc && ids.length) doc = await shortNameDoc(store, name.slice(0, -(map.label.length + 5)), map);
       // Agents on another chain resolve empty, as if they were not in the store (mainnet only for now).
       if (doc && !onChains(doc, map.chainIds)) doc = null;
     }

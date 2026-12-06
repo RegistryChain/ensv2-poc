@@ -33,6 +33,7 @@ describe("name resolution, mainnet only", () => {
 
   it("<slug>.universe.eth answers a mainnet agent", async () => {
     expect(await name("minara-6888.universe.eth")).toBe("Minara AI");
+    expect(await name("minara.universe.eth")).toBe("Minara AI");
   });
 
   it("an agent on another chain, or a record without an ERC-8004 key, resolves empty", async () => {
@@ -88,11 +89,11 @@ for (const kind of ["memory", "mongo"] as const) {
     };
 
     it("lists mainnet agents only, public fields, named <slug>.universe.eth, no store id", async () => {
-      expect(await list()).toEqual(["minara-6888.universe.eth", "registrar-31853.universe.eth"]);
+      expect(await list()).toEqual(["minara.universe.eth", "registrar.universe.eth"]);
       const body = (await (await app.request("/agents")).json()) as { agents: Record<string, unknown>[] };
       expect(body.agents[0]).toEqual({
         name: "Minara AI",
-        ensName: "minara-6888.universe.eth",
+        ensName: "minara.universe.eth",
         owner: OWNER.toLowerCase(),
         chainId: 1,
         agentId: "6888",
@@ -105,18 +106,18 @@ for (const kind of ["memory", "mongo"] as const) {
     });
 
     it("searches by name or id start, filters by owner in either case", async () => {
-      expect(await list("?q=minara")).toEqual(["minara-6888.universe.eth"]);
-      expect(await list("?q=minara-6888.universe.eth")).toEqual(["minara-6888.universe.eth"]);
-      expect(await list("?q=REGISTRAR-3")).toEqual(["registrar-31853.universe.eth"]);
+      expect(await list("?q=minara")).toEqual(["minara.universe.eth"]);
+      expect(await list("?q=minara-6888.universe.eth")).toEqual(["minara.universe.eth"]);
+      expect(await list("?q=REGISTRAR-3")).toEqual(["registrar.universe.eth"]);
       expect(await list("?q=looper")).toEqual([]);
       expect(await list("?q=.*")).toEqual([]);
-      expect(await list(`?owner=${OWNER.toLowerCase()}`)).toEqual(["minara-6888.universe.eth", "registrar-31853.universe.eth"]);
+      expect(await list(`?owner=${OWNER.toLowerCase()}`)).toEqual(["minara.universe.eth", "registrar.universe.eth"]);
       expect(await list("?owner=0x1111111111111111111111111111111111111111")).toEqual([]);
       expect((await app.request("/agents?owner=nope")).status).toBe(400);
     });
 
     it("?rich=1 keeps only agents with an https image", async () => {
-      expect(await list("?rich=1")).toEqual(["minara-6888.universe.eth"]);
+      expect(await list("?rich=1")).toEqual(["minara.universe.eth"]);
       expect(await list("?rich=1&q=registrar")).toEqual([]);
     });
 
@@ -124,6 +125,7 @@ for (const kind of ["memory", "mongo"] as const) {
       const one = async (n: string) => app.request(`/agents/${n}`);
       expect(((await (await one("minara-6888.universe.eth")).json()) as { agentId: string }).agentId).toBe("6888");
       expect((await one("registrar-31853.universe.eth")).status).toBe(200);
+      expect(((await (await one("minara.universe.eth")).json()) as { agentId: string }).agentId).toBe("6888");
       expect((await one("registrar-31853.ai.registry.test")).status).toBe(404);
       expect((await one("looper-base-94084.universe.eth")).status).toBe(404);
       expect((await one("acme.public.registry.test")).status).toBe(404);
