@@ -1,0 +1,15 @@
+block 26570244n
+{"ur":"proxy 0xeEeE","name":"universe.eth","addr":"0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96","name_":null,"wallet":null,"owner":null}
+{"ur":"URv2 0x06fd","name":"universe.eth","addr":"0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96","name_":null,"wallet":null,"owner":null}
+{"ur":"proxy 0xeEeE","name":"silverback-13026.universe.eth","addr":"0xD34411a70EffbDd000c529bbF572082ffDcF1794","name_":"Silverback","wallet":"0xd34411a70effbdd000c529bbf572082ffdcf1794","owner":"0x3273786c3add9092f3fbf0201013b4532bd780f7"}
+{"ur":"URv2 0x06fd","name":"silverback-13026.universe.eth","addr":"0xD34411a70EffbDd000c529bbF572082ffDcF1794","name_":"Silverback","wallet":"0xd34411a70effbdd000c529bbf572082ffdcf1794","owner":"0x3273786c3add9092f3fbf0201013b4532bd780f7"}
+{"ur":"proxy 0xeEeE","name":"agent-9999.universe.eth","addr":"0xdDf9Dcb83B092AA80f5a4938dd5EB023b105DE26","name_":"ERC-8004 Agent 9999","wallet":null,"owner":"0xddf9dcb83b092aa80f5a4938dd5eb023b105de26"}
+{"ur":"URv2 0x06fd","name":"agent-9999.universe.eth","addr":"0xdDf9Dcb83B092AA80f5a4938dd5EB023b105DE26","name_":"ERC-8004 Agent 9999","wallet":null,"owner":"0xddf9dcb83b092aa80f5a4938dd5eb023b105de26"}
+{"ur":"proxy 0xeEeE","name":"normie-5295-dope-56859.universe.eth","addr":"0xde152AfB7db5373F34876E1499fbD893A82dD336","name_":"Normie #5295 - Dope","wallet":null,"owner":"0xde152afb7db5373f34876e1499fbd893a82dd336"}
+{"ur":"URv2 0x06fd","name":"normie-5295-dope-56859.universe.eth","addr":"0xde152AfB7db5373F34876E1499fbD893A82dD336","name_":"Normie #5295 - Dope","wallet":null,"owner":"0xde152afb7db5373f34876e1499fbd893a82dd336"}
+{"ur":"proxy 0xeEeE","name":"minara-ai-6888.universe.eth","addr":"0xB27AfB1741AA9BE0B924d99b26EbF5577054A138","name_":"Minara AI","wallet":"0xb27afb1741aa9be0b924d99b26ebf5577054a138","owner":"0xb27afb1741aa9be0b924d99b26ebf5577054a138"}
+{"ur":"URv2 0x06fd","name":"minara-ai-6888.universe.eth","addr":"0xB27AfB1741AA9BE0B924d99b26EbF5577054A138","name_":"Minara AI","wallet":"0xb27afb1741aa9be0b924d99b26ebf5577054a138","owner":"0xb27afb1741aa9be0b924d99b26ebf5577054a138"}
+{"ur":"proxy 0xeEeE","name":"entityid-31853.universe.eth","addr":"0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96","name_":"EntityID","wallet":"0x6719a70e3b9652d0cd3d4cd28a93556497e2bf96","owner":"0x6719a70e3b9652d0cd3d4cd28a93556497e2bf96"}
+{"ur":"URv2 0x06fd","name":"entityid-31853.universe.eth","addr":"0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96","name_":"EntityID","wallet":"0x6719a70e3b9652d0cd3d4cd28a93556497e2bf96","owner":"0x6719a70e3b9652d0cd3d4cd28a93556497e2bf96"}
+{"ur":"proxy 0xeEeE","name":"agent-6888.universe.eth","addr":null,"name_":null,"wallet":null,"owner":null}
+{"ur":"URv2 0x06fd","name":"agent-6888.universe.eth","addr":null,"name_":null,"wallet":null,"owner":null}

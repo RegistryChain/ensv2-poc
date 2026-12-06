@@ -1,0 +1,4 @@
+# EID-802: keep the Sepolia EntityId.entities Ethereum agents equal to mainnet (production for the universe.eth gateway).
+# Changed agents every 10 min (between the chain sync and migrate slots), full reconcile daily after the backfills.
+9-59/10 * * * * root /opt/8004/eid-802/sync-sepolia-agents.sh incremental
+50 5 * * * root /opt/8004/eid-802/sync-sepolia-agents.sh full
