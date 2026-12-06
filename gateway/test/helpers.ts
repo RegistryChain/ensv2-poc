@@ -21,8 +21,12 @@ export function fixtureDocs(): EntityDocument[] {
     "member-entity-id[0]": "acme-ops.ai.entity.id",
     "member-entity-id[1]": "acme-robotics.public.entity.id",
     "relationship-end-node-id[0]": "uniswap.dao.entity.id",
+    "relationship-end-node-id[1]": "acme-robotics.us-de.entity.id",
   }) as EntityDocument;
-  return [dao, agent, linked];
+  // A company under public.entity.id, and one that shares the agent's slug (the agent must win).
+  const company = decode({ "id.entity": "acme-robotics.public.entity.id", name: "Acme Robotics" }) as EntityDocument;
+  const twin = decode({ "id.entity": "acme-ops.public.entity.id", name: "Acme Ops Company" }) as EntityDocument;
+  return [dao, agent, linked, company, twin];
 }
 
-export const MAP = { label: "uni", rootRecord: "uniswap.dao.entity.id", nameSuffix: "ai.entity.id" };
+export const MAP = { label: "uni", rootRecord: "uniswap.dao.entity.id", nameSuffixes: ["ai.entity.id", "public.entity.id", "dao.entity.id"] };

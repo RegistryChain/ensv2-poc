@@ -8,7 +8,7 @@ const config = loadConfig();
 const store = MongoEntityStore.connect(config.storeUrl, config.storeDb, config.storeCollection);
 const app = makeApp({
   store,
-  map: { label: config.label, rootRecord: config.rootRecord, nameSuffix: config.nameSuffix },
+  map: { label: config.label, rootRecord: config.rootRecord, nameSuffixes: config.nameSuffixes },
   privateKey: config.privateKey,
   ttlSeconds: config.ttlSeconds,
 });

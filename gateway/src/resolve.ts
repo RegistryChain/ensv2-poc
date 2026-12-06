@@ -11,7 +11,7 @@ import {
 } from "viem";
 import { text } from "./record/codec.js";
 import { parseKey } from "./record/keys.js";
-import { dnsDecode, presentName, recordIdFor, type NameMap } from "./names.js";
+import { dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
 import type { EntityDocument, EntityStore } from "./store.js";
 
 export const resolverAbi = parseAbi([
@@ -110,14 +110,14 @@ export async function answer(request: Hex, store: EntityStore, map: NameMap): Pr
     } catch (e) {
       throw new BadRequest(`bad DNS-encoded name: ${(e as Error).message}`);
     }
-    const id = recordIdFor(name, map);
-    const doc = id ? await store.get(id) : null;
+    const ids = recordIdsFor(name, map);
+    const doc = ids.length ? await store.getFirst(ids) : null;
     return { name, result: answerProfile(inner, doc, map) };
   }
   if (decoded.functionName === "multicall") throw new BadRequest("multicall must be wrapped in resolve(name, data)");
   const node = decoded.args[0];
   const root = `${map.label}.eth`;
-  const doc = node === namehash(root) ? await store.get(map.rootRecord) : null;
+  const doc = node === namehash(root) ? await store.getFirst([map.rootRecord]) : null;
   return { name: doc ? root : null, result: answerProfile(request, doc, map) };
 }
 

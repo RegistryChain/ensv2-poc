@@ -38,17 +38,22 @@ UR V2 does not send `multicall` to EntityResolver as one call, because the resol
 
 A client of `uni.eth` never sees an `.entity.id` name. The gateway maps names both ways (`gateway/src/names.ts`):
 
-| Direction | Function | `POC_ROOT_RECORD` | `<slug>.<ENTITY_NAME_SUFFIX>` | Anything else |
+Short names (Kutaibah, EID-799, 2026-12-06): `<slug>.uni.eth`, looked up under each suffix of
+`ENTITY_NAME_SUFFIXES` in order, first existing record wins. Default `ai.entity.id,public.entity.id,dao.entity.id`:
+ERC-8004 agents first (the Sepolia store holds the 54,145 Ethereum-mainnet agents, EID-470), then companies, then DAOs.
+
+| Direction | Function | `POC_ROOT_RECORD` | `<slug>.<suffix>` | Anything else |
 |---|---|---|---|---|
-| Resolve: ENS name -> record `_id` | `recordIdFor` | `uni.eth` -> `uniswap.dao.entity.id` | `<slug>.uni.eth` -> `<slug>.public.entity.id` (wildcard, ENSIP-10) | not served: empty values |
-| Present: `_id`-shaped value -> ENS name | `presentName` | `uniswap.dao.entity.id` -> `uni.eth` | `<slug>.public.entity.id` -> `<slug>.uni.eth` | unchanged |
+| Resolve: ENS name -> record `_id` | `recordIdsFor` + `store.getFirst` (one `$in` query) | `uni.eth` -> `uniswap.dao.entity.id` | `<slug>.uni.eth` -> first of `<slug>.ai.entity.id`, `<slug>.public.entity.id`, `<slug>.dao.entity.id` (wildcard, ENSIP-10) | not served: empty values |
+| Present: `_id`-shaped value -> ENS name | `presentName` | `uniswap.dao.entity.id` -> `uni.eth` | `<slug>.<any listed suffix>` -> `<slug>.uni.eth` | unchanged |
 
 `presentName` is applied to the `text` answers of the keys that carry an Entity.ID name: `id.entity` (the
 record's own name), `member-entity-id[i]` and `relationship-end-node-id[i]`, alone or inside `multicall`. Every
 other key is served as stored: `url`, `avatar` or `description` pointing at an entity.id website is a real
-link, not a name. A name under another suffix (an `ai.entity.id` agent while the suffix is `public.entity.id`)
-is also served as stored, because no `*.uni.eth` name resolves to it. The store is read-only and keeps its
-`.entity.id` `_id`s: this is presentation only.
+link, not a name. A name under a suffix that is not listed (`acme.us-de.entity.id`) is served as stored,
+because no `*.uni.eth` name resolves to it. Known limit of short names: when the same slug exists under two
+suffixes, `<slug>.uni.eth` answers for the first one only. The store is read-only and keeps its `.entity.id`
+`_id`s: this is presentation only.
 
 Changing the public name later = change `POC_LABEL` (and point the new `.eth` name at the same EntityResolver,
 EID-802 "Changing the name later"), no data change.
@@ -96,6 +101,6 @@ The gateway never reads `entityresolverrecords` and never writes.
 ## Environment (names only; values in the DigitalOcean app)
 
 `GATEWAY_V2_PRIVATE_KEY`, `ENTITY_STORE_URL` (read-only user), `ENTITY_STORE_DB` (`EntityId`),
-`ENTITY_STORE_COLLECTION` (`entities`), `POC_LABEL` (`uni`), `POC_ROOT_RECORD`, `ENTITY_NAME_SUFFIX`
-(`public.entity.id`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080). See `gateway/.env.example` and
+`ENTITY_STORE_COLLECTION` (`entities`), `POC_LABEL` (`uni`), `POC_ROOT_RECORD`, `ENTITY_NAME_SUFFIXES`
+(`ai.entity.id,public.entity.id,dao.entity.id`), `SIGNATURE_TTL_SECONDS` (3600), `PORT` (8080). See `gateway/.env.example` and
 `gateway/.do/app.yaml`.
