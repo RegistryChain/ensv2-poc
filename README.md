@@ -10,11 +10,11 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
 
 | Folder | What |
 |---|---|
-| `contracts/` | `EntityResolver.sol`, the ENSIP-10 + EIP-3668 offchain resolver, with Foundry tests |
+| `contracts/` | `EntityResolver.sol`, the ENSIP-10 + EIP-3668 offchain resolver, and `UniverseRegistrar.sol`, the claim registrar, with Foundry tests |
 | `gateway/` | CCIP-Read gateway: resolves `<agent>.universe.eth`, and lists agents at `/agents` |
 | `site/` | Agent directory with search, wallet login (browser wallets, Coinbase Smart Wallet, WalletConnect) and "your agents" |
 | `scripts/` | Deploy helpers and end-to-end checks through the Universal Resolver |
-| `docs/` | `architecture.md`: flow, contract-gateway agreement, deployments |
+| `docs/` | `architecture.md`: flow, contract-gateway agreement, deployments. `registrar.md`: claiming a name |
 
 ## Live
 
@@ -35,6 +35,13 @@ const client = createPublicClient({ chain: mainnet, transport: http() })
 await client.getEnsAddress({ name: 'minara-ai-6888.universe.eth' })      // 0xB27A…A138
 await client.getEnsText({ name: 'minara-ai-6888.universe.eth', key: 'name' }) // "Minara AI"
 ```
+
+## Claim (in progress)
+
+`UniverseRegistrar` lets the owner of an agent rent `<agent>.universe.eth` as a real ENSv2 name: 8 USDC a year,
+paid to the team Safe, renewable, with a 28-day grace. It mints only to the wallet that owns the agent: an
+attestation signed by the universe.eth gateway signer, built from the agent index the gateway already serves
+(`GET /agents/<slug>.universe.eth`), plus an on-chain `ownerOf` check for agents on Ethereum. Not deployed yet; see `docs/registrar.md`.
 
 ## Build
 

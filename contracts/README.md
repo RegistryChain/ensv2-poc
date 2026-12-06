@@ -26,3 +26,10 @@ verified source stays reproducible from this repo.
 
 `../test/vectors/sign.json` is the shared signing vector: the gateway's TypeScript signer produces
 it and `test_sharedVector_gatewaySignatureVerifies` checks the contract accepts it byte for byte.
+
+## UniverseRegistrar
+
+`UniverseRegistrar.sol`: rents `<slug>.universe.eth` on the `universe.eth` ENSv2 subregistry to the owner of the
+matching ERC-8004 agent, for USDC sent straight to the RC Safe. Spec and deploy steps: `../docs/registrar.md`.
+Tests run against the real `PermissionedRegistry`, vendored from ensdomains/contracts-v2@48b3e2d under
+`vendor/ens-contracts-v2/` (tests only).
