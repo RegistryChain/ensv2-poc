@@ -102,6 +102,15 @@ describe("POST /claim/attest", () => {
     expect((await post({ label: "plain", claimer: ALICE })).status).toBe(404);
   });
 
+  it("claims by the short name the site shows (`minara` for `minara-6888`)", async () => {
+    const res = await post({ label: "minara", claimer: ALICE });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { attestation: { agentId: string } }).attestation.agentId).toBe("6888");
+    expect((await post({ label: "minara", claimer: BOB })).status).toBe(403);
+    // Agents first holds for the short name too.
+    expect((await post({ label: "minara", agentId: "7", claimer: ALICE })).status).toBe(409);
+  });
+
   it("refuses what the registrar would refuse, and answers 503 until claims are open", async () => {
     for (const label of ["abcd", "-abcde", "abcde-", "ab_cde", "a".repeat(64)]) {
       expect((await post({ label, agentId: "1", claimer: ALICE })).status).toBe(400);
