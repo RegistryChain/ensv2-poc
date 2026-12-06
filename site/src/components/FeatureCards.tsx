@@ -32,29 +32,29 @@ export function features({ address, ownAgent, registrar }: FeatureState): Featur
     {
       title: (
         <>
-          Claim your <code>universe.eth</code>
+          Claim your <code>universe.eth</code> name
         </>
       ),
       body: (
         <>
-          A clean <code>&lt;name&gt;.universe.eth</code> for your agent, a real ENSv2 name rented yearly at the ENS standard price.
+          A real ENSv2 name for your agent: <code>&lt;name&gt;.universe.eth</code>, rented yearly at the ENS standard price.
         </>
       ),
       cta: registrar ? { href: '/mine', label: 'Claim a name' } : null,
     },
     {
-      title: 'Create an ERC-8004 agent',
-      body: 'Mint an agent on Ethereum in five steps and one signature. It gets its universe.eth name on its own.',
+      title: 'Register an ERC-8004 agent',
+      body: 'One signature on Ethereum. It gets its universe.eth name on its own.',
       cta: { href: '/new', label: 'Create an agent' },
     },
     {
-      title: 'KYC your agent',
-      body: 'Prove a real person owns this agent with zkPassport. Nothing about you is shared, only a receipt.',
+      title: 'KYA with zkPassport',
+      body: 'Know Your Agent: prove a real human owns it. Only a receipt is public.',
       cta: gated(ownAgent?.ownerKyc ? 'See your badge' : 'Verify the owner'),
     },
     {
-      title: 'Show your Human Passport reputation',
-      body: "Carry your Human Passport score on your agent's owner wallet, shown on its page and its card.",
+      title: 'Human Passport score',
+      body: "The owner's Gitcoin Human Passport score, shown on the agent's card.",
       cta: gated(ownAgent?.ownerReputationGitcoin ? 'See your score' : 'Show my score'),
     },
   ]

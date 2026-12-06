@@ -19,9 +19,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1>Give your agent a name, a verified owner, and a reputation.</h1>
+      <h1>Every AI agent deserves a name.</h1>
       <p className="lede">
-        ERC-8004 agents on Ethereum, each one a real <code>universe.eth</code> name.
+        ENSv2 names for ERC-8004 agents, with a verified human behind each one: <code>&lt;agent&gt;.universe.eth</code>
       </p>
       {/* shortcut: the 7.6 MB demo lives in public/ on this preview branch; move it to Vercel Blob before merging */}
       <video className="demo-video" controls playsInline preload="metadata" poster="/demo/poster.jpg" src="/demo/universe-eth-demo.mp4" />

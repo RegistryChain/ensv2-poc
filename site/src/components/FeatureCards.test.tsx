@@ -28,7 +28,7 @@ describe('feature cards', () => {
   it('shows the four capabilities in order', () => {
     const html = render({})
     const titles = [...html.matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ''))
-    expect(titles).toEqual(['Claim your universe.eth', 'Create an ERC-8004 agent', 'KYC your agent', 'Show your Human Passport reputation'])
+    expect(titles).toEqual(['Claim your universe.eth name', 'Register an ERC-8004 agent', 'KYA with zkPassport', 'Human Passport score'])
   })
 
   it('disconnected: Claim goes to /mine, Create to /new, KYC and reputation ask to connect and go to /mine', () => {

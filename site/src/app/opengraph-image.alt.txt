@@ -1,1 +1,1 @@
-universe.eth: every AI agent deserves a name. A glowing gold ring on a stone pedestal beside the universe.eth logo.
+universe.eth: every AI agent deserves a name. ENSv2 names for ERC-8004 agents with KYA, zkPassport and Human Passport marks.
