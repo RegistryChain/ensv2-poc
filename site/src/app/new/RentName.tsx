@@ -176,8 +176,8 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
   const ready = isOwner && validRentLabel(label) && free === 'free' && seconds !== null && price !== null && !busy
   const until = parent ? new Date(Number(parent.expiry) * 1000).toISOString().slice(0, 10) : null
   return (
-    <section className="rent">
-      <h2>Rent a clean name</h2>
+    <section className="rent" id="claim">
+      <h2>Claim a universe.eth name</h2>
       <p className="lede">
         Make it a real ENSv2 name you hold: <code>{validRentLabel(label) ? label : 'your-name'}.universe.eth</code>,
         paid in USDC, renewable, with a 28-day grace.

@@ -43,9 +43,7 @@ await client.getEnsText({ name: 'minara-ai-6888.universe.eth', key: 'name' }) //
 `UniverseRegistrar` lets the owner of an agent rent `<agent>.universe.eth` as a real ENSv2 name for cents during
 the hackathon (0.10 USDC a year, terms ending with `universe.eth` on 2027-07-04), paid to the team Safe, renewable,
 with a 28-day grace. It mints only to the wallet that owns the agent: an
-attestation signed by the universe.eth gateway signer (`POST /claim/attest`: the owner picks any free label that is
-not another agent's name), plus an on-chain `ownerOf` check for agents on Ethereum. The site's `/new` offers it right
-after creating an agent. Live on mainnet at `0x15865E6B47930542f10789Dd86Bb32d4341f8260`; see `docs/registrar.md`.
+attestation signed by the universe.eth gateway signer (`POST /claim/attest`: the owner picks any free label), plus an on-chain `ownerOf` check for agents on Ethereum. The site's `/new` and each agent's page offer it. Live on mainnet at `0x15865E6B47930542f10789Dd86Bb32d4341f8260`; see `docs/registrar.md`.
 
 ## Build
 
