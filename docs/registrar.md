@@ -84,8 +84,8 @@ index, collisions resolved agents first. The signing endpoint itself is a separa
 | Default resolver | `EntityResolver` `0x2909C90C5B734AD9E0b71a321B6C1912172850a8` |
 | ENS `VerifiableFactory` | `0x77510ba162dfeA3d8989E3f0928a691B345730D2` |
 | ENS `UserRegistry` implementation | `0xC927bCaA77cd7bE283518760896Be0CF3Cfbe08d` (Sourcify exact match) |
-| universe.eth subregistry | not set yet (`getSubregistry("universe")` is zero on 2026-12-06). Planned: `0x4182bF644630131B6142f370427330ea943fe09d`, the factory address when the `universe.eth` owner sends step 1 |
-| UniverseRegistrar | not deployed yet |
+| universe.eth subregistry | `UserRegistry` proxy `0x4182bF644630131B6142f370427330ea943fe09d`, root roles held by the RC Safe; created and set on 2026-12-06 (txs `0xa240b9d3…6b62`, `0xcf86541b…3a4c`) |
+| UniverseRegistrar | `0x15865E6B47930542f10789Dd86Bb32d4341f8260`, Sourcify exact match; deployed 2026-12-06 with no signer (tx `0x8937b7aa…8580`). Needs the Safe batch (`setParent`, `grantRootRoles(0x10001, registrar)`) and `setSigner` before claims work |
 
 `universe.eth` itself expires on 2027-07-04 in the `.eth` registry. Names under it stop resolving when it lapses,
 so it must be renewed past the longest term sold (up to 10 years) before claims open.
