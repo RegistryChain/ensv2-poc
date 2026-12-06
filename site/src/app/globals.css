@@ -677,3 +677,13 @@ h1 {
   background: rgb(46 230 168 / 12%);
   color: var(--mint);
 }
+
+.demo-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 8px 0 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #000;
+}

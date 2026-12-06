@@ -23,6 +23,8 @@ export default async function HomePage() {
       <p className="lede">
         ERC-8004 agents on Ethereum, each one a real <code>universe.eth</code> name.
       </p>
+      {/* shortcut: the 7.6 MB demo lives in public/ on this preview branch; move it to Vercel Blob before merging */}
+      <video className="demo-video" controls playsInline preload="metadata" poster="/demo/poster.jpg" src="/demo/universe-eth-demo.mp4" />
       <FeatureCards />
       <div className="section-head">
         <h2>Featured agents</h2>
