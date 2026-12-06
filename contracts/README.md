@@ -1,0 +1,25 @@
+# contracts
+
+`EntityResolver.sol`: ENSIP-10 + EIP-3668 offchain resolver for Entity.ID names on ENSv2 (EID-800).
+Built from the ENS reference `OffchainResolver` / `SignatureVerifier`
+(ensdomains/offchain-resolver, commit `099b7e9`).
+
+| Item | Value |
+|---|---|
+| Constructor | `(address owner, string[] urls, address[] signers)` |
+| `resolve(bytes name, bytes data)` | reverts `OffchainLookup(address(this), urls, resolve(name,data) calldata, 0xf4d4d2f8, abi.encode(callData, address(this)))` |
+| Legacy getters | `addr(bytes32)`, `addr(bytes32,uint256)`, `text(bytes32,string)`, `contenthash(bytes32)`: same lookup with their own `msg.data` as callData |
+| Callback | `resolveWithProof(bytes response, bytes extraData)`, selector `0xf4d4d2f8` |
+| Response | `abi.encode(bytes result, uint64 expires, bytes sig)` |
+| Digest | `keccak256(abi.encodePacked(hex"1900", address(this), uint64 expires, keccak256(request), keccak256(result)))` |
+| Signature | `ECDSA.recover` over the raw digest: no EIP-191 wrap, no chain id (differs from V1, see `src/SignatureVerifier.sol`) |
+| Admin (owner only) | `setUrls(string[])` -> `UrlsChanged`, `setSigner(address,bool)` -> `SignerChanged` |
+| ERC-165 | `0x01ffc9a7`, `0x9061b923`, `0x3b3b57de`, `0xf1cb7e06`, `0x59d1d43c`, `0xbc1c58d1` |
+
+```sh
+pnpm build   # forge build
+pnpm test    # forge test
+```
+
+`../test/vectors/sign.json` is the shared signing vector: the gateway's TypeScript signer produces
+it and `test_sharedVector_gatewaySignatureVerifies` checks the contract accepts it byte for byte.
