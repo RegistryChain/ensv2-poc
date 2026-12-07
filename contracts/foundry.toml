@@ -13,7 +13,10 @@ remappings = [
   "forge-std/=node_modules/forge-std/src/",
 ]
 # The shared contract <-> gateway signing vector lives at the repo root.
-fs_permissions = [{ access = "read", path = "../test/vectors" }]
+fs_permissions = [
+  { access = "read", path = "../test/vectors" },
+  { access = "write", path = "../docs/safe" },
+]
 
 [fmt]
 line_length = 100

@@ -14,13 +14,10 @@ export const CLAIM_CHAIN_ID = 1
 const DAY = 24 * 60 * 60
 const YEAR = 365 * DAY
 
-/** 28 days to 10 years, the registrar's bounds; one year first. */
+/** 28 days to 1 year, the registrar's bounds; one year first. */
 export const CLAIM_TERMS = [
   { label: '1 year', seconds: YEAR },
   { label: '28 days', seconds: 28 * DAY },
-  { label: '2 years', seconds: 2 * YEAR },
-  { label: '5 years', seconds: 5 * YEAR },
-  { label: '10 years', seconds: 10 * YEAR },
 ]
 
 /** Fetch a new attestation when less than this is left before its deadline. */
@@ -165,7 +162,7 @@ const REVERTS: Record<string, string> = {
   UnknownSigner: 'The registrar does not trust the universe.eth signer yet. Claims open once it does.',
   EnforcedPause: 'Claims are paused right now.',
   InvalidLabel: 'The registrar does not take this name.',
-  InvalidDuration: 'Pick a term between 28 days and 10 years.',
+  InvalidDuration: 'Pick a term between 28 days and 1 year.',
 }
 
 /** The registrar's error name when `err` is one of its reverts, else null. */

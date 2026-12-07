@@ -378,9 +378,9 @@ contract UniverseRegistrarTest is Test {
         );
         registrar.claim(LABEL, 28 days - 1, att);
         vm.expectRevert(
-            abi.encodeWithSelector(UniverseRegistrar.InvalidDuration.selector, 3650 days + 1)
+            abi.encodeWithSelector(UniverseRegistrar.InvalidDuration.selector, 365 days + 1)
         );
-        registrar.claim(LABEL, 3650 days + 1, att);
+        registrar.claim(LABEL, 365 days + 1, att);
         vm.stopPrank();
     }
 
@@ -397,12 +397,12 @@ contract UniverseRegistrarTest is Test {
     // ------------------------------------------------------------ renew
 
     function test_renew_extendsAndPays() public {
-        _claim(alice, 365 days);
-        uint64 expires = _renew(alice, 365 days);
-        assertEq(expires, T0 + 2 * 365 days);
-        assertEq(registry.getExpiry(_id()), T0 + 2 * 365 days);
+        _claim(alice, 28 days);
+        uint64 expires = _renew(alice, 28 days);
+        assertEq(expires, T0 + 56 days);
+        assertEq(registry.getExpiry(_id()), T0 + 56 days);
         assertEq(registry.getOwner(_id()), alice);
-        assertEq(usdc.balanceOf(safe), 2 * PRICE);
+        assertEq(usdc.balanceOf(safe), 2 * registrar.price(28 days));
         assertEq(usdc.balanceOf(address(registrar)), 0);
     }
 
@@ -433,20 +433,45 @@ contract UniverseRegistrarTest is Test {
         registrar.renew(LABEL, 365 days, att);
     }
 
-    function test_renew_cappedTenYearsAhead() public {
-        _claim(alice, 3650 days);
+    function test_renew_cappedOneYearAhead() public {
+        _claim(alice, 365 days);
         UniverseRegistrar.Attestation memory att = _att(alice);
         vm.prank(alice);
         vm.expectRevert(
             abi.encodeWithSelector(
-                UniverseRegistrar.ExpiryTooFar.selector, T0 + 3650 days + 28 days, T0 + 3650 days
+                UniverseRegistrar.ExpiryTooFar.selector, T0 + 365 days + 28 days, T0 + 365 days
             )
         );
         registrar.renew(LABEL, 28 days, att);
-        // a year later there is room for a year
+        // at expiry there is room for a year
         vm.warp(T0 + 365 days);
         _renew(alice, 365 days);
-        assertEq(registry.getExpiry(_id()), T0 + 3650 days + 365 days);
+        assertEq(registry.getExpiry(_id()), T0 + 2 * 365 days);
+    }
+
+    // ------------------------------------------------------------ holder rights
+
+    function test_holder_cannotExtendOnRegistry() public {
+        _claim(alice, 365 days);
+        vm.prank(alice);
+        vm.expectRevert();
+        registry.renew(_id(), T0 + 3650 days);
+        assertEq(registry.getExpiry(_id()), T0 + 365 days);
+    }
+
+    function test_holder_transfersAndNewHolderRenews() public {
+        _claim(alice, 28 days);
+        uint256 tokenId = registry.getTokenId(_id());
+        vm.prank(alice);
+        registry.safeTransferFrom(alice, bob, tokenId, 1, "");
+        assertEq(registry.getOwner(_id()), bob);
+        assertEq(registrar.lastHolder(keccak256(bytes(LABEL))), bob);
+        assertEq(registry.roles(_id(), bob), registrar.HOLDER_ROLES());
+        assertEq(registry.roles(_id(), alice), 0);
+        // bob renews once he owns the agent too; alice no longer can
+        agents.setOwner(AGENT, bob);
+        _renew(bob, 28 days);
+        assertEq(registry.getExpiry(_id()), T0 + 56 days);
     }
 
     // ------------------------------------------------------------ grace
@@ -531,13 +556,15 @@ contract UniverseRegistrarTest is Test {
     }
 
     function _repeat(string memory s, uint256 n) internal pure returns (string memory out) {
-        for (uint256 i = 0; i < n; i++) out = string.concat(out, s);
+        for (uint256 i = 0; i < n; i++) {
+            out = string.concat(out, s);
+        }
     }
 
     // ------------------------------------------------------------ pause
 
     function test_pause_blocksClaimAndRenew() public {
-        _claim(alice, 365 days);
+        _claim(alice, 28 days);
         vm.prank(safe);
         registrar.pause();
 
@@ -552,7 +579,7 @@ contract UniverseRegistrarTest is Test {
         vm.prank(safe);
         registrar.unpause();
         vm.prank(alice);
-        registrar.renew(LABEL, 365 days, att);
+        registrar.renew(LABEL, 28 days, att);
     }
 
     // ------------------------------------------------------------ admin

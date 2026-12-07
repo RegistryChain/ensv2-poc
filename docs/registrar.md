@@ -1,7 +1,7 @@
 # UniverseRegistrar: claim `<slug>.universe.eth`
 
 `contracts/src/UniverseRegistrar.sol` rents `<slug>.universe.eth` as a real ENSv2 name to the owner of the matching
-ERC-8004 agent. Rent is pro-rated per year, term 28 days to 10 years, with a 28-day grace for the last holder. Every
+ERC-8004 agent. Rent is pro-rated per year, term 28 days to 1 year (10 years in the first deployment), with a 28-day grace for the last holder. Every
 payment goes straight from the payer to the RC Safe (decision 0044, EID-807).
 
 ## Hackathon period
@@ -18,7 +18,7 @@ The RC Safe sets the price with `setPricePerYear` on the deployed registrar; no 
 transaction to `0x15865E6B47930542f10789Dd86Bb32d4341f8260`, value 0, data
 `0xf4309ad200000000000000000000000000000000000000000000000000000000000186a0` (`setPricePerYear(100000)`, about 30k
 gas, rehearsed on a mainnet fork on 2026-12-06). The deployed contract caps
-terms at 10 years, not at the parent's expiry, so the cap is in the site: `/new` offers "Until 2027-07-04" (the whole
+terms at 10 years (the next one at 1 year), not at the parent's expiry, so the cap is in the site: `/new` offers "Until 2027-07-04" (the whole
 remaining period, the default) or 28 days, reading `universe.eth`'s expiry live through the subregistry's
 `getParent()`. A wallet calling `claim` directly can still buy past 2027-07-04; at 0.10 USDC a year the most it can
 overpay is under 1 USDC, for months that will not resolve.
@@ -53,18 +53,18 @@ transaction. The holder can later point it at their own resolver or give it a su
 | Function | Who | What |
 |---|---|---|
 | `claim(string label, uint64 duration, Attestation att) returns (uint64 expires)` | agent owner | Rent a free name, or re-claim your own within grace |
-| `renew(string label, uint64 duration, Attestation att) returns (uint64 expires)` | holder | Extend from the current expiry, live or within grace; the result may be at most 10 years ahead |
+| `renew(string label, uint64 duration, Attestation att) returns (uint64 expires)` | holder | Extend from the current expiry, live or within grace; the result may be at most 1 year ahead |
 | `price(uint64 duration) view` | | `pricePerYear * duration / 365 days` (USDC, 6 decimals; at 0.10 USDC a year, 365 days = 100,000, 28 days = 7,671) |
 | `claimDigest(string label, Attestation att) view` | | EIP-712 digest the signer signs |
 | `validLabel(string label) pure` | | `[a-z0-9-]`, 5 to 63 bytes, no hyphen at either end |
-| `lastHolder(bytes32 labelhash) view` | | Who may act during grace |
+| `lastHolder(bytes32 labelhash) view` | | The holder, or the last one once expired: `latestOwnerOf` on the registry, so it follows transfers. Who may act during grace |
 | `setPricePerYear`, `setBeneficiary`, `setSigner(address,bool)`, `setDefaultResolver`, `setIdentityRegistry`, `pause`, `unpause` | owner (RC Safe) | One event each (`PricePerYearChanged`, `BeneficiaryChanged`, `SignerChanged`, `DefaultResolverChanged`, `IdentityRegistryChanged`, `Paused`, `Unpaused`) |
 
 `Attestation` is `(uint256 agentId, uint256 agentChainId, address claimer, uint256 nonce, uint64 deadline, bytes signature)`.
 Events: `Claimed` and `Renewed`, both `(bytes32 indexed labelhash, string label, address indexed owner,
 uint256 indexed agentId, uint256 agentChainId, uint64 expires, uint256 paid)`.
 
-Rules, in order: paused? label rule (claim only), term 28 days to 3650 days, `deadline >= now`, `claimer == msg.sender`,
+Rules, in order: paused? label rule (claim only), term 28 days to 365 days, `deadline >= now`, `claimer == msg.sender`,
 nonce unused, signer trusted (then the nonce is spent), `ownerOf(agentId) == msg.sender` when `agentChainId` is this
 chain. Claim: the name must be unregistered, or expired past grace, or expired within grace with the caller as last
 holder. Renew: the name must be live or within grace, and the caller must be the last holder. Renew re-checks agent
@@ -110,7 +110,42 @@ on chain itself, so a stale index can refuse a claim but never let the wrong wal
 | `UniverseRegistrar` | RC Safe | `owner` and `beneficiary`, from the constructor. The deployer key holds nothing. |
 | universe.eth subregistry, root | `UniverseRegistrar` | `ROLE_REGISTRAR` (`1 << 0`), `ROLE_RENEW` (`1 << 16`) |
 | universe.eth subregistry, root | RC Safe (target) | the admin roles, so the Safe can revoke or replace the registrar |
-| `<slug>.universe.eth` | holder | `ROLE_SET_RESOLVER`, `ROLE_SET_SUBREGISTRY` and both admin roles (`HOLDER_ROLES`). No renew, unregister or transfer role: the name stays with the wallet that owns the agent. |
+| `<slug>.universe.eth` | holder | `ROLE_SET_RESOLVER`, `ROLE_SET_SUBREGISTRY`, both admin roles and `ROLE_CAN_TRANSFER_ADMIN` (`HOLDER_ROLES`). Never renew or unregister: only the registrar extends a name, so it comes back when its term ends. The first deployment gave no transfer role. |
+
+## Ownership: an emancipated registry
+
+Owner's rule (2026-12-07): a minted name is the holder's, fully, until it expires, and only until then. ENS calls a
+registry *emancipated* when no account holds a root role that can take back or redirect a name
+(`RegistryRolesLib.UNEMANCIPATED_ROLE_BITMAP`: unregister, set resolver, set subregistry, their admin roles, and
+can-transfer admin). The live registry checks it with `isEmancipated()` and refuses `safeTransferFrom` until it is
+true. Today it is false: the RC Safe holds every root role.
+
+`contracts/script/EmancipateUniverse.s.sol` builds the RC Safe batch (Safe Transaction Builder file
+`docs/safe/universe-emancipate.json`, a draft until the new registrar is deployed):
+
+1. Each claimed name (`ethglobal`, `entityid`, `speak5-50800`): `unregister`, then `register` again to the same holder
+   with the same expiry, resolver and subregistry and the new holder roles. Admin roles on a name can only be given at
+   registration, so this is the only way to make the existing names transferable.
+2. `revokeRootRoles(REGISTRAR | RENEW, old registrar)`, `grantRootRoles(REGISTRAR | RENEW, new registrar)`.
+3. `revokeRootRoles(…, RC Safe)`: the Safe gives up for good unregister, set resolver, set subregistry (with their
+   admin roles), can-transfer admin, and upgrade (with its admin; the registry code can never change). It keeps
+   register, renew and their admin roles: it can still stop renewals, swap the registrar, and take back a name once
+   it has expired.
+
+`contracts/test/EmancipateUniverse.fork.t.sol` replays the batch on a mainnet fork against the live registry code
+(`MAINNET_RPC_URL=… forge test --match-path test/EmancipateUniverse.fork.t.sol`): the registry is emancipated, the
+claimed names keep holder, expiry and resolver and can move, the Safe can no longer take a name or regain a role, a
+new claim can be transferred, the holder cannot extend it on the registry, and after expiry plus grace someone else
+can claim it.
+
+Order: deploy the new registrar (same constructor, gateway signer), point `UNIVERSE_REGISTRAR` and the site at it,
+pause the old registrar, build the batch again (`NEW_REGISTRAR=<address>`, adding any name claimed since), Safe
+signs. Not in the batch: the wallet holding `universe.eth` (`0x9244…418A`) still has set-subregistry on its `.eth`
+token and could swap the whole registry; it must give that up too (and renew `universe.eth`, every name lapses with
+it), or move `universe.eth` to the Safe first.
+
+`contracts/vendor/ens-contracts-v2/` (unit tests) is older than the live registry: it has no emancipation check, so
+transfers there work without it. The fork test is the one that matters for ownership.
 
 ## Mainnet
 
