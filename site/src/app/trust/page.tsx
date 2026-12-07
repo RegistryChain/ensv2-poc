@@ -87,7 +87,6 @@ const kinds = [
 
 const planned = [
   'An emancipated registry: the RC Safe gives up for good the roles to unregister a minted name, change its resolver or subregistry, block its transfer, or upgrade the registry, and keeps only register and renew. Drafted and tested on a mainnet fork, waiting for the Safe to sign.',
-  'Pick your own free offchain name, not only the one your agent was given.',
   'zkPassport in live mode: real passports and IDs only.',
   'Brand claims by DNS: the brand adds a record on its domain, and its name opens to that wallet only.',
   "DAO claims from the DAO's own address: its Governor, timelock or Safe makes the claim.",

@@ -138,9 +138,11 @@ claimed names keep holder, expiry and resolver and can move, the Safe can no lon
 new claim can be transferred, the holder cannot extend it on the registry, and after expiry plus grace someone else
 can claim it.
 
-Order: deploy the new registrar (same constructor, gateway signer), point `UNIVERSE_REGISTRAR` and the site at it,
-pause the old registrar, build the batch again (`NEW_REGISTRAR=<address>`, adding any name claimed since), Safe
-signs. Not in the batch: the wallet holding `universe.eth` (`0x9244…418A`) still has set-subregistry on its `.eth`
+Going live is two signatures: any wallet deploys the new registrar (the constructor makes the RC Safe its owner), then
+the Safe signs the batch, rebuilt for the real address (`NEW_REGISTRAR=<address>`). The batch itself takes every role
+from the old registrar, so it needs no pause; `UNIVERSE_REGISTRAR` and the site's registrar address switch with it.
+A name claimed through the old registrar after the batch is built keeps working but cannot be transferred; add it to
+`labels()` if that matters. Not in the batch: the wallet holding `universe.eth` (`0x9244…418A`) still has set-subregistry on its `.eth`
 token and could swap the whole registry; it must give that up too (and renew `universe.eth`, every name lapses with
 it), or move `universe.eth` to the Safe first.
 
