@@ -5,8 +5,8 @@ export function MintOnchainSoon() {
   return (
     <>
       {' '}
-      <button className="btn btn-ghost" disabled title="Coming soon" type="button">
-        Mint on chain · coming soon
+      <button className="btn btn-ghost" disabled type="button">
+        Mint on chain
       </button>
       <br />
       <small>
