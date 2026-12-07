@@ -20,6 +20,7 @@ import {
   type Term,
 } from '@/lib/rent'
 import { useWallet } from '@/wallet'
+import { MintOnchainSoon } from '@/components/MintOnchainSoon'
 
 type State =
   | { kind: 'idle' }
@@ -233,11 +234,12 @@ export function RentName({ agentId, agentName, owner }: { agentId: string; agent
       </div>
       {state.kind === 'busy' && <p className="notice">{state.note}</p>}
       {state.kind === 'error' && <p className="notice error">{state.message}</p>}
-      {!isOwner && <p className="notice">Log in with the wallet that owns this agent to rent its name.</p>}
+      {!isOwner && <p className="notice">Log in with the wallet that owns this agent to claim its name.</p>}
       <p>
         <button className="btn" disabled={!ready} onClick={() => void rent()} type="button">
-          {price === null ? 'Rent' : `Rent for ${usdc(price)} USDC`}
+          {price === null ? 'Claim' : `Claim for ${usdc(price)} USDC`}
         </button>
+        <MintOnchainSoon />
       </p>
     </section>
   )

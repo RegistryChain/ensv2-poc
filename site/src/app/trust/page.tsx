@@ -59,7 +59,34 @@ const pillars = [
   },
 ]
 
+const kinds = [
+  {
+    id: 'claim',
+    title: 'Claim · offchain resolver, gasless updates',
+    body: (
+      <>
+        The agent&apos;s owner claims <code>&lt;label&gt;.universe.eth</code> for a small fee in USDC. The name is
+        registered to their wallet and points at our resolver: its records come from our gateway through CCIP Read, each
+        answer signed and checked on chain, so every update is free and needs no gas. We run the registry, so we can still
+        change or remove a claimed name.
+      </>
+    ),
+  },
+  {
+    id: 'mint',
+    title: 'Mint on chain · full control (coming soon)',
+    body: (
+      <>
+        The owner mints the name in a registry no one can override, the way ENS calls an emancipated registry. For its term
+        the name is theirs alone: their own resolver with records on chain, subnames, and the right to transfer it. No one,
+        us included, can take it back or change it before the term ends; then it comes back. We are working on it.
+      </>
+    ),
+  },
+]
+
 const planned = [
+  'Mint on chain: an emancipated registry, transferable names with full control for their term.',
   'zkPassport in live mode: real passports and IDs only.',
   'Brand claims by DNS: the brand adds a record on its domain, and its name opens to that wallet only.',
   "DAO claims from the DAO's own address: its Governor, timelock or Safe makes the claim.",
@@ -82,6 +109,19 @@ export default function TrustPage() {
             <span className="feature-num">{String(i + 1).padStart(2, '0')}</span>
             <h3>{p.title}</h3>
             <p className="card-desc">{p.body}</p>
+          </section>
+        ))}
+      </div>
+      <h2 id="names">Claim or mint</h2>
+      <p>
+        Every agent already has its free name, <code>&lt;agent&gt;.universe.eth</code>. To pick a name of your own, you
+        choose how much control you want:
+      </p>
+      <div className="features">
+        {kinds.map((k) => (
+          <section className="card feature-card" id={k.id} key={k.id}>
+            <h3>{k.title}</h3>
+            <p className="card-desc">{k.body}</p>
           </section>
         ))}
       </div>
