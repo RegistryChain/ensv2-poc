@@ -36,6 +36,7 @@ import { RentName } from '@/app/new/RentName'
 import { UNIVERSE_PARENT } from '@/lib/names'
 import { attestationArg, REGISTRAR, registrarAbi, subregistryAbi, usdc, USDC, type Attestation } from '@/lib/rent'
 import { short, useWallet } from '@/wallet'
+import { MintOnchainSoon } from './MintOnchainSoon'
 
 type Step =
   | { kind: 'idle' }
@@ -254,6 +255,7 @@ export function ClaimName({
         <button className="btn" disabled={busy || price === null || !canClaim(state)} onClick={() => void claim()} type="button">
           Claim {name}
         </button>
+        <MintOnchainSoon />
       </p>
     </section>
   )
