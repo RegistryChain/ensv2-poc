@@ -9,7 +9,7 @@ import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-/// @notice The part of the ENSv2 `PermissionedRegistry` (ensdomains/contracts-v2@48b3e2d) the registrar
+/// @notice The part of the ENSv2 `PermissionedRegistry` (live UserRegistry 0xC927…e08d) the registrar
 ///         calls. `registry` is `IRegistry` in the original; it is an address in the ABI.
 interface IUniverseSubregistry {
     function register(
@@ -24,6 +24,10 @@ interface IUniverseSubregistry {
     function renew(uint256 anyId, uint64 newExpiry) external;
 
     function getExpiry(uint256 anyId) external view returns (uint64);
+
+    function getTokenId(uint256 anyId) external view returns (uint256);
+
+    function latestOwnerOf(uint256 tokenId) external view returns (address);
 }
 
 /// @notice ERC-8004 Identity Registry: agents are ERC-721 tokens.
@@ -38,9 +42,11 @@ interface IIdentityRegistry {
  *         - Eligibility: an EIP-712 `Claim` signed by the universe.eth gateway signer binds label, agent and claimer.
  *           When the agent lives on this chain the registrar also checks `ownerOf(agentId)` on chain.
  *         - Rent: `pricePerYear * duration / 365 days` in USDC, sent straight from the payer to
- *           `beneficiary`; this contract never holds funds. Term 28 days to 10 years.
- *         - Grace: for 28 days after expiry only the last holder may claim or renew. Expiry is read
- *           from the registry, never stored here.
+ *           `beneficiary`; this contract never holds funds. Term 28 days to 1 year.
+ *         - The holder owns the name until it expires and may transfer it; only this registrar can
+ *           extend it, so every name comes back when its term ends.
+ *         - Grace: for 28 days after expiry only the last holder may claim or renew. Expiry and holder
+ *           are read from the registry, never stored here.
  *         The registrar needs `ROLE_REGISTRAR` and `ROLE_RENEW` on the subregistry root.
  */
 contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
@@ -61,14 +67,16 @@ contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
 
     uint64 public constant GRACE_PERIOD = 28 days;
     uint64 public constant MIN_DURATION = 28 days;
-    uint64 public constant MAX_DURATION = 3650 days;
+    uint64 public constant MAX_DURATION = 365 days;
 
-    /// @dev RegistryRolesLib (contracts-v2@48b3e2d): set-subregistry and set-resolver, plus their admin
-    ///      roles, so the holder can delegate them. No renew, unregister or transfer role.
+    /// @dev RegistryRolesLib: set-subregistry and set-resolver plus their admin roles, so the holder can
+    ///      delegate them, and the right to transfer the name. Never renew or unregister: only this
+    ///      registrar extends a name. Admin roles on a name can only be given at registration.
     uint256 internal constant ROLE_SET_SUBREGISTRY = 1 << 20;
     uint256 internal constant ROLE_SET_RESOLVER = 1 << 24;
+    uint256 internal constant ROLE_CAN_TRANSFER_ADMIN = (1 << 28) << 128;
     uint256 public constant HOLDER_ROLES = ROLE_SET_SUBREGISTRY | (ROLE_SET_SUBREGISTRY << 128)
-        | ROLE_SET_RESOLVER | (ROLE_SET_RESOLVER << 128);
+        | ROLE_SET_RESOLVER | (ROLE_SET_RESOLVER << 128) | ROLE_CAN_TRANSFER_ADMIN;
 
     IERC20 public immutable paymentToken;
     IUniverseSubregistry public immutable registry;
@@ -79,7 +87,6 @@ contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
     IIdentityRegistry public identityRegistry;
     mapping(address => bool) public signers;
     mapping(uint256 => bool) public usedNonces;
-    mapping(bytes32 => address) public lastHolder;
 
     event Claimed(
         bytes32 indexed labelhash,
@@ -166,21 +173,20 @@ contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
         bytes32 labelhash = keccak256(bytes(label));
         uint64 expiry = registry.getExpiry(uint256(labelhash));
         if (block.timestamp < expiry) revert NameNotAvailable(label);
-        address holder = lastHolder[labelhash];
+        address holder = lastHolder(labelhash);
         if (expiry != 0 && block.timestamp < uint256(expiry) + GRACE_PERIOD && holder != msg.sender)
         {
             revert InGracePeriod(label, holder);
         }
 
         expires = uint64(block.timestamp) + duration;
-        lastHolder[labelhash] = msg.sender;
         uint256 paid = _collect(duration);
         registry.register(label, msg.sender, address(0), defaultResolver, HOLDER_ROLES, expires);
         emit Claimed(labelhash, label, msg.sender, att.agentId, att.agentChainId, expires, paid);
     }
 
     /// @notice Extend a live name, or one within grace, by `duration` seconds. Only the holder may renew,
-    ///         and only while they still own the agent; the new expiry is at most 10 years ahead.
+    ///         and only while they still own the agent; the new expiry is at most 1 year ahead.
     function renew(string calldata label, uint64 duration, Attestation calldata att)
         external
         whenNotPaused
@@ -195,7 +201,7 @@ contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
         if (expiry == 0 || block.timestamp >= uint256(expiry) + GRACE_PERIOD) {
             revert NotRenewable(label);
         }
-        address holder = lastHolder[labelhash];
+        address holder = lastHolder(labelhash);
         if (holder != msg.sender) revert NotHolder(label, holder);
 
         expires = expiry + duration;
@@ -204,6 +210,11 @@ contract UniverseRegistrar is Ownable, Pausable, ReentrancyGuard, EIP712 {
         uint256 paid = _collect(duration);
         registry.renew(uint256(labelhash), expires);
         emit Renewed(labelhash, label, msg.sender, att.agentId, att.agentChainId, expires, paid);
+    }
+
+    /// @notice The name's current holder, or its last one once expired (follows transfers).
+    function lastHolder(bytes32 labelhash) public view returns (address) {
+        return registry.latestOwnerOf(registry.getTokenId(uint256(labelhash)));
     }
 
     /// @notice Rent for `duration` seconds, in payment token units (USDC: 6 decimals).

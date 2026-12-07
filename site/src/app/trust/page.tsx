@@ -59,7 +59,34 @@ const pillars = [
   },
 ]
 
+const kinds = [
+  {
+    id: 'offchain',
+    title: 'Offchain subname · free',
+    body: (
+      <>
+        Every agent gets <code>&lt;agent&gt;.universe.eth</code> at no cost. Nothing is minted: its records come from our
+        gateway through CCIP Read (ENSIP-10, EIP-3668), each answer signed and checked by the resolver on chain. We run
+        it, so we can change or remove it.
+      </>
+    ),
+  },
+  {
+    id: 'onchain',
+    title: 'Onchain subname · paid rental',
+    body: (
+      <>
+        The agent&apos;s owner mints <code>&lt;label&gt;.universe.eth</code> as a token in the <code>universe.eth</code>{' '}
+        registry, renting it in USDC for 28 days to a year. For that term it is theirs: they set its resolver and records,
+        give it subnames, and transfer it. When the term ends the last holder has 28 days to renew; after that the name is
+        free again. No one can extend a name but our registrar, so every name comes back.
+      </>
+    ),
+  },
+]
+
 const planned = [
+  'An emancipated registry: the RC Safe gives up for good the roles to unregister a minted name, change its resolver or subregistry, block its transfer, or upgrade the registry, and keeps only register and renew. Drafted and tested on a mainnet fork, waiting for the Safe to sign.',
   'zkPassport in live mode: real passports and IDs only.',
   'Brand claims by DNS: the brand adds a record on its domain, and its name opens to that wallet only.',
   "DAO claims from the DAO's own address: its Governor, timelock or Safe makes the claim.",
@@ -85,6 +112,20 @@ export default function TrustPage() {
           </section>
         ))}
       </div>
+      <h2 id="names">Two kinds of name</h2>
+      <div className="features">
+        {kinds.map((k) => (
+          <section className="card feature-card" id={k.id} key={k.id}>
+            <h3>{k.title}</h3>
+            <p className="card-desc">{k.body}</p>
+          </section>
+        ))}
+      </div>
+      <p>
+        ENS calls a registry <strong>emancipated</strong> when no account holds a role that can take back or redirect a
+        name. Until the Safe signs the step below, ours is not: the RC Safe can still override a minted name. And no name
+        outlives <code>universe.eth</code> itself, which runs to 4 July 2027.
+      </p>
       <h2>Check it yourself</h2>
       {/* Addresses wrap on phones instead of widening the page. */}
       <ul style={{ overflowWrap: 'anywhere' }}>

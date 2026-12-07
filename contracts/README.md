@@ -33,3 +33,8 @@ it and `test_sharedVector_gatewaySignatureVerifies` checks the contract accepts 
 matching ERC-8004 agent, for USDC sent straight to the RC Safe. Spec and deploy steps: `../docs/registrar.md`.
 Tests run against the real `PermissionedRegistry`, vendored from ensdomains/contracts-v2@48b3e2d under
 `vendor/ens-contracts-v2/` (tests only).
+
+`script/EmancipateUniverse.s.sol` builds the RC Safe batch that makes the `universe.eth` registry emancipated (holders
+own and can transfer their names until expiry, nobody can take them back early); `test/EmancipateUniverse.fork.t.sol`
+replays it on a mainnet fork against the live ENS registry (needs `MAINNET_RPC_URL`, skipped without). See
+`../docs/registrar.md#ownership-an-emancipated-registry`.

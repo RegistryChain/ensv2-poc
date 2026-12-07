@@ -7,3 +7,7 @@
 Only `test/UniverseRegistrar.t.sol` imports these, to run the registrar against the real ENSv2 registry
 code. `src/UniverseRegistrar.sol` talks to the registry through its own minimal interface and does not
 import anything from here.
+
+The live mainnet registry (ENS `UserRegistry` implementation `0xC927bCaA77cd7bE283518760896Be0CF3Cfbe08d`, Sourcify)
+is newer: same role numbers, plus `isEmancipated()`, which blocks `safeTransferFrom` until no account holds a root
+role that can take back a name. `test/EmancipateUniverse.fork.t.sol` runs against that live code on a fork.

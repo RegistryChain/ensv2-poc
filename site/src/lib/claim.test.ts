@@ -77,10 +77,10 @@ describe('nameState', () => {
 })
 
 describe('claim steps', () => {
-  it('offers 28 days to 10 years, one year first', () => {
+  it('offers 28 days to 1 year, one year first', () => {
     expect(CLAIM_TERMS[0]!.seconds).toBe(365 * 86400)
     expect(Math.min(...CLAIM_TERMS.map((t) => t.seconds))).toBe(28 * 86400)
-    expect(Math.max(...CLAIM_TERMS.map((t) => t.seconds))).toBe(3650 * 86400)
+    expect(Math.max(...CLAIM_TERMS.map((t) => t.seconds))).toBe(365 * 86400)
   })
 
   it('asks for a new attestation in the last minute before its deadline', () => {
