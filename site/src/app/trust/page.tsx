@@ -74,7 +74,7 @@ const kinds = [
   },
   {
     id: 'mint',
-    title: 'Mint on chain · full control (coming soon)',
+    title: 'Mint on chain · full control',
     body: (
       <>
         The owner mints the name in a registry no one can override, the way ENS calls an emancipated registry. For its term
