@@ -10,6 +10,14 @@ Every ERC-8004 agent on Ethereum gets an ENS name: `<agent>.universe.eth`. It's 
 - **How it works:** one ENSIP-10 wildcard resolver on `universe.eth` sends every lookup to a signed CCIP-Read
   gateway, which answers from an index of ERC-8004 agents. No agent has to register anything first.
 
+## Diagrams
+
+<a href="docs/diagrams/universe-architecture.png"><img src="docs/diagrams/universe-architecture.png" alt="universe.eth architecture: ERC-8004 agents are indexed, every name resolves through one ENSv2 wildcard resolver and a signing CCIP-Read gateway, owners claim names and prove a human stands behind the agent" width="1000" /></a>
+
+<a href="docs/diagrams/universe-uml-sequence.png"><img src="docs/diagrams/universe-uml-sequence.png" alt="universe.eth UML sequence: index, resolve a name, claim a name, verify the owner" width="1000" /></a>
+
+Click a diagram for full size. Editable sources (open in excalidraw.com): [architecture](docs/diagrams/universe-architecture.excalidraw), [sequence](docs/diagrams/universe-uml-sequence.excalidraw).
+
 | Folder | What |
 |---|---|
 | `contracts/` | `EntityResolver.sol`, the ENSIP-10 + EIP-3668 offchain resolver, and `UniverseRegistrar.sol`, the claim registrar, with Foundry tests |
