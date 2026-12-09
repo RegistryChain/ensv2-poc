@@ -17,6 +17,8 @@ export interface Config {
   rootAddr?: string;
   /** `<slug>.<label>.eth` is served from the first record `<slug>.<suffix>` that exists, suffixes in this order. */
   nameSuffixes: string[];
+  /** DNS names served like `<label>.eth` (`NAME_ALIASES`, comma list), e.g. `openagent.ing`. */
+  aliases: string[];
   /** Short names and `/agents` cover ERC-8004 agents on these chains only. */
   chainIds: number[];
   ttlSeconds: number;
@@ -53,6 +55,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const maxAgeDays = Number(env.REPUTATION_MAX_AGE_DAYS?.trim() || 30);
   if (!Number.isInteger(maxAgeDays) || maxAgeDays < 0) throw new Error("REPUTATION_MAX_AGE_DAYS must be a whole number of days");
   if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) throw new Error("SIGNATURE_TTL_SECONDS must be a positive integer");
+  const aliases = (env.NAME_ALIASES ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!aliases.every((a) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(a))) throw new Error("NAME_ALIASES must be bare DNS names such as openagent.ing, comma separated");
   return {
     privateKey: privateKey as Hex,
     storeUrl: required(env, "ENTITY_STORE_URL"),
@@ -66,6 +70,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(",")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
+    aliases,
     chainIds,
     ttlSeconds,
     port: Number(env.PORT ?? 8080),

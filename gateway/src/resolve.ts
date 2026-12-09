@@ -13,7 +13,7 @@ import { onChains } from "./agents.js";
 import { shortNameDoc } from "./short.js";
 import { text } from "./record/codec.js";
 import { parseKey } from "./record/keys.js";
-import { dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
+import { canonicalName, dnsDecode, presentName, recordIdsFor, type NameMap } from "./names.js";
 import { freshGitcoinScores, verifiedOwners, type ReputationStore } from "./reputation.js";
 import type { EntityDocument, EntityStore } from "./store.js";
 
@@ -178,7 +178,8 @@ export async function answer(
     const [dnsName, inner] = decoded.args;
     let name: string;
     try {
-      name = dnsDecode(dnsName);
+      // shortcut: record names inside answers stay presented under <label>.eth; present them under the alias if clients need it.
+      name = canonicalName(dnsDecode(dnsName), map);
     } catch (e) {
       throw new BadRequest(`bad DNS-encoded name: ${(e as Error).message}`);
     }

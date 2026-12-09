@@ -25,6 +25,14 @@ describe("loadConfig name suffixes", () => {
   });
 });
 
+describe("loadConfig NAME_ALIASES", () => {
+  it("is an optional comma list of DNS names, lower case", () => {
+    expect(loadConfig(ENV).aliases).toEqual([]);
+    expect(loadConfig({ ...ENV, NAME_ALIASES: " OpenAgent.ing, x.example ,," }).aliases).toEqual(["openagent.ing", "x.example"]);
+    expect(() => loadConfig({ ...ENV, NAME_ALIASES: "https://openagent.ing" })).toThrow(/NAME_ALIASES/);
+  });
+});
+
 describe("loadConfig root of <label>.eth", () => {
   const { POC_ROOT_RECORD: _, ...NO_ROOT } = ENV;
 

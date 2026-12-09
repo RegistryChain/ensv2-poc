@@ -36,6 +36,16 @@ describe("name resolution, mainnet only", () => {
     expect(await name("minara.universe.eth")).toBe("Minara AI");
   });
 
+  it("a DNS alias (NAME_ALIASES) answers the same agents as <label>.eth", async () => {
+    const aliased = { ...U, aliases: ["openagent.ing"] };
+    const viaAlias = async (n: string) => asString((await answer(resolve(n, "name"), store, aliased)).result);
+    expect(await viaAlias("minara-6888.openagent.ing")).toBe("Minara AI");
+    expect(await viaAlias("Minara.OpenAgent.ing")).toBe("Minara AI");
+    expect(await viaAlias("looper-base-94084.openagent.ing")).toBe("");
+    expect(await viaAlias("minara-6888.notopenagent.ing")).toBe("");
+    expect(await name("minara-6888.openagent.ing")).toBe(""); // no alias configured
+  });
+
   it("an agent on another chain, or a record without an ERC-8004 key, resolves empty", async () => {
     expect(await name("looper-base-94084.universe.eth")).toBe("");
     expect(await name("form-only.universe.eth")).toBe("");

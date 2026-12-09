@@ -11,7 +11,7 @@ const store = MongoEntityStore.connect(config.storeUrl, config.storeDb, config.s
 const reputation = MongoReputationStore.connect(config.reputation.url, config.storeDb, config.reputation.collection);
 const app = makeApp({
   store,
-  map: { label: config.label, rootRecord: config.rootRecord, rootAddr: config.rootAddr, nameSuffixes: config.nameSuffixes, chainIds: config.chainIds },
+  map: { label: config.label, rootRecord: config.rootRecord, rootAddr: config.rootAddr, nameSuffixes: config.nameSuffixes, chainIds: config.chainIds, aliases: config.aliases },
   privateKey: config.privateKey,
   ttlSeconds: config.ttlSeconds,
   claim: config.claim,
