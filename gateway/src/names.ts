@@ -28,6 +28,18 @@ export interface NameMap {
   nameSuffixes: readonly string[];
   /** `<slug>.<label>.eth` is served only for ERC-8004 agents on these chains (`ENTITY_CHAIN_IDS`); unset = any record. */
   chainIds?: readonly number[];
+  /** DNS names imported into ENS (`ENS1 <resolver>` TXT) that serve the same records: `<slug>.<alias>` == `<slug>.<label>.eth`. */
+  aliases?: readonly string[];
+}
+
+/** An alias name (`NAME_ALIASES`) -> the same name under `<label>.eth`; any other name unchanged (lower case). */
+export function canonicalName(name: string, map: NameMap): string {
+  const n = name.toLowerCase();
+  for (const alias of map.aliases ?? []) {
+    if (n === alias) return `${map.label}.eth`;
+    if (n.endsWith(`.${alias}`)) return `${n.slice(0, -alias.length)}${map.label}.eth`;
+  }
+  return n;
 }
 
 /**

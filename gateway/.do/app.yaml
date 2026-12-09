@@ -22,6 +22,7 @@ services:
       - { key: ENTITY_STORE_COLLECTION, scope: RUN_TIME, value: entities }
       # universe.eth on mainnet: root = an address, agents as <slug>.universe.eth
       - { key: POC_LABEL, scope: RUN_TIME, value: universe }
+      - { key: NAME_ALIASES, scope: RUN_TIME, value: openagent.ing }
       - { key: POC_ROOT_ADDR, scope: RUN_TIME, value: "0x6719a70e3B9652d0Cd3D4Cd28A93556497e2bF96" }
       - { key: ENTITY_NAME_SUFFIXES, scope: RUN_TIME, type: SECRET }
       - { key: ENTITY_CHAIN_IDS, scope: RUN_TIME, value: "1" }
